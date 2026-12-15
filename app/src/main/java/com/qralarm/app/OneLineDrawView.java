@@ -1,5 +1,8 @@
 package com.qralarm.app;
 
+import com.qralarm.app.DrawShapes.Shape;
+import static com.qralarm.app.DrawShapes.SHAPES;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -18,172 +21,9 @@ import java.security.SecureRandom;
 public class OneLineDrawView extends View {
     public interface Listener {
         void onShapeCompleted();
+        void onProgress(int done, int total);
         void onFingerLiftedReset();
     }
-
-    private static final class Shape {
-        final float[] xy; // interleaved x0, y0, x1, y1, ... in [0..1]
-        final int[] edges; // interleaved u0, v0, u1, v1, ...
-
-        Shape(float[] xy, int[] edges) {
-            this.xy = xy;
-            this.edges = edges;
-        }
-
-        int nodeCount() { return xy.length / 2; }
-        int edgeCount() { return edges.length / 2; }
-    }
-
-    private static float[] poly(int n, float r) {
-        float[] xy = new float[n * 2];
-        double rot = -Math.PI / 2.0;
-        for (int i = 0; i < n; i++) {
-            double a = rot + 2.0 * Math.PI * i / n;
-            xy[i * 2] = (float) (0.5 + r * Math.cos(a));
-            xy[i * 2 + 1] = (float) (0.5 + r * Math.sin(a));
-        }
-        return xy;
-    }
-
-    private static float[] polyWithPoint(int n, float r, float px, float py) {
-        float[] base = poly(n, r);
-        float[] out = new float[base.length + 2];
-        System.arraycopy(base, 0, out, 0, base.length);
-        out[base.length] = px;
-        out[base.length + 1] = py;
-        return out;
-    }
-
-    private static final Shape[] SHAPES = {
-            // 1. House
-            new Shape(
-                    new float[]{0.50f, 0.14f, 0.22f, 0.42f, 0.78f, 0.42f, 0.22f, 0.84f, 0.78f, 0.84f, 0.50f, 0.63f},
-                    new int[]{0, 1, 0, 2, 1, 2, 1, 3, 2, 4, 3, 4, 1, 5, 5, 4, 2, 5, 5, 3}),
-            // 2. Pentagram Star
-            new Shape(
-                    poly(5, 0.37f),
-                    new int[]{0, 2, 2, 4, 4, 1, 1, 3, 3, 0}),
-            // 3. Hourglass
-            new Shape(
-                    new float[]{0.22f, 0.18f, 0.78f, 0.18f, 0.50f, 0.50f, 0.22f, 0.82f, 0.78f, 0.82f},
-                    new int[]{0, 1, 1, 2, 2, 0, 2, 3, 3, 4, 4, 2}),
-            // 4. Double Diamond
-            new Shape(
-                    new float[]{0.50f, 0.12f, 0.25f, 0.31f, 0.75f, 0.31f, 0.50f, 0.50f, 0.25f, 0.69f, 0.75f, 0.69f, 0.50f, 0.88f},
-                    new int[]{0, 1, 1, 3, 3, 2, 2, 0, 3, 4, 4, 6, 6, 5, 5, 3}),
-            // 5. Triforce
-            new Shape(
-                    new float[]{0.50f, 0.14f, 0.31f, 0.48f, 0.69f, 0.48f, 0.14f, 0.82f, 0.50f, 0.82f, 0.86f, 0.82f},
-                    new int[]{0, 1, 1, 3, 3, 4, 4, 5, 5, 2, 2, 0, 1, 2, 2, 4, 4, 1}),
-            // 6. Hex Gem
-            new Shape(
-                    poly(6, 0.36f),
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 2, 2, 4, 4, 0}),
-            // 7. Envelope
-            new Shape(
-                    new float[]{0.18f, 0.34f, 0.50f, 0.14f, 0.82f, 0.34f, 0.50f, 0.56f, 0.18f, 0.82f, 0.82f, 0.82f},
-                    new int[]{0, 1, 1, 2, 0, 2, 0, 3, 3, 2, 0, 4, 4, 5, 5, 2}),
-            // 8. Fish
-            new Shape(
-                    new float[]{0.16f, 0.50f, 0.42f, 0.24f, 0.42f, 0.76f, 0.66f, 0.50f, 0.86f, 0.28f, 0.86f, 0.72f},
-                    new int[]{0, 1, 1, 3, 3, 2, 2, 0, 3, 4, 4, 5, 5, 3}),
-            // 9. Crown
-            new Shape(
-                    new float[]{0.16f, 0.30f, 0.35f, 0.56f, 0.50f, 0.24f, 0.65f, 0.56f, 0.84f, 0.30f, 0.80f, 0.78f, 0.20f, 0.78f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 0}),
-            // 10. Butterfly
-            new Shape(
-                    new float[]{0.18f, 0.22f, 0.18f, 0.78f, 0.50f, 0.50f, 0.82f, 0.22f, 0.82f, 0.78f, 0.38f, 0.24f, 0.62f, 0.24f},
-                    new int[]{0, 1, 1, 2, 2, 0, 2, 3, 3, 4, 4, 2, 5, 2, 2, 6}),
-            // 11. Kite
-            new Shape(
-                    new float[]{0.50f, 0.12f, 0.24f, 0.36f, 0.76f, 0.36f, 0.50f, 0.64f, 0.38f, 0.80f, 0.62f, 0.88f},
-                    new int[]{0, 1, 1, 3, 3, 2, 2, 0, 0, 3, 3, 4, 4, 5}),
-            // 12. Bowtie Frame
-            new Shape(
-                    new float[]{0.20f, 0.26f, 0.80f, 0.26f, 0.50f, 0.52f, 0.20f, 0.80f, 0.80f, 0.80f, 0.50f, 0.12f},
-                    new int[]{0, 1, 1, 4, 4, 3, 3, 0, 0, 2, 2, 4, 1, 2, 2, 3, 0, 5, 5, 1}),
-            // 13. Rocket
-            new Shape(
-                    new float[]{0.50f, 0.12f, 0.34f, 0.36f, 0.66f, 0.36f, 0.34f, 0.70f, 0.66f, 0.70f, 0.20f, 0.86f, 0.80f, 0.86f},
-                    new int[]{0, 1, 1, 2, 2, 0, 1, 3, 3, 4, 4, 2, 3, 5, 5, 4, 3, 6, 6, 4}),
-            // 14. Candy
-            new Shape(
-                    new float[]{0.14f, 0.32f, 0.14f, 0.68f, 0.34f, 0.50f, 0.50f, 0.26f, 0.50f, 0.74f, 0.66f, 0.50f, 0.86f, 0.32f, 0.86f, 0.68f},
-                    new int[]{0, 1, 1, 2, 2, 0, 2, 3, 3, 5, 5, 4, 4, 2, 5, 6, 6, 7, 7, 5}),
-            // 15. Pentagon Crest
-            new Shape(
-                    polyWithPoint(5, 0.36f, 0.50f, 0.54f),
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 1, 5, 5, 4}),
-            // 16. Diamond in Square
-            new Shape(
-                    new float[]{0.20f, 0.20f, 0.50f, 0.20f, 0.80f, 0.20f, 0.80f, 0.50f, 0.80f, 0.80f, 0.50f, 0.80f, 0.20f, 0.80f, 0.20f, 0.50f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 0, 1, 3, 3, 5, 5, 7, 7, 1}),
-            // 17. Lightning
-            new Shape(
-                    new float[]{0.62f, 0.12f, 0.28f, 0.44f, 0.46f, 0.54f, 0.24f, 0.88f, 0.74f, 0.50f, 0.56f, 0.36f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0}),
-            // 18. Mountains
-            new Shape(
-                    new float[]{0.14f, 0.76f, 0.32f, 0.26f, 0.50f, 0.58f, 0.68f, 0.22f, 0.86f, 0.76f, 0.50f, 0.76f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 2, 5}),
-            // 19. Twin Peaks
-            new Shape(
-                    new float[]{0.16f, 0.76f, 0.33f, 0.26f, 0.50f, 0.76f, 0.67f, 0.26f, 0.84f, 0.76f},
-                    new int[]{0, 1, 1, 2, 2, 0, 2, 3, 3, 4, 4, 2}),
-            // 20. Shield
-            new Shape(
-                    new float[]{0.20f, 0.28f, 0.50f, 0.12f, 0.80f, 0.28f, 0.74f, 0.62f, 0.50f, 0.88f, 0.26f, 0.62f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 2, 2, 4, 4, 0}),
-            // 21. Hex Bow
-            new Shape(
-                    poly(6, 0.36f),
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 1, 5, 2, 4, 1, 4}),
-            // 22. Ice Cream
-            new Shape(
-                    new float[]{0.50f, 0.14f, 0.28f, 0.38f, 0.72f, 0.38f, 0.50f, 0.88f},
-                    new int[]{0, 1, 1, 2, 2, 0, 1, 3, 3, 2}),
-            // 23. Sailboat
-            new Shape(
-                    new float[]{0.50f, 0.14f, 0.24f, 0.56f, 0.50f, 0.56f, 0.76f, 0.56f, 0.22f, 0.76f, 0.78f, 0.76f},
-                    new int[]{0, 1, 1, 2, 3, 2, 0, 3, 1, 4, 4, 5, 5, 3}),
-            // 24. Crystal
-            new Shape(
-                    new float[]{0.50f, 0.12f, 0.24f, 0.36f, 0.76f, 0.36f, 0.24f, 0.64f, 0.76f, 0.64f, 0.50f, 0.88f, 0.50f, 0.50f},
-                    new int[]{0, 1, 1, 3, 3, 5, 5, 4, 4, 2, 2, 0, 1, 6, 6, 4, 2, 6, 6, 3, 1, 2, 3, 4}),
-            // 25. Spiral
-            new Shape(
-                    new float[]{0.50f, 0.50f, 0.50f, 0.32f, 0.68f, 0.32f, 0.68f, 0.68f, 0.30f, 0.68f, 0.30f, 0.16f, 0.84f, 0.16f, 0.84f, 0.84f, 0.16f, 0.84f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8}),
-            // 26. Zigzag
-            new Shape(
-                    new float[]{0.20f, 0.20f, 0.80f, 0.20f, 0.20f, 0.50f, 0.80f, 0.50f, 0.20f, 0.80f, 0.80f, 0.80f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 0, 2, 3, 5}),
-            // 27. Lantern
-            new Shape(
-                    new float[]{0.34f, 0.16f, 0.66f, 0.16f, 0.82f, 0.44f, 0.66f, 0.82f, 0.34f, 0.82f, 0.18f, 0.44f, 0.50f, 0.50f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 6, 6, 2, 5, 6, 6, 3, 0, 2, 3, 5}),
-            // 28. Arrow
-            new Shape(
-                    new float[]{0.50f, 0.12f, 0.18f, 0.44f, 0.38f, 0.44f, 0.38f, 0.86f, 0.62f, 0.86f, 0.62f, 0.44f, 0.82f, 0.44f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 0}),
-            // 29. Octagon
-            new Shape(
-                    poly(8, 0.36f),
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 0}),
-            // 30. Wedge
-            new Shape(
-                    new float[]{0.22f, 0.20f, 0.78f, 0.20f, 0.50f, 0.44f, 0.22f, 0.80f, 0.78f, 0.80f},
-                    new int[]{1, 2, 2, 0, 0, 3, 3, 4, 4, 1, 2, 3, 2, 4}),
-            // 31. Bridge
-            new Shape(
-                    new float[]{0.16f, 0.78f, 0.16f, 0.38f, 0.36f, 0.20f, 0.50f, 0.46f, 0.64f, 0.20f, 0.84f, 0.38f, 0.84f, 0.78f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 0, 1, 3, 3, 5}),
-            // 32. Ribbon
-            new Shape(
-                    new float[]{0.20f, 0.24f, 0.50f, 0.40f, 0.80f, 0.24f, 0.80f, 0.76f, 0.50f, 0.60f, 0.20f, 0.76f},
-                    new int[]{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 1, 4}),
-    };
 
     private static final SecureRandom RNG = new SecureRandom();
 
@@ -219,7 +59,8 @@ public class OneLineDrawView extends View {
         cardBorderPaint.setStrokeWidth(Ui.dpF(context, 1.5f));
         cardBorderPaint.setColor(Ui.stroke(context));
 
-        edgeBgPaint.setColor(Ui.stroke(context));
+        edgeBgPaint.setColor(Ui.muted(context));
+        edgeBgPaint.setAlpha(145);
         edgeBgPaint.setStrokeWidth(Ui.dpF(context, 7f));
         edgeBgPaint.setStrokeCap(Paint.Cap.ROUND);
 
@@ -251,14 +92,7 @@ public class OneLineDrawView extends View {
         if (SHAPES.length > 1 && next == shapeIndex) {
             next = (next + 1 + RNG.nextInt(SHAPES.length - 1)) % SHAPES.length;
         }
-        shapeIndex = next;
-        shape = SHAPES[shapeIndex];
-        tracedEdges = new boolean[shape.edgeCount()];
-        tracedCount = 0;
-        currentNode = -1;
-        strokeActive = false;
-        shapeCompleted = false;
-        invalidate();
+        setShapeIndex(next);
     }
 
     public int getShapeIndex() {
@@ -359,7 +193,7 @@ public class OneLineDrawView extends View {
                 nodeStrokePaint.setColor(Color.WHITE);
                 canvas.drawCircle(nx, ny, activeR, nodeStrokePaint);
             } else {
-                boolean touched = hasAnyTracedEdge(i);
+                boolean touched = strokeActive ? hasAnyTracedEdge(i) : shapeCompleted || shape.starts[i];
                 nodePaint.setColor(touched ? Ui.ACCENT_START : Ui.surface2(getContext()));
                 canvas.drawCircle(nx, ny, nodeR, nodePaint);
                 nodeStrokePaint.setColor(touched ? Color.WHITE : Ui.muted(getContext()));
@@ -394,67 +228,54 @@ public class OneLineDrawView extends View {
     @Override public boolean onTouchEvent(MotionEvent event) {
         if (shape == null) return false;
         int action = event.getActionMasked();
-        float x = event.getX();
-        float y = event.getY();
-
+        if (shapeCompleted) return true;
         switch (action) {
             case MotionEvent.ACTION_DOWN:
-                if (shapeCompleted) return true;
+                fingerX = event.getX();
+                fingerY = event.getY();
+                int hit = findNodeAt(fingerX, fingerY, Ui.dpF(getContext(), 30f));
+                if (hit < 0 || !shape.starts[hit]) {
+                    if (hit >= 0) triggerFlash(Ui.DANGER);
+                    return false; // Allow scrolling from the empty part of the card.
+                }
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
-                fingerX = x;
-                fingerY = y;
-                int hit = findNodeAt(x, y, Ui.dpF(getContext(), 30f));
-                if (hit >= 0) {
-                    currentNode = hit;
-                    strokeActive = true;
-                } else {
-                    currentNode = -1;
-                    strokeActive = false;
-                }
+                currentNode = hit;
+                strokeActive = true;
+                flashUntilMs = 0;
+                if (listener != null) listener.onProgress(0, shape.edgeCount());
                 invalidate();
                 return true;
-
             case MotionEvent.ACTION_MOVE:
-                if (shapeCompleted) return true;
-                fingerX = x;
-                fingerY = y;
-                if (!strokeActive) {
-                    int startHit = findNodeAt(x, y, Ui.dpF(getContext(), 28f));
-                    if (startHit >= 0) {
-                        currentNode = startHit;
-                        strokeActive = true;
-                    }
-                    invalidate();
-                    return true;
+            case MotionEvent.ACTION_UP:
+                if (!strokeActive) return true;
+                for (int i = 0; i < event.getHistorySize() && strokeActive; i++) {
+                    advanceThroughEdges(event.getHistoricalX(i), event.getHistoricalY(i));
                 }
-                if (currentNode >= 0) {
-                    advanceThroughEdges(x, y);
-                }
+                fingerX = event.getX();
+                fingerY = event.getY();
+                if (strokeActive) advanceThroughEdges(fingerX, fingerY);
+                if (action == MotionEvent.ACTION_UP && strokeActive) resetStroke();
                 invalidate();
                 return true;
-
-            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_POINTER_DOWN:
             case MotionEvent.ACTION_CANCEL:
-                if (strokeActive && !shapeCompleted) {
-                    strokeActive = false;
-                    currentNode = -1;
-                    triggerFlash(Ui.DANGER);
-                    loadRandomShape();
-                    if (listener != null) listener.onFingerLiftedReset();
-                } else {
-                    strokeActive = false;
-                    currentNode = -1;
-                    invalidate();
-                }
+                if (strokeActive) resetStroke();
                 return true;
-
             default:
-                return super.onTouchEvent(event);
+                return true;
         }
     }
 
+    private void resetStroke() {
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+        triggerFlash(Ui.DANGER);
+        loadRandomShape();
+        if (listener != null) listener.onFingerLiftedReset();
+    }
+
     private void advanceThroughEdges(float x, float y) {
-        float hitR = Ui.dpF(getContext(), 26f);
+        int next = findNodeAt(x, y, Ui.dpF(getContext(), 24f));
+        if (next < 0 || next == currentNode) return;
         int eCount = shape.edgeCount();
         for (int e = 0; e < eCount; e++) {
             if (tracedEdges[e]) continue;
@@ -463,12 +284,10 @@ public class OneLineDrawView extends View {
             int other = -1;
             if (u == currentNode) other = v;
             else if (v == currentNode) other = u;
-            if (other < 0) continue;
-
-            float d = (float) Math.hypot(x - nodeX(other), y - nodeY(other));
-            if (d <= hitR) {
+            if (other == next) {
                 tracedEdges[e] = true;
                 tracedCount++;
+                if (listener != null) listener.onProgress(tracedCount, eCount);
                 currentNode = other;
                 if (tracedCount >= eCount) {
                     shapeCompleted = true;

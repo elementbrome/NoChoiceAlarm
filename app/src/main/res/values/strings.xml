@@ -146,7 +146,7 @@
     <string name="swipe_to_stop">Swipe to stop  &gt;&gt;&gt;</string>
     <string name="swipe_stage_info">Slide across the bar to stop the alarm.</string>
     <string name="draw_stage_info">Trace all lines without lifting your finger · %1$d/%2$d</string>
-    <string name="draw_finger_lifted">Finger lifted! A new shape appeared.</string>
+    <string name="draw_finger_lifted">Finger lifted. Start at a highlighted dot.</string>
     <string name="draw_shape_done">Shape complete! (%1$d/%2$d)</string>
 
     <string name="scanner_frame_qr">Frame the printed QR code</string>
@@ -206,4 +206,10 @@
     <string-array name="snooze_options">
         <item>Off</item><item>2 min</item><item>5 min</item><item>10 min</item><item>15 min</item>
     </string-array>
+    <string name="about_title">About</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="no_browser">No browser available</string>
+    <string name="draw_start">Start at a highlighted dot</string>
+    <string name="draw_progress">Lines drawn · %1$d/%2$d</string>
+    <string name="about_details">Version %1$s (%2$d)\nelementbrome · GNU GPL v3</string>
 </resources>

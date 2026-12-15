@@ -14,6 +14,8 @@ android {
         versionName = "1.6.0"
     }
 
+    buildFeatures { buildConfig = true }
+
     // No encrypted dependency metadata in the APK (recommended by F-Droid).
     dependenciesInfo {
         includeInApk = false

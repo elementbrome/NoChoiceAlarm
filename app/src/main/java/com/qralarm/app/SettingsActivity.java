@@ -153,6 +153,27 @@ public class SettingsActivity extends Activity {
         ip.topMargin = Ui.dp(this, 10);
         root.addView(ideaBtn, ip);
 
+        section(root, getString(R.string.about_title));
+        LinearLayout about = card();
+        about.addView(Ui.displayText(this, getString(R.string.app_name), 20, Ui.text(this)));
+        TextView details = Ui.text(this, getString(R.string.about_details,
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), 14, Ui.muted(this), false);
+        details.setLineSpacing(Ui.dp(this, 4), 1f);
+        details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
+        about.addView(details);
+        Button source = actionButton(getString(R.string.about_source));
+        source.setMinHeight(Ui.dp(this, 48));
+        source.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/elementbrome/NoChoiceAlarm")));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.no_browser, Toast.LENGTH_SHORT).show();
+            }
+        });
+        about.addView(source, new LinearLayout.LayoutParams(-1, -2));
+        addCard(root, about);
+
         setContentView(scroll);
         Ui.applySystemBarInsets(scroll, 0, 0, 0, 0);
         scroll.post(() -> Ui.hideStatusBar(this));

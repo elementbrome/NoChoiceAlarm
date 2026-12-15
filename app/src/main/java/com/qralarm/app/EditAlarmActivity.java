@@ -277,9 +277,9 @@ public class EditAlarmActivity extends Activity {
         qrModeButton = selectableWithIcon(getString(R.string.mode_qr), R.drawable.ic_qr_mode, () -> toggleMode(AlarmModel.MODE_QR));
         mathModeButton = selectableWithIcon(getString(R.string.mode_math), R.drawable.ic_math_mode, () -> toggleMode(AlarmModel.MODE_MATH));
         drawModeButton = selectableWithIcon(getString(R.string.mode_draw), R.drawable.ic_draw_mode, () -> toggleMode(AlarmModel.MODE_DRAW));
-        LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0,Ui.dp(this,52),1f);
-        LinearLayout.LayoutParams m2 = new LinearLayout.LayoutParams(0,Ui.dp(this,52),1f); m2.leftMargin=Ui.dp(this,8);
-        LinearLayout.LayoutParams m3 = new LinearLayout.LayoutParams(0,Ui.dp(this,52),1f); m3.leftMargin=Ui.dp(this,8);
+        LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0,-2,1f);
+        LinearLayout.LayoutParams m2 = new LinearLayout.LayoutParams(0,-2,1f); m2.leftMargin=Ui.dp(this,8);
+        LinearLayout.LayoutParams m3 = new LinearLayout.LayoutParams(0,-2,1f); m3.leftMargin=Ui.dp(this,8);
         modeRow.addView(qrModeButton,m1); modeRow.addView(mathModeButton,m2); modeRow.addView(drawModeButton,m3);
         LinearLayout.LayoutParams mrp=new LinearLayout.LayoutParams(-1,-2); mrp.topMargin=Ui.dp(this,10);
         root.addView(modeRow,mrp);
@@ -647,9 +647,10 @@ public class EditAlarmActivity extends Activity {
 
     private LinearLayout selectableWithIcon(String text,int icon,Runnable click) {
         LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setPadding(Ui.dp(this,6),0,Ui.dp(this,6),0);
+        box.setMinimumHeight(Ui.dp(this, 60));
+        box.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
         box.setBackground(Ui.rounded(Ui.surface(this),15,this));
         box.setClickable(true);
         box.setFocusable(true);
@@ -660,10 +661,9 @@ public class EditAlarmActivity extends Activity {
         box.addView(image,new LinearLayout.LayoutParams(Ui.dp(this,18),Ui.dp(this,18)));
 
         TextView label = Ui.text(this,text,13,Ui.text(this),true);
-        label.setGravity(Gravity.CENTER_VERTICAL);
-        label.setSingleLine(true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2,Ui.dp(this,24));
-        lp.leftMargin=Ui.dp(this,6);
+        label.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,-2);
+        lp.topMargin=Ui.dp(this,4);
         box.addView(label,lp);
         box.setTag(label);
         box.setOnClickListener(v->click.run());
@@ -735,6 +735,7 @@ public class EditAlarmActivity extends Activity {
 
     private void styleModeButton(LinearLayout v,boolean selected) {
         if (v == null) return;
+        v.setSelected(selected);
         v.setBackground(selected?Ui.gradient(15,this):Ui.rounded(Ui.surface(this),15,this));
         Object tag=v.getTag();
         if(tag instanceof TextView) ((TextView)tag).setTextColor(selected?Color.WHITE:Ui.text(this));

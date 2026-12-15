@@ -255,9 +255,9 @@ public class RingActivity extends Activity {
         final int target = AlarmModel.normalizeDrawCount(alarm.drawTargetCount);
         LinearLayout root = baseLayout(getString(R.string.draw_stage_info, drawCompletedCount, target));
 
-        final TextView statusText = Ui.text(this, "", 13, Ui.PRIMARY, true);
+        final TextView statusText = Ui.text(this, getString(R.string.draw_start), 14, Ui.text(this), true);
         statusText.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 22));
+        LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(-1, -2);
         stp.topMargin = Ui.dp(this, 10);
         root.addView(statusText, stp);
 
@@ -266,15 +266,25 @@ public class RingActivity extends Activity {
         else drawShapeIndex = drawView.getShapeIndex();
 
         drawView.setListener(new OneLineDrawView.Listener() {
+            @Override public void onProgress(int done, int total) {
+                statusText.setTextColor(Ui.text(RingActivity.this));
+                statusText.setText(getString(R.string.draw_progress, done, total));
+            }
+
             @Override public void onShapeCompleted() {
                 drawCompletedCount++;
                 if (drawCompletedCount >= target) {
                     drawDone = true;
-                    drawView.postDelayed(() -> showCurrentStage(), 200);
+                    drawView.postDelayed(() -> {
+                        if (drawView.isAttachedToWindow() && !isFinishing()) showCurrentStage();
+                    }, 200);
                 } else {
                     statusText.setTextColor(Ui.SUCCESS);
                     statusText.setText(getString(R.string.draw_shape_done, drawCompletedCount, target));
                     drawView.postDelayed(() -> {
+                        if (!drawView.isAttachedToWindow() || isFinishing()) return;
+                        statusText.setTextColor(Ui.text(RingActivity.this));
+                        statusText.setText(R.string.draw_start);
                         drawView.loadRandomShape();
                         drawShapeIndex = drawView.getShapeIndex();
                         if (infoView != null) {

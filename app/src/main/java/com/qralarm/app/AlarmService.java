@@ -129,10 +129,11 @@ public class AlarmService extends Service {
         String baseTitle = a.label == null || a.label.trim().isEmpty() ? getString(R.string.default_alarm_label) : a.label.trim();
         String instruction;
         if (!a.hasAnyChallenge()) instruction = getString(R.string.ring_instruction_swipe);
+        else if (a.usesDraw()) instruction = a.usesQr() || a.usesMath()
+                ? a.modeChipText(this) : getString(R.string.ring_instruction_draw);
         else if (a.usesQr() && a.usesMath()) instruction = getString(R.string.ring_instruction_qr_math);
         else if (a.usesQr()) instruction = getString(R.string.ring_instruction_qr);
-        else if (a.usesMath()) instruction = getString(R.string.ring_instruction_math);
-        else instruction = getString(R.string.ring_instruction_draw);
+        else instruction = getString(R.string.ring_instruction_math);
 
         Notification.Builder builder = new Notification.Builder(this,CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
