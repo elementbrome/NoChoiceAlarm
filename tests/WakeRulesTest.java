@@ -22,6 +22,17 @@ public final class WakeRulesTest {
         assert hold.elapsed(3200) == 100;
         hold.reset();
         assert !hold.active() && hold.elapsed(9000) == 0;
+        WakeRules.PaletteTaps taps = new WakeRules.PaletteTaps();
+        assert taps.remaining(100) == 6;
+        assert taps.remaining(2300) == 6;
+        for (int i = 2; i <= 14; i++) assert taps.remaining(2300 + i * 150) == (14 - i) % 7;
+        for (int mask = 0; mask < 32; mask++) {
+            int count = Integer.bitCount(mask);
+            assert WakeRules.validModes(mask) == (count <= 3);
+            for (int bit = 1; bit <= 16; bit <<= 1) {
+                assert WakeRules.canToggle(mask, bit) == ((mask & bit) != 0 || count < 3);
+            }
+        }
         Random rng = new Random(17);
         for (int level = 0; level < 3; level++) {
             for (int trial = 0; trial < 1000; trial++) {
@@ -60,6 +71,6 @@ public final class WakeRulesTest {
         assert WakeRules.weekMask(1, 6) == 64;
         assert WakeRules.weekMask(127, 7) == 0;
         assert WakeRules.weekMask(3, 2) == 12;
-        System.out.println("PASS: durations, light sensor timing, 3000 memory sequences, weekly history and three rewards, palette preview and five-failure threshold");
+        System.out.println("PASS: 160 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and three rewards, palette preview and five-failure threshold");
     }
 }

@@ -3,9 +3,30 @@ package com.qralarm.app;
 import java.util.Random;
 
 final class WakeRules {
+    static final int MAX_CHALLENGES = 3;
+
+    static boolean validModes(int mask) {
+        return Integer.bitCount(mask) <= MAX_CHALLENGES;
+    }
+
+    static boolean canToggle(int mask, int bit) {
+        return (mask & bit) != 0 || validModes(mask | bit);
+    }
+
     static final int GOAL = 100;
     static final int LUX = 100;
     static final long HOLD_MS = 2000;
+
+    static final class PaletteTaps {
+        private int count;
+        private long last;
+        int remaining(long now) {
+            if (now - last > 2000) count = 0;
+            last = now;
+            count = (count + 1) % 7;
+            return count == 0 ? 0 : 7 - count;
+        }
+    }
 
     static final class LightHold {
         private long since = -1;

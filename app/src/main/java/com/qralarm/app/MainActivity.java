@@ -98,11 +98,6 @@ public class MainActivity extends Activity {
         headerP.leftMargin=Ui.dp(this,22); headerP.rightMargin=Ui.dp(this,22);
         content.addView(header,headerP);
 
-        TextView subtitle = Ui.text(this,getString(R.string.alarms_subtitle),14,Ui.muted(this),false);
-        LinearLayout.LayoutParams subP = new LinearLayout.LayoutParams(-1,-2);
-        subP.leftMargin=Ui.dp(this,22); subP.rightMargin=Ui.dp(this,22); subP.topMargin=Ui.dp(this,4);
-        content.addView(subtitle,subP);
-
         permissionWarning = Ui.text(this,"",14,Ui.warningText(this),true);
         permissionWarning.setPadding(Ui.dp(this,14),Ui.dp(this,10),Ui.dp(this,14),Ui.dp(this,10));
         permissionWarning.setBackground(Ui.rounded(Ui.warningBg(this),12,this));
@@ -238,6 +233,10 @@ public class MainActivity extends Activity {
 
 
     private void duplicateAlarm(AlarmModel source) {
+        if (!WakeRules.validModes(source.wakeModeMask)) {
+            Toast.makeText(this, R.string.challenge_limit, Toast.LENGTH_LONG).show();
+            return;
+        }
         AlarmModel copy = AlarmModel.fromJsonString(source.toJsonString());
         if (copy == null) {
             Toast.makeText(this,R.string.duplicate_alarm_failed,Toast.LENGTH_SHORT).show();

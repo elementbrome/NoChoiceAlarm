@@ -7,7 +7,6 @@
     <string name="continue_button">Continue</string>
     <string name="alarms_title">Alarms</string>
     <string name="buy_me_a_coffee">☕  Buy me a coffee</string>
-    <string name="alarms_subtitle">Tap an alarm to edit it.</string>
     <string name="empty_alarms">No alarms\nTap + to create your first alarm.</string>
     <string name="grant_permissions_first">Please grant the required permissions first.</string>
     <string name="coffee_message">NoChoice Alarm is and will remain free. If the project helps you and you would like to support its development, you can buy me a coffee. Donations are entirely optional.</string>
@@ -61,7 +60,7 @@
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrate during alarm</string>
     <string name="wake_up_mode">Wake-up mode</string>
-    <string name="wake_mode_help">Choose your challenges. Complete them in the order shown below, or leave them all off to swipe.</string>
+    <string name="wake_mode_help">Challenges · %1$d/%2$d. Complete them in the order shown. Select none to swipe.</string>
     <string name="wake_mode_swipe_hint">No challenge selected: the alarm will ring normally and stop with a swipe on screen.</string>
     <string name="snooze">Snooze</string>
     <string name="test_alarm">Test alarm</string>
@@ -268,7 +267,10 @@
     <string name="memory_start">Memory · %1$d steps\n\nTap anywhere to start</string>
     <string name="memory_choice">Watch again or give up this challenge</string>
     <string name="rewards_title">Rewards</string>
-    <string name="preview_copied">Installation code copied</string>
+    <string name="preview_hint">Palette test · Tap the version 7 times</string>
+    <string name="preview_remaining">Taps left · %1$d</string>
+    <string name="preview_on">Preview enabled · All palettes available</string>
+    <string name="preview_off">Preview off · Original palette restored</string>
     <string name="preview_active">Palette preview · Your points are unchanged.</string>
     <string name="today_won">Today’s point earned</string>
     <string name="today_empty">No point yet today</string>
@@ -279,4 +281,14 @@
     <string name="reward_item">%1$s\nLevel %2$d · %3$d points</string>
     <string name="choose_palette">View palettes in Settings</string>
     <string name="reward_rules">How to earn points</string>
+    <string name="challenge_limit">Up to 3 challenges. Deselect one to choose another.</string>
+    <string name="access_title">Permissions</string>
+    <string name="access_camera">Camera · QR codes</string>
+    <string name="access_notifications">Notifications</string>
+    <string name="access_exact">Exact alarms</string>
+    <string name="access_fullscreen">Full-screen alarms</string>
+    <string name="access_storage">Save QR codes</string>
+    <string name="access_on">Allowed</string>
+    <string name="access_off">Blocked</string>
+    <string name="access_error">Unable to open Android settings.</string>
 </resources>

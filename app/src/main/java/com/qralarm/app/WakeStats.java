@@ -2,8 +2,6 @@ package com.qralarm.app;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.ClipboardManager;
-import android.content.ClipData;
 import android.content.SharedPreferences;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -11,7 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.time.LocalDate;
-import java.util.Locale;
 
 final class WakeStats {
     private static final int[][] COLORS = {
@@ -60,23 +57,20 @@ final class WakeStats {
         edit.apply();
     }
 
-    private static Boolean previewEnabled;
+    static boolean allowsPreview() {
+        return BuildConfig.VERSION_CODE == 14 && (BuildConfig.DEBUG || BuildConfig.TEST_PALETTES);
+    }
 
     static boolean preview(Context c) {
-        if (BuildConfig.PREVIEW_HASH.isEmpty() || BuildConfig.VERSION_CODE != 14) return false;
-        if (previewEnabled == null) {
-            String code = prefs(c).getString("preview_code", "");
-            try {
-                byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                        .digest(code.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                StringBuilder hex = new StringBuilder();
-                for (byte b : digest) hex.append(String.format(Locale.ROOT, "%02x", b));
-                previewEnabled = BuildConfig.PREVIEW_HASH.equals(hex.toString());
-            } catch (java.security.NoSuchAlgorithmException e) {
-                previewEnabled = false;
-            }
-        }
-        return previewEnabled;
+        return allowsPreview() && prefs(c).getBoolean("palette_test_14", false);
+    }
+
+    static void togglePreview(Activity c) {
+        if (!allowsPreview()) return;
+        boolean enabled = !preview(c);
+        prefs(c).edit().putBoolean("palette_test_14", enabled).remove("preview_palette").apply();
+        Toast.makeText(c, enabled ? R.string.preview_on : R.string.preview_off, Toast.LENGTH_LONG).show();
+        c.recreate();
     }
 
     static android.graphics.drawable.GradientDrawable swatch(Context c, int id) {
@@ -111,15 +105,5 @@ final class WakeStats {
             });
             root.addView(choice);
         }
-    }
-
-    static void copyPreviewCode(Activity c) {
-        String code = prefs(c).getString("preview_code", null);
-        if (code == null) {
-            code = java.util.UUID.randomUUID().toString().replace("-", "");
-            prefs(c).edit().putString("preview_code", code).apply();
-        }
-        c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NoChoice", code));
-        Toast.makeText(c, R.string.preview_copied, Toast.LENGTH_SHORT).show();
     }
 }

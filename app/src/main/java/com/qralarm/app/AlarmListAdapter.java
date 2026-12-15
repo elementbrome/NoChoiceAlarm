@@ -135,23 +135,20 @@ public class AlarmListAdapter extends BaseAdapter {
 
         LinearLayout audio = new LinearLayout(context);
         audio.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout shell = new LinearLayout(context);
-        shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackground(Ui.rounded(Ui.isDark(context) ? 0xFF0C111A : 0xFF283242, 20, context));
-        shell.addView(card, new LinearLayout.LayoutParams(-1, -2));
-        int inset = Ui.dp(context, 20);
-        audio.setPadding(inset, Ui.dp(context, 4), inset, Ui.dp(context, 5));
-        TextView sound = Ui.text(context, a.soundChipText(context), 11, 0xFFA7B2C2, false);
+        audio.setPadding(Ui.dp(context, 3), Ui.dp(context, 10), Ui.dp(context, 3), 0);
+        TextView sound = Ui.text(context, a.soundChipText(context), 12, Ui.muted(context), false);
+        sound.setTypeface(android.graphics.Typeface.MONOSPACE);
         sound.setMaxLines(1);
         sound.setEllipsize(android.text.TextUtils.TruncateAt.END);
         audio.addView(sound, new LinearLayout.LayoutParams(0, -2, 1f));
         if (a.vibrationEnabled) {
-            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 11, 0xFFA7B2C2, false);
-            vibration.setPadding(inset, 0, 0, 0);
+            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, Ui.muted(context), false);
+            vibration.setTypeface(android.graphics.Typeface.MONOSPACE);
+            vibration.setPadding(Ui.dp(context, 12), 0, 0, 0);
             audio.addView(vibration);
         }
         LinearLayout.LayoutParams audioParams = new LinearLayout.LayoutParams(-1, -2);
-        shell.addView(audio, audioParams);
+        card.addView(audio, audioParams);
 
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {
@@ -169,7 +166,7 @@ public class AlarmListAdapter extends BaseAdapter {
 
         LinearLayout wrapper = new LinearLayout(context);
         wrapper.setPadding(Ui.dp(context,16),Ui.dp(context,7),Ui.dp(context,16),Ui.dp(context,7));
-        wrapper.addView(shell,new LinearLayout.LayoutParams(-1,-2));
+        wrapper.addView(card,new LinearLayout.LayoutParams(-1,-2));
         return wrapper;
     }
 }

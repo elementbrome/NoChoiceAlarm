@@ -68,7 +68,7 @@ public class EditAlarmActivity extends Activity {
     private LinearLayout qrModeButton;
     private LinearLayout mathModeButton;
     private LinearLayout drawModeButton;
-    private TextView swipeModeHint;
+    private TextView swipeModeHint, modeHelp;
     private LinearLayout qrSection;
     private LinearLayout mathSection;
     private LinearLayout drawSection;
@@ -281,7 +281,7 @@ public class EditAlarmActivity extends Activity {
         root.addView(vibrationPattern, patternParams);
 
         section(root,getString(R.string.wake_up_mode));
-        TextView modeHelp = Ui.text(this,getString(R.string.wake_mode_help),13,Ui.muted(this),false);
+        modeHelp = Ui.text(this, "", 13, Ui.muted(this), false);
         root.addView(modeHelp,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout modeRow = new LinearLayout(this);
@@ -745,6 +745,10 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void toggleMode(int bit) {
+        if (!WakeRules.canToggle(alarm.wakeModeMask, bit)) {
+            Toast.makeText(this, R.string.challenge_limit, Toast.LENGTH_SHORT).show();
+            return;
+        }
         alarm.wakeModeMask ^= bit;
         refreshModeUi();
     }
@@ -766,6 +770,10 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void refreshModeUi() {
+        int count = Integer.bitCount(alarm.wakeModeMask);
+        modeHelp.setText(count >= WakeRules.MAX_CHALLENGES ? getString(R.string.challenge_limit)
+                : getString(R.string.wake_mode_help, count, WakeRules.MAX_CHALLENGES));
+        modeHelp.setTextColor(count > WakeRules.MAX_CHALLENGES ? Ui.DANGER : Ui.muted(this));
         styleModeButton(memoryButton, alarm.usesMemory());
         styleModeButton(lightButton, alarm.usesLight());
         memorySection.setVisibility(alarm.usesMemory() ? View.VISIBLE : View.GONE);
@@ -794,6 +802,7 @@ public class EditAlarmActivity extends Activity {
 
     private void styleModeButton(LinearLayout v,boolean selected) {
         if (v == null) return;
+        v.setAlpha(!selected && Integer.bitCount(alarm.wakeModeMask) >= WakeRules.MAX_CHALLENGES ? .55f : 1f);
         v.setSelected(selected);
         v.setBackground(selected?Ui.gradient(15,this):Ui.rounded(Ui.surface(this),15,this));
         Object tag=v.getTag();
@@ -1135,7 +1144,15 @@ public class EditAlarmActivity extends Activity {
         if(forceEnabled) alarm.enabled=true;
     }
 
+    private boolean validChallenges() {
+        if (WakeRules.validModes(alarm.wakeModeMask)) return true;
+        Toast.makeText(this, R.string.challenge_limit, Toast.LENGTH_LONG).show();
+        modeHelp.requestRectangleOnScreen(new android.graphics.Rect(0, 0, modeHelp.getWidth(), modeHelp.getHeight()));
+        return false;
+    }
+
     private void testAlarm() {
+        if (!validChallenges()) return;
         stopVolumePreview();
         collectForm(false);
         if(AlarmService.getActiveAlarmId(this)>=0) {
@@ -1162,6 +1179,7 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void saveAlarm() {
+        if (!validChallenges()) return;
         stopVolumePreview();
         if (timeDialog!=null) {
             AlertDialog open=timeDialog;

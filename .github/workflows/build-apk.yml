@@ -2,11 +2,6 @@ name: Build signed release APK
 
 on:
   workflow_dispatch:
-    inputs:
-      palette_preview:
-        description: 'Optional installation code for palette preview (1.6.0)'
-        required: false
-        type: string
   push:
     branches: [ main ]
   release:
@@ -73,7 +68,7 @@ jobs:
 
       - name: Build signed release APK
         env:
-          PREVIEW: ${{ inputs.palette_preview }}
+          ORG_GRADLE_PROJECT_testPalettes: ${{ github.event_name == 'release' && 'false' || 'true' }}
           NOCHOICE_KEYSTORE_PATH: ${{ github.workspace }}/app/nochoicealarm-release.jks
           NOCHOICE_KEYSTORE_PASSWORD: ${{ secrets.NOCHOICE_KEYSTORE_PASSWORD }}
           NOCHOICE_KEY_ALIAS: ${{ secrets.NOCHOICE_KEY_ALIAS }}
@@ -81,10 +76,6 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
-          if [[ -n "$PREVIEW" ]]; then
-            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_ACTOR" == "$GITHUB_REPOSITORY_OWNER" && "$PREVIEW" =~ ^[a-f0-9]{32}$ ]] || exit 1
-            export ORG_GRADLE_PROJECT_palettePreview="$PREVIEW"
-          fi
           log="$RUNNER_TEMP/gradle-release.log"
           for delay in 0 60 180; do
             if (( delay > 0 )); then
@@ -111,7 +102,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.palette_preview && 'NoChoiceAlarm-palette-preview' || 'NoChoiceAlarm-release-apk' }}
+          name: ${{ github.event_name == 'release' && 'NoChoiceAlarm-release-apk' || 'NoChoiceAlarm-test-apk' }}
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14

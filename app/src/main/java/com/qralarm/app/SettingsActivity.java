@@ -1,6 +1,12 @@
 package com.qralarm.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.provider.Settings;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -21,6 +27,7 @@ import android.widget.Toast;
 
 /** App-wide settings screen: theme, first day of week, and feedback email actions. */
 public class SettingsActivity extends Activity {
+    private LinearLayout permissions;
     private final TextView[] themeButtons = new TextView[3];
     private final String[] themeValues = {
             AppSettings.THEME_DARK,
@@ -145,6 +152,10 @@ public class SettingsActivity extends Activity {
         calCard.addView(firstDaySpinner, sp);
         addCard(root, calCard);
 
+        section(root, getString(R.string.access_title));
+        permissions = card();
+        addCard(root, permissions);
+
         // Feedback
         section(root, getString(R.string.feedback_section));
         Button bugBtn = actionButton(getString(R.string.report_bug));
@@ -170,13 +181,20 @@ public class SettingsActivity extends Activity {
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), 14, Ui.muted(this), false);
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
-        if (BuildConfig.VERSION_CODE == 14) {
-            details.setOnLongClickListener(v -> {
-                WakeStats.copyPreviewCode(this);
-                return true;
+        if (WakeStats.allowsPreview()) {
+            WakeRules.PaletteTaps taps = new WakeRules.PaletteTaps();
+            TextView hint = Ui.text(this, getString(R.string.preview_hint), 12, Ui.muted(this), false);
+            details.setMinHeight(Ui.dp(this, 48));
+            details.setOnClickListener(v -> {
+                int left = taps.remaining(android.os.SystemClock.elapsedRealtime());
+                if (left == 0) WakeStats.togglePreview(this);
+                else hint.setText(getString(R.string.preview_remaining, left));
             });
+            about.addView(details);
+            about.addView(hint);
+        } else {
+            about.addView(details);
         }
-        about.addView(details);
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));
         source.setOnClickListener(v -> {
@@ -193,6 +211,71 @@ public class SettingsActivity extends Activity {
         setContentView(scroll);
         Ui.applySystemBarInsets(scroll, 0, 0, 0, 0);
         scroll.post(() -> Ui.hideStatusBar(this));
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        permissions.removeAllViews();
+        String appSettings = Settings.ACTION_APPLICATION_DETAILS_SETTINGS;
+        NotificationManager notifications = getSystemService(NotificationManager.class);
+        permissionRow(R.string.access_camera, granted(Manifest.permission.CAMERA), appSettings);
+        permissionRow(R.string.access_notifications, notifications.areNotificationsEnabled()
+                && (Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)),
+                Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+        if (Build.VERSION.SDK_INT >= 31) {
+            permissionRow(R.string.access_exact, getSystemService(AlarmManager.class).canScheduleExactAlarms(),
+                    Build.VERSION.SDK_INT <= 32 ? Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM : appSettings);
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            permissionRow(R.string.access_fullscreen, notifications.canUseFullScreenIntent(),
+                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+        }
+        if (Build.VERSION.SDK_INT <= 28) {
+            permissionRow(R.string.access_storage, granted(Manifest.permission.WRITE_EXTERNAL_STORAGE), appSettings);
+        }
+    }
+
+    private boolean granted(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void permissionRow(int label, boolean enabled, String action) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(Ui.dp(this, 54));
+        row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        TextView name = Ui.text(this, getString(label), 15, Ui.text(this), true);
+        name.setPadding(0, 0, Ui.dp(this, 8), 0);
+        row.addView(name, new LinearLayout.LayoutParams(0, -2, 1.5f));
+        TextView status = Ui.text(this, getString(enabled ? R.string.access_on : R.string.access_off),
+                13, enabled ? Ui.activeRepeatText(this) : Ui.warningText(this), true);
+        status.setGravity(Gravity.CENTER);
+        status.setBackground(Ui.rounded(enabled ? Ui.surfaceActive(this) : Ui.warningBg(this), 12, this));
+        int pad = Ui.dp(this, 6);
+        status.setPadding(pad, pad, pad, pad);
+        row.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
+        row.setFocusable(true);
+        row.setOnClickListener(v -> openPermission(action));
+        permissions.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void openPermission(String action) {
+        Uri packageUri = Uri.parse("package:" + getPackageName());
+        Intent intent = new Intent(action);
+        if (Settings.ACTION_APP_NOTIFICATION_SETTINGS.equals(action)) {
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        } else {
+            intent.setData(packageUri);
+        }
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri));
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+                Toast.makeText(this, R.string.access_error, Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private void showCoffeeInfo() {

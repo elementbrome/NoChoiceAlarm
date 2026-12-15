@@ -7,7 +7,6 @@
     <string name="continue_button">Continuer</string>
     <string name="alarms_title">Alarmes</string>
     <string name="buy_me_a_coffee">☕  M’offrir un café</string>
-    <string name="alarms_subtitle">Touchez une alarme pour la modifier.</string>
     <string name="empty_alarms">Aucune alarme\nTouchez + pour créer votre premier réveil.</string>
     <string name="grant_permissions_first">Accordez d’abord les autorisations indispensables.</string>
     <string name="coffee_message">NoChoice Alarm est et restera gratuit. Si le projet vous aide et que vous souhaitez soutenir son développement, vous pouvez m’offrir un café. Le don est entièrement facultatif.</string>
@@ -61,7 +60,7 @@
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrer pendant l’alarme</string>
     <string name="wake_up_mode">Mode de réveil</string>
-    <string name="wake_mode_help">Choisissez vos défis. Ils se suivent dans l’ordre affiché ci-dessous. Sans défi, un glissement suffit.</string>
+    <string name="wake_mode_help">Défis · %1$d/%2$d. Suivez l’ordre affiché. Sans défi, un glissement suffit.</string>
     <string name="wake_mode_swipe_hint">Aucun défi actif : l’alarme sonnera normalement et s’arrêtera par un glissement du doigt.</string>
     <string name="snooze">Rappel</string>
     <string name="test_alarm">Tester l’alarme</string>
@@ -271,7 +270,10 @@
     <string name="memory_start">Mémoire · %1$d cases\n\nTouchez l’écran pour commencer</string>
     <string name="memory_choice">Revoyez la séquence ou abandonnez ce défi</string>
     <string name="rewards_title">Récompenses</string>
-    <string name="preview_copied">Code de test copié</string>
+    <string name="preview_hint">Test des palettes · 7 appuis sur la version</string>
+    <string name="preview_remaining">Appuis restants · %1$d</string>
+    <string name="preview_on">Test activé · Toutes les palettes sont disponibles</string>
+    <string name="preview_off">Test désactivé · Palette habituelle restaurée</string>
     <string name="preview_active">Test des palettes · Votre progression reste intacte.</string>
     <string name="today_won">Point du jour obtenu</string>
     <string name="today_empty">Pas encore de point aujourd’hui</string>
@@ -282,4 +284,14 @@
     <string name="reward_item">%1$s\nNiveau %2$d · %3$d points</string>
     <string name="choose_palette">Voir les palettes dans les paramètres</string>
     <string name="reward_rules">Comment gagner des points</string>
+    <string name="challenge_limit">3 défis maximum. Désélectionnez un défi pour en choisir un autre.</string>
+    <string name="access_title">Autorisations</string>
+    <string name="access_camera">Caméra · QR codes</string>
+    <string name="access_notifications">Notifications</string>
+    <string name="access_exact">Alarmes exactes</string>
+    <string name="access_fullscreen">Alarmes en plein écran</string>
+    <string name="access_storage">Stockage des QR codes</string>
+    <string name="access_on">Autorisé</string>
+    <string name="access_off">Refusé</string>
+    <string name="access_error">Impossible d’ouvrir les réglages Android.</string>
 </resources>
