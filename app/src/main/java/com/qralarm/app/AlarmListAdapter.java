@@ -118,6 +118,18 @@ public class AlarmListAdapter extends BaseAdapter {
         LinearLayout chips = new LinearLayout(context);
         chips.setOrientation(LinearLayout.HORIZONTAL);
         chips.setGravity(Gravity.CENTER_VERTICAL);
+        if (a.vibrationEnabled) {
+            android.widget.ImageView vibration = new android.widget.ImageView(context);
+            vibration.setImageResource(R.drawable.ic_vibration);
+            vibration.setColorFilter(a.enabled ? Ui.text(context) : Ui.muted(context));
+            vibration.setContentDescription(context.getString(R.string.vibration));
+            vibration.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+            vibration.setBackground(Ui.rounded(Ui.surface2(context), 14, context));
+            int size = Ui.dp(context, 36);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(size, size);
+            iconParams.setMarginEnd(Ui.dp(context, 7));
+            chips.addView(vibration, iconParams);
+        }
         String[] texts = {a.modeChipText(context), a.snoozeChipText(context)};
         for (int i=0;i<texts.length;i++) {
             TextView chip = Ui.chip(context,texts[i]);
@@ -125,15 +137,8 @@ public class AlarmListAdapter extends BaseAdapter {
             chip.setEllipsize(null);
             chip.setMinHeight(Ui.dp(context, 36));
             if (!a.enabled) chip.setTextColor(Ui.muted(context));
-            if (i == 1 && a.vibrationEnabled) {
-                android.graphics.drawable.Drawable icon = context.getDrawable(R.drawable.ic_vibration).mutate();
-                icon.setTint(chip.getCurrentTextColor());
-                chip.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
-                chip.setCompoundDrawablePadding(Ui.dp(context, 5));
-                chip.setContentDescription(texts[i] + ", " + context.getString(R.string.vibration));
-            }
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,-2,i == 0 ? (a.vibrationEnabled ? 1.1f : 1.45f) : 1f);
-            if (i>0) cp.leftMargin = Ui.dp(context,7);
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,-2,i == 0 ? 1.45f : 1f);
+            if (i>0) cp.setMarginStart(Ui.dp(context,7));
             chips.addView(chip,cp);
         }
         LinearLayout.LayoutParams chipsP = new LinearLayout.LayoutParams(-1,-2);
