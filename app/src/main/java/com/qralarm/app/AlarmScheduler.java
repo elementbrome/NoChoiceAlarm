@@ -20,19 +20,49 @@ public final class AlarmScheduler {
         scheduleAt(c, a.id, trigger, false);
     }
 
-    public static void scheduleSnooze(Context c, long alarmId, int minutes) {
-        if (minutes <= 0) return;
-        scheduleAt(c, alarmId, System.currentTimeMillis() + minutes * 60_000L, true);
+    static final String DUE = "reminder_due";
+    static final String CANCEL = "com.qralarm.app.CANCEL_REMINDER";
+    static final String RECOVER = "com.qralarm.app.RECOVER";
+
+    static long due(Context c, long id) {
+        return c.getSharedPreferences(DUE, Context.MODE_PRIVATE).getLong(String.valueOf(id), 0);
+    }
+
+    public static void scheduleSnooze(Context c, AlarmModel alarm) {
+        if (alarm.snoozeMinutes <= 0) return;
+        long when = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L;
+        c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().putLong(String.valueOf(alarm.id), when).apply();
+        scheduleAt(c, alarm.id, when, true);
+        ReminderNotification.show(c, alarm, when);
+    }
+
+    static void restoreReminders(Context c) {
+        for (AlarmModel a : AlarmStore.all(c)) {
+            long when = due(c, a.id);
+            if (when == 0) continue;
+            if (a.snoozeMinutes <= 0 || when < System.currentTimeMillis() - 60_000L) {
+                cancelSnooze(c, a.id);
+            } else {
+                scheduleAt(c, a.id, when, true);
+                ReminderNotification.show(c, a, when);
+            }
+        }
     }
 
     public static void scheduleRecovery(Context c, long alarmId) {
-        scheduleAt(c, alarmId, System.currentTimeMillis() + 2_000L, true);
+        Intent recovery = new Intent(c, AlarmReceiver.class).setAction(RECOVER)
+                .putExtra(EXTRA_ALARM_ID, alarmId);
+        setAlarm(c, recovery, requestCode(alarmId, false), System.currentTimeMillis() + 2_000L);
     }
 
     private static void scheduleAt(Context c, long id, long when, boolean snooze) {
-        AlarmManager am = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(c, AlarmReceiver.class).putExtra(EXTRA_ALARM_ID,id).putExtra(EXTRA_SNOOZE,snooze);
-        int req = requestCode(id, snooze);
+        if (snooze) i.setData(reminderUri(id)).putExtra(DUE, when);
+        setAlarm(c, i, requestCode(id, snooze), when);
+    }
+
+    private static void setAlarm(Context c, Intent i, int req, long when) {
+        AlarmManager am = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         PendingIntent fire = PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent show = new Intent(c, MainActivity.class);
         PendingIntent showPi = PendingIntent.getActivity(c, req ^ 0x11111111, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -44,11 +74,20 @@ public final class AlarmScheduler {
     }
 
     public static void cancelRegular(Context c, long id) { cancel(c,id,false); }
-    public static void cancelSnooze(Context c, long id) { cancel(c,id,true); }
+    public static void cancelSnooze(Context c, long id) {
+        c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().remove(String.valueOf(id)).apply();
+        cancel(c,id,true);
+        ReminderNotification.hide(c, id);
+    }
+
+    private static android.net.Uri reminderUri(long id) {
+        return android.net.Uri.parse("nochoice://fire/" + id);
+    }
 
     private static void cancel(Context c, long id, boolean snooze) {
         AlarmManager am = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(c, AlarmReceiver.class);
+        if (snooze) i.setData(reminderUri(id));
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(id,snooze), i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) { am.cancel(pi); pi.cancel(); }
     }

@@ -24,6 +24,12 @@ public class AlarmModel {
     public String soundUri = "";
     public String soundName = "System alarm";
     public int snoozeMinutes = 0;
+    public boolean snoozeSameMode = true;
+    public int vibrationPattern;
+
+    public void applyReminderMode() {
+        if (!snoozeSameMode) wakeModeMask = 0;
+    }
     public boolean enabled = true;
 
     public int wakeModeMask = MODE_QR;
@@ -45,6 +51,8 @@ public class AlarmModel {
         o.put("soundUri", soundUri == null ? "" : soundUri);
         o.put("soundName", soundName == null || soundName.trim().isEmpty() ? "System alarm" : soundName);
         o.put("snoozeMinutes", snoozeMinutes);
+        o.put("snoozeSameMode", snoozeSameMode);
+        o.put("vibrationPattern", vibrationPattern);
         o.put("enabled", enabled);
         o.put("wakeModeMask", wakeModeMask);
         o.put("mathDifficulty", mathDifficulty == null ? MATH_EASY : mathDifficulty);
@@ -67,6 +75,8 @@ public class AlarmModel {
         a.soundUri = o.optString("soundUri", "");
         a.soundName = o.optString("soundName", a.soundUri.isEmpty() ? "System alarm" : "Custom sound");
         a.snoozeMinutes = o.optInt("snoozeMinutes", 0);
+        a.snoozeSameMode = o.optBoolean("snoozeSameMode", true);
+        a.vibrationPattern = clamp(o.optInt("vibrationPattern", 0), 0, 3);
         a.enabled = o.optBoolean("enabled", true);
         a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & (MODE_QR | MODE_MATH | MODE_DRAW);
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);

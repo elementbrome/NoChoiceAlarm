@@ -174,14 +174,34 @@ public class MainActivity extends Activity {
         long id = AlarmService.getActiveAlarmId(this);
         if (id < 0 || AlarmStore.get(this,id) == null) return;
         try {
-            Intent service = new Intent(this,AlarmService.class).setAction(AlarmService.ACTION_START).putExtra(AlarmScheduler.EXTRA_ALARM_ID,id);
+            boolean reminder = AlarmService.isReminder(this, id);
+            Intent service = new Intent(this,AlarmService.class).setAction(AlarmService.ACTION_START)
+                    .putExtra(AlarmScheduler.EXTRA_ALARM_ID,id).putExtra(AlarmScheduler.EXTRA_SNOOZE, reminder);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
-            Intent ring = new Intent(this,RingActivity.class).putExtra(AlarmScheduler.EXTRA_ALARM_ID,id);
+            Intent ring = new Intent(this,RingActivity.class).putExtra(AlarmScheduler.EXTRA_ALARM_ID,id)
+                    .putExtra(AlarmScheduler.EXTRA_SNOOZE, reminder);
             startActivity(ring);
         } catch (RuntimeException e) {
             // Never let a stale foreground-service state make the launcher activity crash.
             getSharedPreferences(AlarmService.ACTIVE_PREF,MODE_PRIVATE).edit().remove("id").apply();
         }
+    }
+
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener reminderChanged =
+            (prefs, key) -> {
+                if (adapter != null) adapter.notifyDataSetChanged();
+            };
+
+    @Override protected void onStart() {
+        super.onStart();
+        getSharedPreferences(AlarmScheduler.DUE, MODE_PRIVATE)
+                .registerOnSharedPreferenceChangeListener(reminderChanged);
+    }
+
+    @Override protected void onStop() {
+        getSharedPreferences(AlarmScheduler.DUE, MODE_PRIVATE)
+                .unregisterOnSharedPreferenceChangeListener(reminderChanged);
+        super.onStop();
     }
 
     private void refresh() {

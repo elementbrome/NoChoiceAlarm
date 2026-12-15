@@ -79,3 +79,14 @@
 6. Quitter le scanner avec le flash activé et vérifier que la torche est éteinte à la fermeture.
 7. Vérifier le même fonctionnement lorsque le téléphone est verrouillé.
 
+
+## Rappels et présentation
+
+1. Programmer une alarme ponctuelle avec QR Code et Maths, rappel à 2 min et mêmes défis. Terminer les deux défis. Vérifier le décompte et l’heure prévue même si le réveil ponctuel apparaît désactivé.
+2. Verrouiller le téléphone. Au rappel, choisir « Rappeler dans 2 min » deux fois de suite. Au troisième rappel, terminer les deux défis. Vérifier qu’aucune autre sonnerie ne suit.
+3. Refaire avec « Glissement simple ». Les défis restent obligatoires au réveil initial. Le glissement termine la série au rappel.
+4. Sur une alarme hebdomadaire, annuler le rappel depuis la notification. Vérifier la disparition du décompte et le maintien de la prochaine occurrence hebdomadaire. Refaire depuis la fiche de l’alarme.
+5. Programmer deux rappels distincts. En annuler un et vérifier que le second sonne. Redémarrer avant son échéance pour tester la restauration.
+6. Vérifier que le mode test et les alarmes sans rappel ne programment aucun rappel.
+7. Essayer les quatre vibrations avec le bouton de test. Désactiver la vibration et vérifier que sa mention disparaît de la fiche.
+8. Vérifier sur petit écran, en français et en anglais, les trois défis cumulés, un nom de son long et les contrastes. Vérifier le thème système sur installation neuve et la conservation du choix après mise à jour.

@@ -143,7 +143,7 @@
     <string name="your_answer">Votre réponse</string>
     <string name="validate">Valider</string>
     <string name="wrong_answer">Mauvaise réponse. Réessayez.</string>
-    <string name="snooze_button">Rappel · %1$d min</string>
+    <string name="snooze_button">Rappeler dans %1$d min</string>
     <string name="snooze_scheduled">Rappel prévu dans %1$d min</string>
     <string name="stop_test">Arrêter le test</string>
     <string name="swipe_to_stop">Glisser pour arrêter  &gt;&gt;&gt;</string>
@@ -215,4 +215,21 @@
     <string name="draw_start">Partez d’un point coloré</string>
     <string name="draw_progress">Traits tracés · %1$d/%2$d</string>
     <string name="about_details">Version %1$s (%2$d)\nelementbrome · GNU GPL v3</string>
+    <string name="reminder_at">Rappel à %1$s</string>
+    <string name="cancel_reminder">Annuler le rappel</string>
+    <string name="cancel_reminder_at">Annuler le rappel de %1$s</string>
+    <string name="reminder_auto_hint">Après l’arrêt, le rappel sonnera dans %1$d min.</string>
+    <string name="reminder_stop_hint">Terminez cette étape et les suivantes pour arrêter les rappels.</string>
+    <string name="reminder_help">Le premier rappel démarre après l’arrêt de l’alarme. Comment souhaitez-vous arrêter les rappels ?</string>
+    <string-array name="reminder_modes">
+        <item>Comme l’alarme principale</item>
+        <item>Glissement simple</item>
+    </string-array>
+    <string-array name="vibration_patterns">
+        <item>Classique</item>
+        <item>Double impulsion</item>
+        <item>Deux courtes, une longue</item>
+        <item>Pulsation longue</item>
+    </string-array>
+    <string name="reminder_swipe_hint">Glissez pour mettre fin aux rappels.</string>
 </resources>

@@ -37,11 +37,17 @@ public class AlarmService extends Service {
     private PowerManager.WakeLock serviceWakeLock;
     private long activeId = -1;
     private boolean activeTest;
+    static final String RING_TIME = "ring_time";
     private final Handler volumeHandler = new Handler(Looper.getMainLooper());
     private Runnable volumeRamp;
 
     public static long getActiveAlarmId(Context c) {
         return c.getSharedPreferences(ACTIVE_PREF,Context.MODE_PRIVATE).getLong("id",-1);
+    }
+
+    public static boolean isReminder(Context c, long id) {
+        return id >= 0 && getActiveAlarmId(c) == id &&
+                c.getSharedPreferences(ACTIVE_PREF, MODE_PRIVATE).getBoolean("reminder", false);
     }
 
     @Override public void onCreate() {
@@ -78,13 +84,22 @@ public class AlarmService extends Service {
 
         acquireServiceWakeLock();
 
+        boolean reminder = !test && (intent == null ? isReminder(this, id)
+                : intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false));
+        if (reminder) alarm.applyReminderMode();
+        android.content.SharedPreferences state = getSharedPreferences(ACTIVE_PREF, MODE_PRIVATE);
+        long ringTime = reminder && isReminder(this, id)
+                ? state.getLong(RING_TIME, System.currentTimeMillis()) : System.currentTimeMillis();
         activeId = alarm.id;
         activeTest = test;
         if (!test) {
-            getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).edit().putLong("id",alarm.id).apply();
+            state.edit().putLong("id", alarm.id).putBoolean("reminder", reminder)
+                    .putLong(RING_TIME, ringTime).apply();
         }
 
-        Intent open = buildRingIntent(alarm, test, json);
+        Intent open = buildRingIntent(alarm, test, json)
+                .putExtra(AlarmScheduler.EXTRA_SNOOZE, reminder)
+                .putExtra(RING_TIME, ringTime);
         Notification notification = buildNotification(alarm, test, open);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -127,6 +142,9 @@ public class AlarmService extends Service {
         );
 
         String baseTitle = a.label == null || a.label.trim().isEmpty() ? getString(R.string.default_alarm_label) : a.label.trim();
+        if (open.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)) {
+            baseTitle = getString(R.string.snooze) + " · " + baseTitle;
+        }
         String instruction;
         if (!a.hasAnyChallenge()) instruction = getString(R.string.ring_instruction_swipe);
         else if (a.usesDraw()) instruction = a.usesQr() || a.usesMath()
@@ -135,9 +153,13 @@ public class AlarmService extends Service {
         else if (a.usesQr()) instruction = getString(R.string.ring_instruction_qr);
         else instruction = getString(R.string.ring_instruction_math);
 
+        String displayTime = open.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
+                ? android.text.format.DateFormat.getTimeFormat(this).format(
+                        new java.util.Date(open.getLongExtra(RING_TIME, System.currentTimeMillis())))
+                : a.timeText();
         Notification.Builder builder = new Notification.Builder(this,CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
-                .setContentTitle((test ? getString(R.string.test_prefix) : "") + baseTitle + " · " + a.timeText())
+                .setContentTitle((test ? getString(R.string.test_prefix) : "") + baseTitle + " · " + displayTime)
                 .setContentText(instruction)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -220,7 +242,12 @@ public class AlarmService extends Service {
             }
 
             if (vibrator != null && vibrator.hasVibrator()) {
-                long[] pattern = {0,700,350,700,350};
+                long[] pattern = switch (alarm.vibrationPattern) {
+                    case 1 -> new long[]{0, 160, 120, 160, 1100};
+                    case 2 -> new long[]{0, 120, 120, 120, 120, 520, 900};
+                    case 3 -> new long[]{0, 1200, 850};
+                    default -> new long[]{0, 700, 350, 700, 350};
+                };
                 VibrationEffect effect = VibrationEffect.createWaveform(pattern,0);
                 AudioAttributes vibrationAttributes = new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -272,7 +299,7 @@ public class AlarmService extends Service {
         vibrator = null;
         releaseServiceWakeLock();
         AlarmReceiver.releaseWakeLock();
-        getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).edit().remove("id").apply();
+        getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).edit().remove("id").remove("reminder").apply();
         activeId = -1;
         activeTest=false;
         stopForeground(STOP_FOREGROUND_REMOVE);

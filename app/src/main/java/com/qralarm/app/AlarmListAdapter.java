@@ -116,17 +116,52 @@ public class AlarmListAdapter extends BaseAdapter {
         LinearLayout chips = new LinearLayout(context);
         chips.setOrientation(LinearLayout.HORIZONTAL);
         chips.setGravity(Gravity.CENTER_VERTICAL);
-        String[] texts = {a.modeChipText(context), a.snoozeChipText(context), a.soundChipText(context)};
+        String[] texts = {a.modeChipText(context), a.snoozeChipText(context)};
         for (int i=0;i<texts.length;i++) {
             TextView chip = Ui.chip(context,texts[i]);
+            chip.setSingleLine(false);
+            chip.setEllipsize(null);
+            chip.setMinHeight(Ui.dp(context, 36));
             if (!a.enabled) chip.setTextColor(Ui.muted(context));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,Ui.dp(context,34),1f);
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,-2,i == 0 ? 1.45f : 1f);
             if (i>0) cp.leftMargin = Ui.dp(context,7);
             chips.addView(chip,cp);
         }
         LinearLayout.LayoutParams chipsP = new LinearLayout.LayoutParams(-1,-2);
         chipsP.topMargin=Ui.dp(context,14);
         card.addView(chips,chipsP);
+
+        LinearLayout audio = new LinearLayout(context);
+        audio.setGravity(Gravity.CENTER_VERTICAL);
+        audio.setBackground(Ui.rounded(Ui.isDark(context) ? 0xFF111721 : 0xFFE4E9EF, 12, context));
+        int inset = Ui.dp(context, 12);
+        audio.setPadding(inset, Ui.dp(context, 9), inset, Ui.dp(context, 9));
+        TextView sound = Ui.text(context, a.soundChipText(context), 12, Ui.muted(context), false);
+        sound.setMaxLines(2);
+        sound.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        audio.addView(sound, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (a.vibrationEnabled) {
+            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, Ui.text(context), true);
+            vibration.setPadding(inset, 0, 0, 0);
+            audio.addView(vibration);
+        }
+        LinearLayout.LayoutParams audioParams = new LinearLayout.LayoutParams(-1, -2);
+        audioParams.topMargin = Ui.dp(context, 8);
+        card.addView(audio, audioParams);
+
+        long due = AlarmScheduler.due(context, a.id);
+        if (due > 0) {
+            String reminderTime = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(due));
+            TextView cancel = Ui.text(context, context.getString(R.string.cancel_reminder_at, reminderTime),
+                    14, Ui.text(context), true);
+            cancel.setGravity(Gravity.CENTER);
+            cancel.setMinHeight(Ui.dp(context, 48));
+            cancel.setOnClickListener(v -> {
+                if (AlarmScheduler.due(context, a.id) == due) AlarmScheduler.cancelSnooze(context, a.id);
+                notifyDataSetChanged();
+            });
+            card.addView(cancel, new LinearLayout.LayoutParams(-1, -2));
+        }
 
         LinearLayout wrapper = new LinearLayout(context);
         wrapper.setPadding(Ui.dp(context,16),Ui.dp(context,7),Ui.dp(context,16),Ui.dp(context,7));

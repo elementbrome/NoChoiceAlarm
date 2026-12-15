@@ -31,6 +31,7 @@ public class RingActivity extends Activity {
     private boolean testMode;
     private boolean qrDone;
     private boolean mathDone;
+    private boolean reminder;
     private boolean drawDone;
     private int drawCompletedCount;
     private int drawShapeIndex = -1;
@@ -59,6 +60,10 @@ public class RingActivity extends Activity {
         if (testMode && json != null && !json.isEmpty()) alarm = AlarmModel.fromJsonString(json);
         if (alarm == null) alarm = AlarmStore.get(this, alarmId);
         if (alarm == null) { finish(); return; }
+
+        reminder = !testMode && getIntent().getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,
+                AlarmService.isReminder(this, alarmId));
+        if (reminder) alarm.applyReminderMode();
 
         if (b != null) {
             qrDone = b.getBoolean(STATE_QR_DONE, false);
@@ -136,11 +141,15 @@ public class RingActivity extends Activity {
         root.setPadding(Ui.dp(this, 28), Ui.dp(this, 48), Ui.dp(this, 28), Ui.dp(this, 30));
         root.setBackgroundColor(Ui.bg(this));
 
-        TextView kicker = Ui.text(this, testMode ? getString(R.string.alarm_test_kicker) : getString(R.string.alarm_kicker), 13, Ui.PRIMARY, true);
+        TextView kicker = Ui.text(this, getString(testMode ? R.string.alarm_test_kicker : reminder ? R.string.snooze : R.string.alarm_kicker), 13, Ui.PRIMARY, true);
         kicker.setLetterSpacing(.14f);
         root.addView(kicker);
 
-        TextView time = Ui.displayText(this, alarm.timeText(), 62, Ui.text(this));
+        long started = getSharedPreferences(AlarmService.ACTIVE_PREF, MODE_PRIVATE)
+                .getLong(AlarmService.RING_TIME, System.currentTimeMillis());
+        String displayTime = reminder ? android.text.format.DateFormat.getTimeFormat(this)
+                .format(new java.util.Date(started)) : alarm.timeText();
+        TextView time = Ui.displayText(this, displayTime, 62, Ui.text(this));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = Ui.dp(this, 10);
         root.addView(time, tp);
@@ -158,11 +167,19 @@ public class RingActivity extends Activity {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
         ip.topMargin = Ui.dp(this, 16);
         root.addView(infoView, ip);
+        if (!testMode && alarm.snoozeMinutes > 0 && (!reminder || alarm.hasAnyChallenge())) {
+            String hint = reminder ? getString(R.string.reminder_stop_hint)
+                    : getString(R.string.reminder_auto_hint, alarm.snoozeMinutes);
+            TextView note = Ui.text(this, hint, 13, Ui.text(this), true);
+            note.setGravity(Gravity.CENTER);
+            note.setPadding(0, Ui.dp(this, 8), 0, 0);
+            root.addView(note, new LinearLayout.LayoutParams(-1, -2));
+        }
         return root;
     }
 
     private void buildSwipeStage() {
-        LinearLayout root = baseLayout(getString(R.string.swipe_stage_info));
+        LinearLayout root = baseLayout(getString(reminder ? R.string.reminder_swipe_hint : R.string.swipe_stage_info));
         root.addView(new Space(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         SwipeToDismissView swipe = new SwipeToDismissView(this);
@@ -331,7 +348,7 @@ public class RingActivity extends Activity {
     }
 
     private void addSecondaryActions(LinearLayout root) {
-        if (!testMode && alarm.snoozeMinutes > 0) {
+        if (reminder && alarm.snoozeMinutes > 0) {
             Button snooze = secondaryButton(getString(R.string.snooze_button, alarm.snoozeMinutes), Ui.text(this));
             snooze.setOnClickListener(v -> snooze());
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Ui.dp(this, 54));
@@ -357,8 +374,8 @@ public class RingActivity extends Activity {
     }
 
     private void snooze() {
-        AlarmScheduler.cancelSnooze(this, alarmId);
-        AlarmScheduler.scheduleSnooze(this, alarmId, alarm.snoozeMinutes);
+        if (isFinishing()) return;
+        AlarmScheduler.scheduleSnooze(this, alarm);
         Toast.makeText(this, getString(R.string.snooze_scheduled, alarm.snoozeMinutes), Toast.LENGTH_SHORT).show();
         stopAlarmService();
         finish();
@@ -370,12 +387,22 @@ public class RingActivity extends Activity {
     }
 
     private void completeAlarm() {
-        if (!testMode) AlarmScheduler.cancelSnooze(this, alarmId);
+        if (isFinishing()) return;
+        if (!testMode && !reminder && alarm.snoozeMinutes > 0) {
+            snooze();
+            return;
+        }
+        if (reminder) AlarmScheduler.cancelSnooze(this, alarmId);
         stopAlarmService();
         finish();
     }
 
     private void stopAlarmService() {
+        // MainActivity may resume before the service processes ACTION_STOP.
+        if (!testMode && AlarmService.getActiveAlarmId(this) == alarmId) {
+            getSharedPreferences(AlarmService.ACTIVE_PREF, MODE_PRIVATE).edit()
+                    .remove("id").remove("reminder").apply();
+        }
         Intent stop = new Intent(this, AlarmService.class).setAction(AlarmService.ACTION_STOP);
         startService(stop);
     }

@@ -28,7 +28,7 @@ public final class AppSettings {
     }
 
     public static String getThemeMode(Context context) {
-        String mode = prefs(context).getString(KEY_THEME, THEME_DARK);
+        String mode = prefs(context).getString(KEY_THEME, THEME_SYSTEM);
         if (THEME_LIGHT.equals(mode) || THEME_SYSTEM.equals(mode)) return mode;
         return THEME_DARK;
     }

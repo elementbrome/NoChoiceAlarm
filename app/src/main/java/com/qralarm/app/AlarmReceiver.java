@@ -32,10 +32,25 @@ public class AlarmReceiver extends BroadcastReceiver {
         long id = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
         boolean snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,false);
         if (id < 0) return;
+        boolean recovery = AlarmScheduler.RECOVER.equals(intent.getAction());
+        boolean cancel = AlarmScheduler.CANCEL.equals(intent.getAction());
+        if (cancel || snooze) {
+            long due = AlarmScheduler.due(context, id);
+            if (due == 0 || due != intent.getLongExtra(AlarmScheduler.DUE, -1)) return;
+            AlarmScheduler.cancelSnooze(context, id);
+            if (cancel) return;
+        }
+        if (recovery) {
+            if (AlarmService.getActiveAlarmId(context) != id) return;
+            snooze = AlarmService.isReminder(context, id);
+        }
         AlarmModel a = AlarmStore.get(context,id);
         if (a == null) return;
         acquireWakeLock(context);
-        if (!snooze) AlarmScheduler.onRegularFired(context,a);
+        if (!snooze && !recovery) {
+            AlarmScheduler.cancelSnooze(context, id);
+            AlarmScheduler.onRegularFired(context,a);
+        }
         Intent s = new Intent(context, AlarmService.class)
                 .setAction(AlarmService.ACTION_START)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,id)

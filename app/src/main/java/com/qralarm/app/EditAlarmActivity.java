@@ -55,6 +55,8 @@ public class EditAlarmActivity extends Activity {
     private Button soundButton;
 
     private Spinner snoozeSpinner;
+    private Spinner reminderMode;
+    private Spinner vibrationPattern;
     private VolumeSliderView volumeSeek;
     private TextView volumeValue;
     private Spinner rampSpinner;
@@ -266,6 +268,14 @@ public class EditAlarmActivity extends Activity {
         vibrationSwitch.setChecked(alarm.vibrationEnabled);
         vibrationCard.addView(vibrationSwitch,new LinearLayout.LayoutParams(-2,-2));
         root.addView(vibrationCard,new LinearLayout.LayoutParams(-1,Ui.dp(this,62)));
+        vibrationPattern = spinner(getResources().getStringArray(R.array.vibration_patterns));
+        vibrationPattern.setSelection(alarm.vibrationPattern);
+        vibrationPattern.setVisibility(alarm.vibrationEnabled ? View.VISIBLE : View.GONE);
+        vibrationSwitch.setOnCheckedChangeListener((button, checked) ->
+                vibrationPattern.setVisibility(checked ? View.VISIBLE : View.GONE));
+        LinearLayout.LayoutParams patternParams = new LinearLayout.LayoutParams(-1, Ui.dp(this, 52));
+        patternParams.topMargin = Ui.dp(this, 8);
+        root.addView(vibrationPattern, patternParams);
 
         section(root,getString(R.string.wake_up_mode));
         TextView modeHelp = Ui.text(this,getString(R.string.wake_mode_help),13,Ui.muted(this),false);
@@ -307,6 +317,23 @@ public class EditAlarmActivity extends Activity {
         snoozeSpinner = spinner(getResources().getStringArray(R.array.snooze_options));
         snoozeSpinner.setSelection(snoozeIndex(alarm.snoozeMinutes));
         root.addView(snoozeSpinner,new LinearLayout.LayoutParams(-1,Ui.dp(this,56)));
+
+        LinearLayout reminderOptions = new LinearLayout(this);
+        reminderOptions.setOrientation(LinearLayout.VERTICAL);
+        TextView help = Ui.text(this, getString(R.string.reminder_help), 13, Ui.muted(this), false);
+        help.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 8));
+        reminderOptions.addView(help);
+        reminderMode = spinner(getResources().getStringArray(R.array.reminder_modes));
+        reminderMode.setSelection(alarm.snoozeSameMode ? 0 : 1);
+        reminderOptions.addView(reminderMode, new LinearLayout.LayoutParams(-1, Ui.dp(this, 52)));
+        reminderOptions.setVisibility(alarm.snoozeMinutes > 0 ? View.VISIBLE : View.GONE);
+        root.addView(reminderOptions, new LinearLayout.LayoutParams(-1, -2));
+        snoozeSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View v, int pos, long id) {
+                reminderOptions.setVisibility(pos > 0 ? View.VISIBLE : View.GONE);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
 
         Button test = outlinedButton(getString(R.string.test_alarm));
         test.setOnClickListener(v->testAlarm());
@@ -749,8 +776,12 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void styleSelectable(TextView v,boolean selected) {
-        v.setTextColor(selected?Color.WHITE:Ui.text(this));
-        v.setBackground(selected?Ui.gradient(15,this):Ui.rounded(Ui.surface(this),15,this));
+        boolean dark = Ui.isDark(this);
+        v.setSelected(selected);
+        v.setTextColor(selected ? (dark ? 0xFF8FE8D7 : 0xFF006758) : Ui.muted(this));
+        v.setBackground(selected
+                ? Ui.outlined(dark ? 0xFF153D39 : 0xFFE1F6F0, dark ? 0xFF419B8D : 0xFF64B8A9, 12, this)
+                : Ui.rounded(Ui.surface2(this), 12, this));
     }
 
     private void updateDrawLevelStyles() {
@@ -989,6 +1020,8 @@ public class EditAlarmActivity extends Activity {
         alarm.soundUri=soundUri==null?"":soundUri;
         alarm.soundName=soundName==null||soundName.trim().isEmpty()?"System alarm":soundName;
         alarm.snoozeMinutes=snoozeValue();
+        alarm.snoozeSameMode = reminderMode.getSelectedItemPosition() != 1;
+        alarm.vibrationPattern = Math.max(0, vibrationPattern.getSelectedItemPosition());
         alarm.volumePercent=volumeSeek.getProgress();
         alarm.volumeRampSeconds=rampValue();
         alarm.vibrationEnabled=vibrationSwitch.isChecked();
@@ -1031,6 +1064,9 @@ public class EditAlarmActivity extends Activity {
             try { open.dismiss(); } catch(Exception ignored) {}
         }
         collectForm(true);
+        AlarmModel previous = AlarmStore.get(this, alarm.id);
+        if (previous != null && previous.snoozeMinutes != alarm.snoozeMinutes)
+            AlarmScheduler.cancelSnooze(this, alarm.id);
         AlarmStore.save(this,alarm);
         AlarmScheduler.schedule(this,alarm);
         AlarmStatusNotifier.update(this);
