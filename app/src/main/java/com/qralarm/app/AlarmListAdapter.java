@@ -46,8 +46,8 @@ public class AlarmListAdapter extends BaseAdapter {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(Ui.dp(context,18), Ui.dp(context,16), Ui.dp(context,14), Ui.dp(context,14));
         card.setBackground(a.enabled
-                ? Ui.outlined(Ui.SURFACE_ACTIVE, Ui.PRIMARY, 20, context)
-                : Ui.rounded(Ui.SURFACE,20,context));
+                ? Ui.outlined(Ui.surfaceActive(context), Ui.PRIMARY, 20, context)
+                : Ui.rounded(Ui.surface(context),20,context));
         card.setElevation(Ui.dp(context,a.enabled ? 5 : 2));
 
         LinearLayout top = new LinearLayout(context);
@@ -63,18 +63,18 @@ public class AlarmListAdapter extends BaseAdapter {
             identity.addView(active,new LinearLayout.LayoutParams(-2,-2));
         }
 
-        TextView time = Ui.displayText(context, a.timeText(), 34, a.enabled ? Ui.TEXT : 0xFF777C89);
+        TextView time = Ui.displayText(context, a.timeText(), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
         LinearLayout.LayoutParams timeP = new LinearLayout.LayoutParams(-2,-2);
         timeP.topMargin = a.enabled ? Ui.dp(context,2) : 0;
         identity.addView(time,timeP);
 
         String labelText = a.label == null || a.label.trim().isEmpty() ? context.getString(R.string.default_alarm_label) : a.label.trim();
-        TextView label = Ui.text(context, labelText, 16, a.enabled ? Ui.TEXT : 0xFF777C89, true);
+        TextView label = Ui.text(context, labelText, 16, a.enabled ? Ui.text(context) : Ui.disabledText(context), true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2,-2);
         lp.topMargin = Ui.dp(context,2);
         identity.addView(label, lp);
 
-        TextView repeat = Ui.text(context, a.repeatText(context), 13, a.enabled ? 0xFFB9E6A4 : Ui.MUTED, false);
+        TextView repeat = Ui.text(context, a.repeatText(context), 13, a.enabled ? Ui.activeRepeatText(context) : Ui.muted(context), false);
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-2,-2);
         rp.topMargin = Ui.dp(context,3);
         identity.addView(repeat, rp);
@@ -83,8 +83,8 @@ public class AlarmListAdapter extends BaseAdapter {
 
         ImageButton copy = new ImageButton(context);
         copy.setImageResource(R.drawable.ic_copy);
-        copy.setColorFilter(Ui.TEXT);
-        copy.setBackground(Ui.rounded(Ui.SURFACE_2,16,context));
+        copy.setColorFilter(Ui.text(context));
+        copy.setBackground(Ui.rounded(Ui.surface2(context),16,context));
         copy.setPadding(Ui.dp(context,10),Ui.dp(context,10),Ui.dp(context,10),Ui.dp(context,10));
         copy.setContentDescription(context.getString(R.string.duplicate_alarm_content_description));
         copy.setFocusable(false);
@@ -95,7 +95,7 @@ public class AlarmListAdapter extends BaseAdapter {
 
         ImageButton trash = new ImageButton(context);
         trash.setImageResource(R.drawable.ic_delete);
-        trash.setBackground(Ui.rounded(Ui.SURFACE_2,16,context));
+        trash.setBackground(Ui.rounded(Ui.surface2(context),16,context));
         trash.setPadding(Ui.dp(context,10),Ui.dp(context,10),Ui.dp(context,10),Ui.dp(context,10));
         trash.setContentDescription(context.getString(R.string.delete_alarm_content_description));
         trash.setFocusable(false);
@@ -119,7 +119,7 @@ public class AlarmListAdapter extends BaseAdapter {
         String[] texts = {a.modeChipText(context), a.snoozeChipText(context), a.soundChipText(context)};
         for (int i=0;i<texts.length;i++) {
             TextView chip = Ui.chip(context,texts[i]);
-            if (!a.enabled) chip.setTextColor(Ui.MUTED);
+            if (!a.enabled) chip.setTextColor(Ui.muted(context));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,Ui.dp(context,34),1f);
             if (i>0) cp.leftMargin = Ui.dp(context,7);
             chips.addView(chip,cp);

@@ -38,6 +38,8 @@
     <string name="mode_qr_math">QR Code + Math</string>
     <string name="mode_math">Maths</string>
     <string name="mode_qr">QR Code</string>
+    <string name="mode_draw">Dessin</string>
+    <string name="mode_swipe">Glisser</string>
     <string name="snooze_off_chip">Rappel désactivé</string>
     <string name="snooze_minutes_chip">Rappel %1$d min</string>
     <string name="system_alarm">Alarme système</string>
@@ -54,22 +56,32 @@
     <string name="sound">Son</string>
     <string name="volume">Volume</string>
     <string name="alarm_volume">Volume de l’alarme</string>
-    <string name="volume_hint">Faites glisser le curseur : la sonnerie est pré-écoutée au volume choisi. Le volume système du téléphone reste inchangé.</string>
+    <string name="volume_hint">Touchez un point ou faites glisser le curseur : la sonnerie est pré-écoutée au volume choisi. Le volume système reste inchangé.</string>
     <string name="gradual_volume">Augmentation progressive</string>
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrer pendant l’alarme</string>
     <string name="wake_up_mode">Mode de réveil</string>
-    <string name="wake_mode_help">Activez QR Code, Math, ou les deux. Si les deux sont actifs, le QR est demandé en premier.</string>
+    <string name="wake_mode_help">Activez un ou plusieurs défis (QR Code, Maths, Dessin), ou aucun pour arrêter l’alarme en glissant sur l’écran.</string>
+    <string name="wake_mode_swipe_hint">Aucun défi actif : l’alarme sonnera normalement et s’arrêtera par un glissement du doigt.</string>
     <string name="snooze">Rappel</string>
     <string name="test_alarm">Tester l’alarme</string>
     <string name="security_note">Sécurité : les QR contiennent uniquement un jeton aléatoire local. Les alarmes et réglages restent sur l’appareil.</string>
     <string name="save">Enregistrer</string>
     <string name="math_difficulty">Difficulté du problème de math</string>
+    <string name="draw_level_title">Nombre de formes à réussir</string>
+    <string name="draw_level_1">1 forme</string>
+    <string name="draw_level_3">3 formes</string>
+    <string name="draw_level_5">5 formes</string>
+    <string name="draw_level_help">Tracez chaque forme d’un seul trait sans lever le doigt. Si le doigt se lève, une nouvelle forme apparaît.</string>
     <string name="qr_scope_help">Par défaut, toutes les alarmes utilisent le même QR. Vous pouvez choisir un QR unique pour cette alarme.</string>
     <string name="qr_shared">QR commun</string>
     <string name="qr_individual">QR individuel</string>
-    <string name="save_qr_gallery">Enregistrer le QR dans la galerie</string>
-    <string name="print_qr_a4">Imprimer le QR sur A4</string>
+    <string name="qr_print_size">Taille sur page A4</string>
+    <string name="qr_size_small">Petit\n3×3 cm</string>
+    <string name="qr_size_medium">Moyen\n6×6 cm</string>
+    <string name="qr_size_large">Grand\n9×9 cm</string>
+    <string name="save_qr_gallery">Enregistrer dans la galerie</string>
+    <string name="print_qr_a4">Imprimer</string>
     <string name="qr_export_help">Imprimez-le et placez-le loin du lit. Vous pouvez enregistrer le QR dans la galerie ou l’imprimer sur A4. Ces actions sont facultatives et n’empêchent pas l’enregistrement de l’alarme.</string>
     <string name="select_wake_mode">Sélectionnez au moins un mode de réveil.</string>
     <string name="math_easy_description">Facile : addition ou soustraction avec 2 nombres à 2 chiffres.</string>
@@ -80,6 +92,12 @@
     <string name="default_phone_alarm">Par défaut (alarme du téléphone)</string>
     <string name="choose_sound_files">Choisir un son dans mes fichiers</string>
     <string name="default_system_alarm_display">Par défaut · Alarme système</string>
+    <string name="sound_gentle_chime">Aube douce</string>
+    <string name="sound_digital_pulse">Impulsion</string>
+    <string name="sound_radar_sonar">Radar</string>
+    <string name="sound_morning_arpeggio">Arpège matin</string>
+    <string name="sound_zen_bells">Cloches Zen</string>
+    <string name="sound_classic_ring">Réveil classique</string>
     <string name="qr_saved">QR enregistré ✓</string>
     <string name="qr_saved_gallery">QR code enregistré dans la galerie.</string>
     <string name="qr_save_error">Impossible d’enregistrer l’image : %1$s</string>
@@ -126,7 +144,13 @@
     <string name="validate">Valider</string>
     <string name="wrong_answer">Mauvaise réponse. Réessayez.</string>
     <string name="snooze_button">Rappel · %1$d min</string>
+    <string name="snooze_scheduled">Rappel prévu dans %1$d min</string>
     <string name="stop_test">Arrêter le test</string>
+    <string name="swipe_to_stop">Glisser pour arrêter  &gt;&gt;&gt;</string>
+    <string name="swipe_stage_info">Faites glisser le curseur pour arrêter l’alarme.</string>
+    <string name="draw_stage_info">Tracez tous les traits sans lever le doigt · %1$d/%2$d</string>
+    <string name="draw_finger_lifted">Doigt levé ! Nouvelle forme, recommencez.</string>
+    <string name="draw_shape_done">Forme réussie ! (%1$d/%2$d)</string>
 
     <string name="scanner_frame_qr">Cadrez le QR code imprimé</string>
     <string name="scanner_auto_validation">La validation est automatique dès que le bon QR est reconnu.</string>
@@ -140,6 +164,8 @@
     <string name="ring_instruction_qr_math">Scannez le QR puis résolvez le calcul</string>
     <string name="ring_instruction_math">Résolvez le calcul pour arrêter l’alarme</string>
     <string name="ring_instruction_qr">Scannez le QR code pour arrêter l’alarme</string>
+    <string name="ring_instruction_draw">Dessinez la forme sans lever le doigt</string>
+    <string name="ring_instruction_swipe">Faites glisser pour arrêter l’alarme</string>
     <string name="test_prefix">TEST · </string>
 
     <string name="scheduled_channel_name">Alarmes actives</string>
@@ -153,11 +179,29 @@
     <string name="qr_image_write_failed">Écriture impossible</string>
     <string name="qr_folder_unavailable">Dossier inaccessible</string>
 
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_content_description">Paramètres</string>
+    <string name="back_content_description">Retour</string>
+    <string name="theme_section">Apparence</string>
+    <string name="theme_label">Thème</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_system">Système</string>
+    <string name="calendar_section">Calendrier</string>
+    <string name="first_day_of_week">Premier jour de la semaine</string>
+    <string name="feedback_section">Retours</string>
+    <string name="report_bug">Signaler un bug</string>
+    <string name="suggest_idea">Proposer une idée</string>
+    <string name="no_email_app">Aucune application d’e-mail trouvée sur cet appareil.</string>
+
     <string-array name="repeat_day_initials">
         <item>L</item><item>M</item><item>M</item><item>J</item><item>V</item><item>S</item><item>D</item>
     </string-array>
     <string-array name="repeat_day_short">
         <item>Lun</item><item>Mar</item><item>Mer</item><item>Jeu</item><item>Ven</item><item>Sam</item><item>Dim</item>
+    </string-array>
+    <string-array name="repeat_day_full">
+        <item>Lundi</item><item>Mardi</item><item>Mercredi</item><item>Jeudi</item><item>Vendredi</item><item>Samedi</item><item>Dimanche</item>
     </string-array>
     <string-array name="ramp_options">
         <item>Désactivé</item><item>30 secondes</item><item>60 secondes</item><item>90 secondes</item><item>120 secondes</item>

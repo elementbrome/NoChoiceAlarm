@@ -50,6 +50,8 @@ public final class AlarmStatusNotifier {
             nm.cancel(ID);
             return;
         }
+        final long now = System.currentTimeMillis();
+        enabled.sort((a, b) -> Long.compare(AlarmScheduler.nextTrigger(a, now), AlarmScheduler.nextTrigger(b, now)));
 
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

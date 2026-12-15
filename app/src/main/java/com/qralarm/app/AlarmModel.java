@@ -10,6 +10,7 @@ import java.util.Locale;
 public class AlarmModel {
     public static final int MODE_QR = 1;
     public static final int MODE_MATH = 2;
+    public static final int MODE_DRAW = 4;
 
     public static final String MATH_EASY = "easy";
     public static final String MATH_HARD = "hard";
@@ -27,9 +28,10 @@ public class AlarmModel {
 
     public int wakeModeMask = MODE_QR;
     public String mathDifficulty = MATH_EASY;
+    public int drawTargetCount = 1;
     public boolean useGlobalQr = true;
     public String customQrToken = "";
-    public int volumePercent = 100;
+    public int volumePercent = 50;
     public int volumeRampSeconds = 0;
     public boolean vibrationEnabled = false;
 
@@ -46,6 +48,7 @@ public class AlarmModel {
         o.put("enabled", enabled);
         o.put("wakeModeMask", wakeModeMask);
         o.put("mathDifficulty", mathDifficulty == null ? MATH_EASY : mathDifficulty);
+        o.put("drawTargetCount", normalizeDrawCount(drawTargetCount));
         o.put("useGlobalQr", useGlobalQr);
         o.put("customQrToken", customQrToken == null ? "" : customQrToken);
         o.put("volumePercent", volumePercent);
@@ -65,12 +68,12 @@ public class AlarmModel {
         a.soundName = o.optString("soundName", a.soundUri.isEmpty() ? "System alarm" : "Custom sound");
         a.snoozeMinutes = o.optInt("snoozeMinutes", 0);
         a.enabled = o.optBoolean("enabled", true);
-        a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR);
-        if ((a.wakeModeMask & (MODE_QR | MODE_MATH)) == 0) a.wakeModeMask = MODE_QR;
+        a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & (MODE_QR | MODE_MATH | MODE_DRAW);
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);
+        a.drawTargetCount = normalizeDrawCount(o.optInt("drawTargetCount", 1));
         a.useGlobalQr = o.optBoolean("useGlobalQr", true);
         a.customQrToken = o.optString("customQrToken", o.optString("qrToken", ""));
-        a.volumePercent = clamp(o.optInt("volumePercent", 100), 0, 100);
+        a.volumePercent = clamp(o.optInt("volumePercent", 50), 0, 100);
         a.volumeRampSeconds = normalizeRamp(o.optInt("volumeRampSeconds", 0));
         a.vibrationEnabled = o.optBoolean("vibrationEnabled", false);
         return a;
@@ -94,11 +97,13 @@ public class AlarmModel {
         if (repeatMask == 0) return context.getString(R.string.repeat_once);
         if (repeatMask == 0b1111111) return context.getString(R.string.repeat_every_day);
         String[] names = context.getResources().getStringArray(R.array.repeat_day_short);
+        int startBit = AppSettings.getFirstDayBit(context);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 7; i++) {
-            if ((repeatMask & (1 << i)) != 0) {
+            int bit = (startBit + i) % 7;
+            if ((repeatMask & (1 << bit)) != 0) {
                 if (sb.length() > 0) sb.append(" · ");
-                sb.append(names[i]);
+                sb.append(names[bit]);
             }
         }
         return sb.toString();
@@ -106,11 +111,22 @@ public class AlarmModel {
 
     public boolean usesQr() { return (wakeModeMask & MODE_QR) != 0; }
     public boolean usesMath() { return (wakeModeMask & MODE_MATH) != 0; }
+    public boolean usesDraw() { return (wakeModeMask & MODE_DRAW) != 0; }
+    public boolean hasAnyChallenge() { return (wakeModeMask & (MODE_QR | MODE_MATH | MODE_DRAW)) != 0; }
 
     public String modeChipText(Context context) {
-        if (usesQr() && usesMath()) return context.getString(R.string.mode_qr_math);
-        if (usesMath()) return context.getString(R.string.mode_math);
-        return context.getString(R.string.mode_qr);
+        if (!hasAnyChallenge()) return context.getString(R.string.mode_swipe);
+        StringBuilder sb = new StringBuilder();
+        if (usesQr()) sb.append(context.getString(R.string.mode_qr));
+        if (usesMath()) {
+            if (sb.length() > 0) sb.append(" + ");
+            sb.append(context.getString(R.string.mode_math));
+        }
+        if (usesDraw()) {
+            if (sb.length() > 0) sb.append(" + ");
+            sb.append(context.getString(R.string.mode_draw));
+        }
+        return sb.toString();
     }
 
     public String snoozeChipText(Context context) {
@@ -121,6 +137,8 @@ public class AlarmModel {
 
     public String soundChipText(Context context) {
         if (soundUri == null || soundUri.isEmpty()) return context.getString(R.string.system_alarm);
+        String builtIn = BuiltInSounds.displayName(context, soundUri);
+        if (builtIn != null) return builtIn;
         if (soundName == null || soundName.trim().isEmpty() || "Custom sound".equals(soundName)) {
             return context.getString(R.string.custom_sound);
         }
@@ -136,5 +154,8 @@ public class AlarmModel {
     private static int clamp(int v, int min, int max) { return Math.max(min, Math.min(max, v)); }
     private static int normalizeRamp(int seconds) {
         return seconds == 30 || seconds == 60 || seconds == 90 || seconds == 120 ? seconds : 0;
+    }
+    public static int normalizeDrawCount(int count) {
+        return count == 3 || count == 5 ? count : 1;
     }
 }

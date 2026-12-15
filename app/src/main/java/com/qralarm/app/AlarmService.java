@@ -34,6 +34,7 @@ public class AlarmService extends Service {
 
     private MediaPlayer player;
     private Vibrator vibrator;
+    private PowerManager.WakeLock serviceWakeLock;
     private long activeId = -1;
     private boolean activeTest;
     private final Handler volumeHandler = new Handler(Looper.getMainLooper());
@@ -65,6 +66,7 @@ public class AlarmService extends Service {
         if (test && json != null && !json.isEmpty()) alarm = AlarmModel.fromJsonString(json);
         if (alarm == null && id >= 0) alarm = AlarmStore.get(this,id);
         if (alarm == null) {
+            AlarmReceiver.releaseWakeLock();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -74,13 +76,16 @@ public class AlarmService extends Service {
         stopRamp();
         if (vibrator != null) vibrator.cancel();
 
+        acquireServiceWakeLock();
+
         activeId = alarm.id;
         activeTest = test;
         if (!test) {
             getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).edit().putLong("id",alarm.id).apply();
         }
 
-        Notification notification = buildNotification(alarm,test,json);
+        Intent open = buildRingIntent(alarm, test, json);
+        Notification notification = buildNotification(alarm, test, open);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
@@ -88,25 +93,23 @@ public class AlarmService extends Service {
         }
         startSound(alarm);
         startVibration(alarm);
+        if (!test) {
+            try { startActivity(open); } catch (Throwable ignored) {}
+        }
+        AlarmReceiver.releaseWakeLock();
         return test ? START_NOT_STICKY : START_STICKY;
     }
 
-    private void createChannel() {
-        NotificationChannel ch = new NotificationChannel(CHANNEL,getString(R.string.ringing_channel_name),NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription(getString(R.string.ringing_channel_description));
-        ch.setSound(null,null);
-        ch.enableVibration(false);
-        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+    private Intent buildRingIntent(AlarmModel a, boolean test, String json) {
+        Intent open = new Intent(this, RingActivity.class)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
+                .putExtra(EXTRA_TEST, test)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (test && json != null) open.putExtra(EXTRA_ALARM_JSON, json);
+        return open;
     }
 
-    private Notification buildNotification(AlarmModel a, boolean test, String json) {
-        Intent open = new Intent(this, RingActivity.class)
-                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id)
-                .putExtra(EXTRA_TEST,test)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        if (test && json != null) open.putExtra(EXTRA_ALARM_JSON,json);
-
+    private Notification buildNotification(AlarmModel a, boolean test, Intent open) {
         PendingIntent pi = PendingIntent.getActivity(
                 this,
                 test ? 78 : 77,
@@ -116,9 +119,11 @@ public class AlarmService extends Service {
 
         String baseTitle = a.label == null || a.label.trim().isEmpty() ? getString(R.string.default_alarm_label) : a.label.trim();
         String instruction;
-        if (a.usesQr() && a.usesMath()) instruction=getString(R.string.ring_instruction_qr_math);
-        else if (a.usesMath()) instruction=getString(R.string.ring_instruction_math);
-        else instruction=getString(R.string.ring_instruction_qr);
+        if (!a.hasAnyChallenge()) instruction = getString(R.string.ring_instruction_swipe);
+        else if (a.usesQr() && a.usesMath()) instruction = getString(R.string.ring_instruction_qr_math);
+        else if (a.usesQr()) instruction = getString(R.string.ring_instruction_qr);
+        else if (a.usesMath()) instruction = getString(R.string.ring_instruction_math);
+        else instruction = getString(R.string.ring_instruction_draw);
 
         Notification.Builder builder = new Notification.Builder(this,CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
@@ -137,7 +142,7 @@ public class AlarmService extends Service {
         stopPlayer();
         Uri uri = null;
         try {
-            if (a.soundUri != null && !a.soundUri.isEmpty()) uri = Uri.parse(a.soundUri);
+            if (a.soundUri != null && !a.soundUri.isEmpty()) uri = BuiltInSounds.resolveUri(this, a.soundUri);
             if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
@@ -232,14 +237,37 @@ public class AlarmService extends Service {
         }
     }
 
+    private void acquireServiceWakeLock() {
+        try {
+            if (serviceWakeLock == null) {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null) {
+                    serviceWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NoChoiceAlarm:AlarmService");
+                    serviceWakeLock.setReferenceCounted(false);
+                }
+            }
+            if (serviceWakeLock != null && !serviceWakeLock.isHeld()) serviceWakeLock.acquire(10 * 60_000L);
+        } catch (Throwable ignored) {}
+    }
+
+    private void releaseServiceWakeLock() {
+        try {
+            if (serviceWakeLock != null && serviceWakeLock.isHeld()) serviceWakeLock.release();
+        } catch (Throwable ignored) {}
+    }
+
     private void stopRinging() {
         stopPlayer();
         if (vibrator != null) vibrator.cancel();
         vibrator = null;
+        releaseServiceWakeLock();
+        AlarmReceiver.releaseWakeLock();
         getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).edit().remove("id").apply();
         activeId = -1;
         activeTest=false;
         stopForeground(STOP_FOREGROUND_REMOVE);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(NOTIFICATION_ID);
     }
 
     @Override public void onDestroy() {

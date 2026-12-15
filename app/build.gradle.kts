@@ -10,8 +10,8 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.5.5"
+        versionCode = 14
+        versionName = "1.6.0"
     }
 
     // No encrypted dependency metadata in the APK (recommended by F-Droid).

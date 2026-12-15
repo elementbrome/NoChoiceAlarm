@@ -39,17 +39,17 @@ public class MinimalClockView extends View {
         setFocusable(true);
         setClickable(true);
 
-        dialPaint.setColor(Ui.SURFACE_2);
+        dialPaint.setColor(Ui.surface2(context));
 
-        textPaint.setColor(Ui.MUTED);
+        textPaint.setColor(Ui.muted(context));
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
-        innerTextPaint.setColor(0xFF8C929F);
+        innerTextPaint.setColor(Ui.isDark(context) ? 0xFF8C929F : 0xFF6B7282);
         innerTextPaint.setTextAlign(Paint.Align.CENTER);
         innerTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
-        selectedTextPaint.setColor(Ui.TEXT);
+        selectedTextPaint.setColor(android.graphics.Color.WHITE);
         selectedTextPaint.setTextAlign(Paint.Align.CENTER);
         selectedTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
 

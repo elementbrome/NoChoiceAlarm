@@ -1,0 +1,217 @@
+package com.qralarm.app;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** App-wide settings screen: theme, first day of week, and feedback email actions. */
+public class SettingsActivity extends Activity {
+    private final TextView[] themeButtons = new TextView[3];
+    private final String[] themeValues = {
+            AppSettings.THEME_DARK,
+            AppSettings.THEME_LIGHT,
+            AppSettings.THEME_SYSTEM
+    };
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        buildUi();
+    }
+
+    private void buildUi() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Ui.bg(this));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(Ui.dp(this, 20), Ui.dp(this, 24), Ui.dp(this, 20), Ui.dp(this, 32));
+        scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        ImageButton back = new ImageButton(this);
+        back.setImageResource(R.drawable.ic_back);
+        back.setColorFilter(Ui.text(this));
+        back.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
+        back.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
+        back.setContentDescription(getString(R.string.back_content_description));
+        back.setOnClickListener(v -> finish());
+        LinearLayout.LayoutParams backP = new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 42));
+        backP.rightMargin = Ui.dp(this, 14);
+        header.addView(back, backP);
+
+        TextView title = Ui.displayText(this, getString(R.string.settings_title), 28, Ui.text(this));
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.addView(header, new LinearLayout.LayoutParams(-1, -2));
+
+        // Appearance / Theme
+        section(root, getString(R.string.theme_section));
+        LinearLayout themeCard = card();
+        themeCard.addView(Ui.text(this, getString(R.string.theme_label), 16, Ui.text(this), true),
+                new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout themeRow = new LinearLayout(this);
+        themeRow.setOrientation(LinearLayout.HORIZONTAL);
+        String[] themeLabels = {
+                getString(R.string.theme_dark),
+                getString(R.string.theme_light),
+                getString(R.string.theme_system)
+        };
+        for (int i = 0; i < 3; i++) {
+            final String mode = themeValues[i];
+            TextView b = Ui.text(this, themeLabels[i], 14, Ui.text(this), true);
+            b.setGravity(Gravity.CENTER);
+            b.setOnClickListener(v -> {
+                if (!mode.equals(AppSettings.getThemeMode(this))) {
+                    AppSettings.setThemeMode(this, mode);
+                    recreate();
+                }
+            });
+            themeButtons[i] = b;
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, Ui.dp(this, 46), 1f);
+            if (i > 0) bp.leftMargin = Ui.dp(this, 8);
+            themeRow.addView(b, bp);
+        }
+        LinearLayout.LayoutParams trp = new LinearLayout.LayoutParams(-1, -2);
+        trp.topMargin = Ui.dp(this, 12);
+        themeCard.addView(themeRow, trp);
+        addCard(root, themeCard);
+        updateThemeStyles();
+
+        // Calendar / First day of week
+        section(root, getString(R.string.calendar_section));
+        LinearLayout calCard = card();
+        calCard.addView(Ui.text(this, getString(R.string.first_day_of_week), 16, Ui.text(this), true),
+                new LinearLayout.LayoutParams(-1, -2));
+
+        String[] dayNames = getResources().getStringArray(R.array.repeat_day_full);
+        Spinner firstDaySpinner = new Spinner(this);
+        ArrayAdapter<String> ad = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, dayNames) {
+            @Override public View getView(int position, View convertView, ViewGroup parent) {
+                View v = super.getView(position, convertView, parent);
+                if (v instanceof TextView) {
+                    ((TextView) v).setTextColor(Ui.text(SettingsActivity.this));
+                    ((TextView) v).setTextSize(15);
+                }
+                return v;
+            }
+            @Override public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                View v = super.getDropDownView(position, convertView, parent);
+                if (v instanceof TextView) {
+                    TextView tv = (TextView) v;
+                    tv.setTextColor(Ui.text(SettingsActivity.this));
+                    tv.setBackgroundColor(Ui.surface2(SettingsActivity.this));
+                    int p = Ui.dp(SettingsActivity.this, 14);
+                    tv.setPadding(p, p, p, p);
+                }
+                return v;
+            }
+        };
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        firstDaySpinner.setAdapter(ad);
+        firstDaySpinner.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
+        firstDaySpinner.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        firstDaySpinner.setSelection(AppSettings.getFirstDayBit(this));
+        firstDaySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                AppSettings.setFirstDayBit(SettingsActivity.this, pos);
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 52));
+        sp.topMargin = Ui.dp(this, 12);
+        calCard.addView(firstDaySpinner, sp);
+        addCard(root, calCard);
+
+        // Feedback
+        section(root, getString(R.string.feedback_section));
+        Button bugBtn = actionButton(getString(R.string.report_bug));
+        bugBtn.setOnClickListener(v -> sendFeedbackEmail("Bug No Choice Alarm"));
+        root.addView(bugBtn, new LinearLayout.LayoutParams(-1, Ui.dp(this, 54)));
+
+        Button ideaBtn = actionButton(getString(R.string.suggest_idea));
+        ideaBtn.setOnClickListener(v -> sendFeedbackEmail("App Improvement"));
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, Ui.dp(this, 54));
+        ip.topMargin = Ui.dp(this, 10);
+        root.addView(ideaBtn, ip);
+
+        setContentView(scroll);
+        Ui.applySystemBarInsets(scroll, 0, 0, 0, 0);
+        scroll.post(() -> Ui.hideStatusBar(this));
+    }
+
+    private void updateThemeStyles() {
+        String current = AppSettings.getThemeMode(this);
+        for (int i = 0; i < 3; i++) {
+            boolean selected = current.equals(themeValues[i]);
+            themeButtons[i].setTextColor(selected ? Color.WHITE : Ui.text(this));
+            themeButtons[i].setBackground(selected ? Ui.gradient(14, this) : Ui.rounded(Ui.surface2(this), 14, this));
+        }
+    }
+
+    private void sendFeedbackEmail(String subject) {
+        Uri uri = Uri.parse("mailto:" + AppSettings.FEEDBACK_EMAIL + "?subject=" + Uri.encode(subject));
+        Intent intent = new Intent(Intent.ACTION_SENDTO, uri);
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{AppSettings.FEEDBACK_EMAIL});
+        intent.putExtra(Intent.EXTRA_SUBJECT, subject);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_email_app, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void section(LinearLayout root, String label) {
+        TextView t = Ui.displayText(this, label, 13, Ui.muted(this));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = Ui.dp(this, 24);
+        p.bottomMargin = Ui.dp(this, 8);
+        root.addView(t, p);
+    }
+
+    private LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        c.setBackground(Ui.rounded(Ui.surface(this), 18, this));
+        return c;
+    }
+
+    private void addCard(LinearLayout root, View v) {
+        root.addView(v, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private Button actionButton(String text) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText(text);
+        b.setTextColor(Ui.text(this));
+        b.setTextSize(15);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(Ui.outlined(Ui.surface(this), Ui.ACCENT_START, 16, this));
+        return b;
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) Ui.hideStatusBar(this);
+    }
+}

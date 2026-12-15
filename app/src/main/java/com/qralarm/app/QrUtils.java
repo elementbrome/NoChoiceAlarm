@@ -116,8 +116,9 @@ public final class QrUtils {
         }
     }
 
-    /** Opens Android's print UI with an A4 portrait document and a 35 mm QR at 10 mm from top/left. */
-    public static void printOnA4(Activity activity, Bitmap bitmap, String jobName) {
+    /** Opens Android's print UI with an A4 portrait document and a configurable QR size (30/60/90 mm) at 10 mm from top/left. */
+    public static void printOnA4(Activity activity, Bitmap bitmap, String jobName, int sizeMm) {
+        final int qrSizeMm = Math.max(10, Math.min(180, sizeMm));
         PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
         if (printManager == null) throw new IllegalStateException(activity.getString(R.string.print_service_unavailable));
 
@@ -159,16 +160,15 @@ public final class QrUtils {
                     Canvas canvas = page.getCanvas();
                     canvas.drawColor(Color.WHITE);
 
+                    // PdfDocument/PrintedPdfDocument coordinates are always PostScript points (72 pt/inch).
                     Rect content = page.getInfo().getContentRect();
-                    PrintAttributes.Resolution resolution = effective.getResolution();
-                    int dpi = resolution == null ? 300 : Math.max(72, resolution.getHorizontalDpi());
-                    float marginPx = dpi * 10f / 25.4f; // 10 mm
-                    float qrPx = dpi * 35f / 25.4f;     // 35 mm: compact but comfortably scannable
-                    float maxSize = Math.min(content.width() - 2f * marginPx, content.height() - 2f * marginPx);
-                    qrPx = Math.max(1f, Math.min(qrPx, maxSize));
-                    float left = content.left + marginPx;
-                    float top = content.top + marginPx;
-                    RectF dst = new RectF(left, top, left + qrPx, top + qrPx);
+                    float marginPt = 10f * 72f / 25.4f; // 10 mm
+                    float qrPt = qrSizeMm * 72f / 25.4f;
+                    float maxSize = Math.min(content.width() - 2f * marginPt, content.height() - 2f * marginPt);
+                    qrPt = Math.max(1f, Math.min(qrPt, maxSize));
+                    float left = content.left + marginPt;
+                    float top = content.top + marginPt;
+                    RectF dst = new RectF(left, top, left + qrPt, top + qrPt);
                     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
                     paint.setFilterBitmap(false);
                     canvas.drawBitmap(bitmap, null, dst, paint);

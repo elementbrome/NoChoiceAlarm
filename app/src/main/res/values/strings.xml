@@ -38,6 +38,8 @@
     <string name="mode_qr_math">QR Code + Math</string>
     <string name="mode_math">Math</string>
     <string name="mode_qr">QR Code</string>
+    <string name="mode_draw">Draw</string>
+    <string name="mode_swipe">Swipe</string>
     <string name="snooze_off_chip">Snooze Off</string>
     <string name="snooze_minutes_chip">Snooze %1$dm</string>
     <string name="system_alarm">System alarm</string>
@@ -54,22 +56,32 @@
     <string name="sound">Sound</string>
     <string name="volume">Volume</string>
     <string name="alarm_volume">Alarm volume</string>
-    <string name="volume_hint">Move the slider to preview the alarm at the selected volume. Your phone’s system volume is not changed.</string>
+    <string name="volume_hint">Tap a preset dot or drag the slider to preview the alarm at the selected volume. Your phone’s system volume is not changed.</string>
     <string name="gradual_volume">Gradual volume increase</string>
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrate during alarm</string>
     <string name="wake_up_mode">Wake-up mode</string>
-    <string name="wake_mode_help">Enable QR Code, Math, or both. If both are enabled, QR Code comes first.</string>
+    <string name="wake_mode_help">Enable one or more challenges (QR Code, Math, Draw), or leave all off to dismiss the alarm by swiping.</string>
+    <string name="wake_mode_swipe_hint">No challenge selected: the alarm will ring normally and stop with a swipe on screen.</string>
     <string name="snooze">Snooze</string>
     <string name="test_alarm">Test alarm</string>
     <string name="security_note">Security: QR codes contain only a random local token. Alarms and settings stay on the device.</string>
     <string name="save">Save</string>
     <string name="math_difficulty">Math difficulty</string>
+    <string name="draw_level_title">One-Line Draw shapes to complete</string>
+    <string name="draw_level_1">1 shape</string>
+    <string name="draw_level_3">3 shapes</string>
+    <string name="draw_level_5">5 shapes</string>
+    <string name="draw_level_help">Trace every line in one continuous stroke without lifting your finger. Lifting your finger spawns a new random shape.</string>
     <string name="qr_scope_help">By default, all alarms use the same QR code. You can choose a unique QR code for this alarm.</string>
     <string name="qr_shared">Shared QR</string>
     <string name="qr_individual">Individual QR</string>
-    <string name="save_qr_gallery">Save QR to gallery</string>
-    <string name="print_qr_a4">Print QR on A4</string>
+    <string name="qr_print_size">A4 print size</string>
+    <string name="qr_size_small">Small\n3×3 cm</string>
+    <string name="qr_size_medium">Medium\n6×6 cm</string>
+    <string name="qr_size_large">Large\n9×9 cm</string>
+    <string name="save_qr_gallery">Save to gallery</string>
+    <string name="print_qr_a4">Print</string>
     <string name="qr_export_help">Print it and place it away from your bed. You can save the QR to your gallery or print it on A4. These actions are optional and do not prevent saving the alarm.</string>
     <string name="select_wake_mode">Select at least one wake-up mode.</string>
     <string name="math_easy_description">Easy: addition or subtraction with two 2-digit numbers.</string>
@@ -80,6 +92,12 @@
     <string name="default_phone_alarm">Default (phone alarm)</string>
     <string name="choose_sound_files">Choose a sound from my files</string>
     <string name="default_system_alarm_display">Default · System alarm</string>
+    <string name="sound_gentle_chime">Gentle Dawn</string>
+    <string name="sound_digital_pulse">Digital Pulse</string>
+    <string name="sound_radar_sonar">Radar Sonar</string>
+    <string name="sound_morning_arpeggio">Morning Arpeggio</string>
+    <string name="sound_zen_bells">Zen Bells</string>
+    <string name="sound_classic_ring">Classic Ring</string>
     <string name="qr_saved">QR saved ✓</string>
     <string name="qr_saved_gallery">QR code saved to gallery.</string>
     <string name="qr_save_error">Unable to save the image: %1$s</string>
@@ -123,7 +141,13 @@
     <string name="validate">Validate</string>
     <string name="wrong_answer">Wrong answer. Try again.</string>
     <string name="snooze_button">Snooze · %1$d min</string>
+    <string name="snooze_scheduled">Snoozed for %1$d min</string>
     <string name="stop_test">Stop test</string>
+    <string name="swipe_to_stop">Swipe to stop  &gt;&gt;&gt;</string>
+    <string name="swipe_stage_info">Slide across the bar to stop the alarm.</string>
+    <string name="draw_stage_info">Trace all lines without lifting your finger · %1$d/%2$d</string>
+    <string name="draw_finger_lifted">Finger lifted! A new shape appeared.</string>
+    <string name="draw_shape_done">Shape complete! (%1$d/%2$d)</string>
 
     <string name="scanner_frame_qr">Frame the printed QR code</string>
     <string name="scanner_auto_validation">Validation is automatic as soon as the correct QR code is recognized.</string>
@@ -137,6 +161,8 @@
     <string name="ring_instruction_qr_math">Scan the QR code, then solve the problem</string>
     <string name="ring_instruction_math">Solve the problem to stop the alarm</string>
     <string name="ring_instruction_qr">Scan the QR code to stop the alarm</string>
+    <string name="ring_instruction_draw">Draw the shape without lifting your finger</string>
+    <string name="ring_instruction_swipe">Swipe to stop the alarm</string>
     <string name="test_prefix">TEST · </string>
 
     <string name="scheduled_channel_name">Active alarms</string>
@@ -150,11 +176,29 @@
     <string name="qr_image_write_failed">Unable to write the image</string>
     <string name="qr_folder_unavailable">Folder unavailable</string>
 
+    <string name="settings_title">Settings</string>
+    <string name="settings_content_description">Settings</string>
+    <string name="back_content_description">Back</string>
+    <string name="theme_section">Appearance</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="calendar_section">Calendar</string>
+    <string name="first_day_of_week">First day of the week</string>
+    <string name="feedback_section">Feedback</string>
+    <string name="report_bug">Report a bug</string>
+    <string name="suggest_idea">Suggest an idea</string>
+    <string name="no_email_app">No email app found on this device.</string>
+
     <string-array name="repeat_day_initials">
         <item>M</item><item>T</item><item>W</item><item>T</item><item>F</item><item>S</item><item>S</item>
     </string-array>
     <string-array name="repeat_day_short">
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="repeat_day_full">
+        <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item>
     </string-array>
     <string-array name="ramp_options">
         <item>Off</item><item>30 seconds</item><item>60 seconds</item><item>90 seconds</item><item>120 seconds</item>

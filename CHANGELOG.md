@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 (versionCode 14)
+
+- Suppression du tri automatique de la liste des alarmes : activer une alarme la laisse à sa place.
+- Correction de la fonction de rappel (snooze) : réveil fiable à la reprise avec WakeLock, `onNewIntent`, permission `SCHEDULE_EXACT_ALARM` (API 31-32) et fermeture propre sans tuer la tâche.
+- QR code A4 : sélection de la taille d’impression (**Petit 3×3 cm**, **Moyen 6×6 cm**, **Grand 9×9 cm**), boutons **Enregistrer dans la galerie** et **Imprimer** alignés côte à côte et libellés mis à jour.
+- Possibilité de désactiver tous les défis pour arrêter une alarme classique par un glissement du doigt sur l’écran.
+- Ajout de 6 sonneries intégrées prêtes à l’emploi dès l’installation (avec pré-écoute dans le sélecteur).
+- Ajout d’un 3e défi de réveil **Dessin (One Line Draw)** avec 32 formes aléatoires à tracer d’un seul trait continu sans lever le doigt, et 3 niveaux (1, 3 ou 5 formes).
+- Volume d’alarme à **50 %** par défaut pour les nouvelles alarmes, avec 5 points cliquables sur la ligne (0 %, 25 %, 50 %, 75 %, 100 %) et un curseur agrandi.
+- Ajout d’un bouton **Paramètres** (icône) permettant de choisir le thème (**Sombre** par défaut / **Clair** / **Système**), le premier jour de la semaine (**Lundi** par défaut), et d’envoyer un retour par e-mail (*Signaler un bug* / *Proposer une idée*).
+- Version : `1.6.0`, `versionCode 14`.
+
 ## 1.5.5 (versionCode 13)
 
 - La fenêtre d’édition n’est plus verrouillée : on peut modifier l’heure et les réglages sans glisser la fenêtre vers le haut.

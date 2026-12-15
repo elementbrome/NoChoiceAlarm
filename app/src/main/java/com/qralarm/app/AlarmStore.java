@@ -18,17 +18,6 @@ public final class AlarmStore {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) out.add(AlarmModel.fromJson(arr.getJSONObject(i)));
         } catch (Exception ignored) {}
-
-        final long now = System.currentTimeMillis();
-        out.sort((a,b) -> {
-            if (a.enabled != b.enabled) return a.enabled ? -1 : 1;
-            if (a.enabled) {
-                int next = Long.compare(AlarmScheduler.nextTrigger(a, now), AlarmScheduler.nextTrigger(b, now));
-                if (next != 0) return next;
-            }
-            int h = Integer.compare(a.hour, b.hour);
-            return h != 0 ? h : Integer.compare(a.minute, b.minute);
-        });
         return out;
     }
 

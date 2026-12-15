@@ -14,6 +14,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -27,13 +28,15 @@ public class MainActivity extends Activity {
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
     private boolean permissionsFlowStarted;
+    private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        currentDarkTheme = Ui.isDark(this);
         buildUi();
         if (!getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false)) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("intro_shown",true).apply();
-            new AlertDialog.Builder(this)
+            Ui.dialogBuilder(this)
                     .setTitle(R.string.permissions_needed_title)
                     .setMessage(R.string.permissions_needed_message)
                     .setCancelable(false)
@@ -44,7 +47,7 @@ public class MainActivity extends Activity {
 
     private void buildUi() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Ui.BG);
+        root.setBackgroundColor(Ui.bg(this));
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -54,28 +57,39 @@ public class MainActivity extends Activity {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.TEXT);
+        TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 
-        TextView coffee = Ui.text(this,getString(R.string.buy_me_a_coffee),12,Ui.TEXT,true);
+        TextView coffee = Ui.text(this,getString(R.string.buy_me_a_coffee),12,Ui.text(this),true);
         coffee.setGravity(Gravity.CENTER);
         coffee.setPadding(Ui.dp(this,12),0,Ui.dp(this,12),0);
         coffee.setBackground(Ui.softGradient(16,this));
         coffee.setOnClickListener(v -> showCoffeeInfo());
         header.addView(coffee,new LinearLayout.LayoutParams(-2,Ui.dp(this,38)));
 
+        ImageButton settingsBtn = new ImageButton(this);
+        settingsBtn.setImageResource(R.drawable.ic_settings);
+        settingsBtn.setColorFilter(Ui.text(this));
+        settingsBtn.setBackground(Ui.rounded(Ui.surface2(this),14,this));
+        settingsBtn.setPadding(Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8));
+        settingsBtn.setContentDescription(getString(R.string.settings_content_description));
+        settingsBtn.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this,38),Ui.dp(this,38));
+        sp.leftMargin = Ui.dp(this,8);
+        header.addView(settingsBtn,sp);
+
         LinearLayout.LayoutParams headerP = new LinearLayout.LayoutParams(-1,-2);
         headerP.leftMargin=Ui.dp(this,22); headerP.rightMargin=Ui.dp(this,22);
         content.addView(header,headerP);
 
-        TextView subtitle = Ui.text(this,getString(R.string.alarms_subtitle),14,Ui.MUTED,false);
+        TextView subtitle = Ui.text(this,getString(R.string.alarms_subtitle),14,Ui.muted(this),false);
         LinearLayout.LayoutParams subP = new LinearLayout.LayoutParams(-1,-2);
         subP.leftMargin=Ui.dp(this,22); subP.rightMargin=Ui.dp(this,22); subP.topMargin=Ui.dp(this,4);
         content.addView(subtitle,subP);
 
-        permissionWarning = Ui.text(this,"",14,Ui.WARNING_TEXT,true);
+        permissionWarning = Ui.text(this,"",14,Ui.warningText(this),true);
         permissionWarning.setPadding(Ui.dp(this,14),Ui.dp(this,10),Ui.dp(this,14),Ui.dp(this,10));
-        permissionWarning.setBackground(Ui.rounded(Ui.WARNING_BG,12,this));
+        permissionWarning.setBackground(Ui.rounded(Ui.warningBg(this),12,this));
         permissionWarning.setVisibility(View.GONE);
         permissionWarning.setOnClickListener(v -> {
             if (!runtimePermissionsGranted()) requestRuntimePermissions();
@@ -117,7 +131,7 @@ public class MainActivity extends Activity {
         list.setAdapter(adapter);
         list.setOnItemClickListener((p,v,pos,id)-> openEdit(adapter.getItem(pos).id));
 
-        TextView empty = Ui.text(this,getString(R.string.empty_alarms),16,Ui.MUTED,false);
+        TextView empty = Ui.text(this,getString(R.string.empty_alarms),16,Ui.muted(this),false);
         empty.setGravity(Gravity.CENTER);
         empty.setLineSpacing(0,1.3f);
 
@@ -144,6 +158,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (Ui.isDark(this) != currentDarkTheme) {
+            recreate();
+            return;
+        }
         recoverActiveAlarm();
         refresh();
         updatePermissionWarning();
@@ -184,7 +202,7 @@ public class MainActivity extends Activity {
 
 
     private void showCoffeeInfo() {
-        new AlertDialog.Builder(this)
+        Ui.dialogBuilder(this)
                 .setTitle(R.string.buy_me_a_coffee)
                 .setMessage(R.string.coffee_message)
                 .setNegativeButton(R.string.later,null)
@@ -220,7 +238,7 @@ public class MainActivity extends Activity {
 
     private void confirmDelete(AlarmModel a) {
         String lbl = a.label == null ? "" : a.label.trim();
-        new AlertDialog.Builder(this)
+        Ui.dialogBuilder(this)
                 .setTitle(R.string.delete_alarm_title)
                 .setMessage(a.timeText() + (lbl.isEmpty()?"":" · "+lbl))
                 .setNegativeButton(R.string.cancel,null)
@@ -258,7 +276,7 @@ public class MainActivity extends Activity {
         updatePermissionWarning();
         if (requestCode==REQ_PERMS) {
             if (runtimePermissionsGranted()) { AlarmStatusNotifier.update(this); maybeRequestFullScreenAccess(); }
-            else new AlertDialog.Builder(this)
+            else Ui.dialogBuilder(this)
                     .setTitle(R.string.permission_required_title)
                     .setMessage(R.string.permission_required_message)
                     .setNegativeButton(R.string.close,null)
@@ -275,7 +293,7 @@ public class MainActivity extends Activity {
         if (nm.canUseFullScreenIntent()) return;
         if (getPreferences(MODE_PRIVATE).getBoolean("fsi_prompted",false)) return;
         getPreferences(MODE_PRIVATE).edit().putBoolean("fsi_prompted",true).apply();
-        new AlertDialog.Builder(this)
+        Ui.dialogBuilder(this)
                 .setTitle(R.string.fullscreen_title)
                 .setMessage(R.string.fullscreen_message)
                 .setNegativeButton(R.string.later,null)

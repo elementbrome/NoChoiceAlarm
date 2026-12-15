@@ -36,7 +36,11 @@ public final class AlarmScheduler {
         PendingIntent fire = PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent show = new Intent(c, MainActivity.class);
         PendingIntent showPi = PendingIntent.getActivity(c, req ^ 0x11111111, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, showPi), fire);
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, showPi), fire);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, fire);
+        }
     }
 
     public static void cancelRegular(Context c, long id) { cancel(c,id,false); }

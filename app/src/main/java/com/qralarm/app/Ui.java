@@ -1,40 +1,71 @@
 package com.qralarm.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.TextView;
-import android.util.Log;
 
 public final class Ui {
-    public static final int BG = Color.rgb(10,12,17);
-    public static final int SURFACE = Color.rgb(22,25,33);
-    public static final int SURFACE_2 = Color.rgb(31,35,45);
-    public static final int SURFACE_ACTIVE = Color.rgb(18,34,31);
-    public static final int TEXT = Color.rgb(244,246,251);
-    public static final int MUTED = Color.rgb(158,164,178);
-    public static final int ACCENT_START = Color.rgb(0,176,155); // #00B09B
-    public static final int ACCENT_END = Color.rgb(150,201,61);   // #96C93D
+    public static final int BG = Color.rgb(10, 12, 17);
+    public static final int SURFACE = Color.rgb(22, 25, 33);
+    public static final int SURFACE_2 = Color.rgb(31, 35, 45);
+    public static final int SURFACE_ACTIVE = Color.rgb(18, 34, 31);
+    public static final int TEXT = Color.rgb(244, 246, 251);
+    public static final int MUTED = Color.rgb(158, 164, 178);
+    public static final int ACCENT_START = Color.rgb(0, 176, 155); // #00B09B
+    public static final int ACCENT_END = Color.rgb(150, 201, 61);  // #96C93D
     public static final int PRIMARY = ACCENT_START;
-    public static final int PRIMARY_DARK = Color.rgb(0,132,116);
-    public static final int SUCCESS = Color.rgb(63,196,126);
-    public static final int DANGER = Color.rgb(241,91,105);
-    public static final int STROKE = Color.rgb(52,57,70);
-    public static final int WARNING_BG = Color.rgb(61,47,20);
-    public static final int WARNING_TEXT = Color.rgb(255,205,105);
+    public static final int PRIMARY_DARK = Color.rgb(0, 132, 116);
+    public static final int SUCCESS = Color.rgb(63, 196, 126);
+    public static final int DANGER = Color.rgb(241, 91, 105);
+    public static final int STROKE = Color.rgb(52, 57, 70);
+    public static final int WARNING_BG = Color.rgb(61, 47, 20);
+    public static final int WARNING_TEXT = Color.rgb(255, 205, 105);
+
+    private static final int BG_LIGHT = Color.rgb(244, 246, 250);
+    private static final int SURFACE_LIGHT = Color.rgb(255, 255, 255);
+    private static final int SURFACE_2_LIGHT = Color.rgb(232, 236, 244);
+    private static final int SURFACE_ACTIVE_LIGHT = Color.rgb(226, 245, 241);
+    private static final int TEXT_LIGHT = Color.rgb(18, 22, 34);
+    private static final int MUTED_LIGHT = Color.rgb(93, 101, 117);
+    private static final int STROKE_LIGHT = Color.rgb(208, 215, 227);
+    private static final int WARNING_BG_LIGHT = Color.rgb(255, 243, 214);
+    private static final int WARNING_TEXT_LIGHT = Color.rgb(138, 83, 0);
 
     private Ui() {}
 
+    public static boolean isDark(Context c) {
+        return AppSettings.isDarkTheme(c);
+    }
+
+    public static int bg(Context c) { return isDark(c) ? BG : BG_LIGHT; }
+    public static int surface(Context c) { return isDark(c) ? SURFACE : SURFACE_LIGHT; }
+    public static int surface2(Context c) { return isDark(c) ? SURFACE_2 : SURFACE_2_LIGHT; }
+    public static int surfaceActive(Context c) { return isDark(c) ? SURFACE_ACTIVE : SURFACE_ACTIVE_LIGHT; }
+    public static int text(Context c) { return isDark(c) ? TEXT : TEXT_LIGHT; }
+    public static int muted(Context c) { return isDark(c) ? MUTED : MUTED_LIGHT; }
+    public static int disabledText(Context c) { return isDark(c) ? 0xFF777C89 : 0xFF9AA1B0; }
+    public static int activeRepeatText(Context c) { return isDark(c) ? 0xFFB9E6A4 : 0xFF007A68; }
+    public static int stroke(Context c) { return isDark(c) ? STROKE : STROKE_LIGHT; }
+    public static int warningBg(Context c) { return isDark(c) ? WARNING_BG : WARNING_BG_LIGHT; }
+    public static int warningText(Context c) { return isDark(c) ? WARNING_TEXT : WARNING_TEXT_LIGHT; }
+
     public static int dp(Context c, int dp) {
         return Math.round(dp * c.getResources().getDisplayMetrics().density);
+    }
+
+    public static float dpF(Context c, float dp) {
+        return dp * c.getResources().getDisplayMetrics().density;
     }
 
     public static GradientDrawable rounded(int color, float radiusDp, Context c) {
@@ -77,7 +108,6 @@ public final class Ui {
         return t;
     }
 
-
     /** Geometric display style inspired by Zen Dots, using only Android system fonts. */
     public static TextView displayText(Context c, String value, float sp, int color) {
         TextView t = new TextView(c);
@@ -89,14 +119,54 @@ public final class Ui {
         return t;
     }
 
+    public static AlertDialog.Builder dialogBuilder(Context c) {
+        int themeRes = isDark(c)
+                ? android.R.style.Theme_Material_Dialog_Alert
+                : android.R.style.Theme_Material_Light_Dialog_Alert;
+        return new AlertDialog.Builder(c, themeRes);
+    }
+
+    public static void applyWindowBars(Activity activity) {
+        try {
+            boolean dark = isDark(activity);
+            int bgColor = bg(activity);
+            activity.getWindow().setStatusBarColor(bgColor);
+            activity.getWindow().setNavigationBarColor(bgColor);
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController controller = activity.getWindow().getInsetsController();
+                if (controller != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    controller.setSystemBarsAppearance(dark ? 0 : mask, mask);
+                }
+            } else {
+                int vis = activity.getWindow().getDecorView().getSystemUiVisibility();
+                if (!dark) {
+                    vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= 26) vis |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                } else {
+                    vis &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= 26) vis &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                activity.getWindow().getDecorView().setSystemUiVisibility(vis);
+            }
+        } catch (Throwable e) {
+            Log.w("NoChoiceAlarm", "Unable to apply window bars", e);
+        }
+    }
+
     /** Makes the editor respect the status bar/camera cutout instead of drawing behind it. */
     public static void showStatusBar(Activity activity) {
         try {
+            applyWindowBars(activity);
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController controller = activity.getWindow().getInsetsController();
                 if (controller != null) controller.show(WindowInsets.Type.statusBars());
             } else {
-                activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                int vis = activity.getWindow().getDecorView().getSystemUiVisibility();
+                vis &= ~View.SYSTEM_UI_FLAG_FULLSCREEN;
+                vis |= View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+                activity.getWindow().getDecorView().setSystemUiVisibility(vis);
             }
         } catch (Throwable e) {
             Log.w("NoChoiceAlarm", "Unable to show status bar", e);
@@ -104,12 +174,12 @@ public final class Ui {
     }
 
     public static TextView chip(Context c, String value) {
-        TextView t = text(c, value, 12, TEXT, true);
+        TextView t = text(c, value, 12, text(c), true);
         t.setGravity(android.view.Gravity.CENTER);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(dp(c,10), dp(c,7), dp(c,10), dp(c,7));
-        t.setBackground(rounded(SURFACE_2, 14, c));
+        t.setPadding(dp(c, 10), dp(c, 7), dp(c, 10), dp(c, 7));
+        t.setBackground(rounded(surface2(c), 14, c));
         return t;
     }
 
@@ -150,6 +220,7 @@ public final class Ui {
     /** Hides only the top status bar. Failure is non-fatal on customized Android builds. */
     public static void hideStatusBar(Activity activity) {
         try {
+            applyWindowBars(activity);
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController controller = activity.getWindow().getInsetsController();
                 if (controller != null) {
@@ -157,8 +228,10 @@ public final class Ui {
                     controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                 }
             } else {
+                int lightFlags = isDark(activity) ? 0 : (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0));
                 activity.getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                        View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | lightFlags);
             }
         } catch (Throwable e) {
             Log.w("NoChoiceAlarm", "Unable to hide status bar", e);
@@ -190,7 +263,7 @@ public final class Ui {
 
     public static void margin(View v, int l, int t, int r, int b) {
         ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-        p.setMargins(l,t,r,b);
+        p.setMargins(l, t, r, b);
         v.setLayoutParams(p);
     }
 }
