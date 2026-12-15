@@ -100,6 +100,15 @@ public class AlarmService extends Service {
         return test ? START_NOT_STICKY : START_STICKY;
     }
 
+    private void createChannel() {
+        NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.ringing_channel_name), NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(getString(R.string.ringing_channel_description));
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+    }
+
     private Intent buildRingIntent(AlarmModel a, boolean test, String json) {
         Intent open = new Intent(this, RingActivity.class)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
