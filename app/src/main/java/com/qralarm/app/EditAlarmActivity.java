@@ -54,7 +54,10 @@ public class EditAlarmActivity extends Activity {
     private String soundName = "System alarm";
     private Button soundButton;
 
-    private Spinner snoozeSpinner;
+    private EditText minutesField;
+    private Switch snoozeEnabled;
+    private LinearLayout memoryButton, lightButton, memorySection, lightSection;
+    private final TextView[] memoryButtons = new TextView[3];
     private Spinner reminderMode;
     private Spinner vibrationPattern;
     private VolumeSliderView volumeSeek;
@@ -222,7 +225,7 @@ public class EditAlarmActivity extends Activity {
         LinearLayout volumeTop = new LinearLayout(this);
         volumeTop.setGravity(Gravity.CENTER_VERTICAL);
         volumeTop.addView(Ui.text(this,getString(R.string.alarm_volume),16,Ui.text(this),true),new LinearLayout.LayoutParams(0,-2,1f));
-        volumeValue = Ui.text(this,alarm.volumePercent+"%",14,Ui.ACCENT_START,true);
+        volumeValue = Ui.text(this,alarm.volumePercent+"%",14,Ui.accent(this),true);
         volumeTop.addView(volumeValue);
         volumeCard.addView(volumeTop,new LinearLayout.LayoutParams(-1,-2));
 
@@ -293,47 +296,64 @@ public class EditAlarmActivity extends Activity {
         modeRow.addView(qrModeButton,m1); modeRow.addView(mathModeButton,m2); modeRow.addView(drawModeButton,m3);
         LinearLayout.LayoutParams mrp=new LinearLayout.LayoutParams(-1,-2); mrp.topMargin=Ui.dp(this,10);
         root.addView(modeRow,mrp);
+        LinearLayout extra = new LinearLayout(this);
+        memoryButton = selectableWithIcon(getString(R.string.mode_memory), R.drawable.ic_memory,
+                () -> toggleMode(AlarmModel.MODE_MEMORY));
+        lightButton = selectableWithIcon(getString(R.string.mode_light), R.drawable.ic_light,
+                () -> toggleMode(AlarmModel.MODE_LIGHT));
+        extra.addView(memoryButton, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams lightParams = new LinearLayout.LayoutParams(0, -2, 1);
+        lightParams.leftMargin = Ui.dp(this, 8);
+        extra.addView(lightButton, lightParams);
+        extra.setPadding(0, Ui.dp(this, 8), 0, 0);
+        root.addView(extra, new LinearLayout.LayoutParams(-1, -2));
 
         swipeModeHint = Ui.text(this,getString(R.string.wake_mode_swipe_hint),12,Ui.muted(this),false);
         LinearLayout.LayoutParams shP = new LinearLayout.LayoutParams(-1,-2); shP.topMargin=Ui.dp(this,8);
         root.addView(swipeModeHint,shP);
 
-        drawSection = new LinearLayout(this);
-        drawSection.setOrientation(LinearLayout.VERTICAL);
-        buildDrawSection(drawSection);
-        root.addView(drawSection,new LinearLayout.LayoutParams(-1,-2));
-
-        mathSection = new LinearLayout(this);
-        mathSection.setOrientation(LinearLayout.VERTICAL);
-        buildMathSection(mathSection);
-        root.addView(mathSection,new LinearLayout.LayoutParams(-1,-2));
-
-        qrSection = new LinearLayout(this);
-        qrSection.setOrientation(LinearLayout.VERTICAL);
+        qrSection = challengeCard(root, R.string.mode_qr, R.drawable.ic_qr_mode);
         buildQrSection(qrSection);
-        root.addView(qrSection,new LinearLayout.LayoutParams(-1,-2));
+        mathSection = challengeCard(root, R.string.mode_math, R.drawable.ic_math_mode);
+        buildMathSection(mathSection);
+        drawSection = challengeCard(root, R.string.mode_draw, R.drawable.ic_draw_mode);
+        buildDrawSection(drawSection);
+        memorySection = challengeCard(root, R.string.mode_memory, R.drawable.ic_memory);
+        LinearLayout levels = new LinearLayout(this);
+        for (int i = 0; i < 3; i++) {
+            final int level = i;
+            memoryButtons[i] = selectable(getString(R.string.memory_steps, WakeRules.length(i)), () -> {
+                alarm.memoryLevel = level;
+                updateMemoryStyles();
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) params.leftMargin = Ui.dp(this, 6);
+            levels.addView(memoryButtons[i], params);
+        }
+        memorySection.addView(levels);
+        memorySection.addView(description(R.string.memory_help));
+        lightSection = challengeCard(root, R.string.mode_light, R.drawable.ic_light);
+        lightSection.addView(description(R.string.light_help));
 
         section(root,getString(R.string.snooze));
-        snoozeSpinner = spinner(getResources().getStringArray(R.array.snooze_options));
-        snoozeSpinner.setSelection(snoozeIndex(alarm.snoozeMinutes));
-        root.addView(snoozeSpinner,new LinearLayout.LayoutParams(-1,Ui.dp(this,56)));
-
+        snoozeEnabled = new Switch(this);
+        snoozeEnabled.setText(R.string.enable_reminder);
+        snoozeEnabled.setTextColor(Ui.text(this));
+        snoozeEnabled.setChecked(alarm.snoozeMinutes > 0);
+        root.addView(snoozeEnabled, new LinearLayout.LayoutParams(-1, Ui.dp(this, 48)));
         LinearLayout reminderOptions = new LinearLayout(this);
         reminderOptions.setOrientation(LinearLayout.VERTICAL);
+        reminderOptions.addView(durationControl());
         TextView help = Ui.text(this, getString(R.string.reminder_help), 13, Ui.muted(this), false);
         help.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 8));
         reminderOptions.addView(help);
         reminderMode = spinner(getResources().getStringArray(R.array.reminder_modes));
         reminderMode.setSelection(alarm.snoozeSameMode ? 0 : 1);
         reminderOptions.addView(reminderMode, new LinearLayout.LayoutParams(-1, Ui.dp(this, 52)));
-        reminderOptions.setVisibility(alarm.snoozeMinutes > 0 ? View.VISIBLE : View.GONE);
+        reminderOptions.setVisibility(snoozeEnabled.isChecked() ? View.VISIBLE : View.GONE);
         root.addView(reminderOptions, new LinearLayout.LayoutParams(-1, -2));
-        snoozeSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View v, int pos, long id) {
-                reminderOptions.setVisibility(pos > 0 ? View.VISIBLE : View.GONE);
-            }
-            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-        });
+        snoozeEnabled.setOnCheckedChangeListener((button, checked) ->
+                reminderOptions.setVisibility(checked ? View.VISIBLE : View.GONE));
 
         Button test = outlinedButton(getString(R.string.test_alarm));
         test.setOnClickListener(v->testAlarm());
@@ -349,7 +369,7 @@ public class EditAlarmActivity extends Activity {
         LinearLayout saveBar = new LinearLayout(this);
         saveBar.setPadding(Ui.dp(this,20),Ui.dp(this,10),Ui.dp(this,20),Ui.dp(this,14));
         saveBar.setBackgroundColor(Ui.bg(this));
-        Button save = button(getString(R.string.save),Color.WHITE,Ui.PRIMARY);
+        Button save = button(getString(R.string.save),Color.WHITE,Ui.accent(this));
         save.setBackground(Ui.gradient(16,this));
         save.setTextSize(17);
         save.setOnClickListener(v->saveAlarm());
@@ -466,8 +486,8 @@ public class EditAlarmActivity extends Activity {
         dialog.setButton(DialogInterface.BUTTON_NEGATIVE,getString(R.string.cancel),(d,which)->{});
         dialog.setButton(DialogInterface.BUTTON_POSITIVE,getString(R.string.ok),(d,which)->applyPickedTime.run());
         dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Ui.ACCENT_START);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Ui.ACCENT_START);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Ui.accent(this));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Ui.accent(this));
         });
         dialog.setOnDismissListener(d -> { if (timeDialog==dialog) timeDialog=null; });
         timeDialog = dialog;
@@ -505,7 +525,7 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void buildDrawSection(LinearLayout parent) {
-        section(parent,getString(R.string.draw_level_title));
+        parent.addView(description(R.string.draw_level_title));
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         String[] labels={getString(R.string.draw_level_1),getString(R.string.draw_level_3),getString(R.string.draw_level_5)};
@@ -513,7 +533,7 @@ public class EditAlarmActivity extends Activity {
             final int count=drawLevelValues[i];
             TextView b=selectable(labels[i],()->{ alarm.drawTargetCount=count; updateDrawLevelStyles(); });
             drawLevelButtons[i]=b;
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,Ui.dp(this,46),1f);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1f);
             if(i>0)p.leftMargin=Ui.dp(this,7);
             row.addView(b,p);
         }
@@ -525,7 +545,7 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void buildMathSection(LinearLayout parent) {
-        section(parent,getString(R.string.math_difficulty));
+        parent.addView(description(R.string.math_difficulty));
         LinearLayout row=new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         String[] labels={getString(R.string.difficulty_easy),getString(R.string.difficulty_hard),getString(R.string.difficulty_brutal)};
@@ -534,7 +554,7 @@ public class EditAlarmActivity extends Activity {
             final String difficulty=values[i];
             TextView b=selectable(labels[i],()->{ alarm.mathDifficulty=difficulty; updateDifficultyStyles(); });
             difficultyButtons[i]=b;
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,Ui.dp(this,46),1f);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1f);
             if(i>0)p.leftMargin=Ui.dp(this,7);
             row.addView(b,p);
         }
@@ -546,7 +566,6 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void buildQrSection(LinearLayout parent) {
-        section(parent,getString(R.string.mode_qr));
         TextView scopeHint=Ui.text(this,getString(R.string.qr_scope_help),13,Ui.muted(this),false);
         parent.addView(scopeHint,new LinearLayout.LayoutParams(-1,-2));
 
@@ -598,11 +617,11 @@ public class EditAlarmActivity extends Activity {
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
         actionRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        qrSaveButton=button(getString(R.string.save_qr_gallery),Ui.ACCENT_START,Ui.surface2(this));
+        qrSaveButton=button(getString(R.string.save_qr_gallery),Ui.accent(this),Ui.surface2(this));
         qrSaveButton.setTextSize(13.5f);
         qrSaveButton.setMaxLines(2);
         qrSaveButton.setPadding(Ui.dp(this,10),0,Ui.dp(this,10),0);
-        qrSaveButton.setBackground(Ui.outlined(Ui.surface2(this),Ui.ACCENT_START,16,this));
+        qrSaveButton.setBackground(Ui.outlined(Ui.surface2(this),Ui.accent(this),16,this));
         qrSaveButton.setOnClickListener(v->downloadQr());
         LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(0,Ui.dp(this,54),1f);
         actionRow.addView(qrSaveButton,dp);
@@ -611,7 +630,7 @@ public class EditAlarmActivity extends Activity {
         qrPrintButton.setTextSize(13.5f);
         qrPrintButton.setMaxLines(2);
         qrPrintButton.setPadding(Ui.dp(this,10),0,Ui.dp(this,10),0);
-        qrPrintButton.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.ACCENT_START,16,this));
+        qrPrintButton.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.accent(this),16,this));
         qrPrintButton.setOnClickListener(v->printQr());
         LinearLayout.LayoutParams printButtonParams=new LinearLayout.LayoutParams(0,Ui.dp(this,54),1f);
         printButtonParams.leftMargin=Ui.dp(this,8);
@@ -660,7 +679,7 @@ public class EditAlarmActivity extends Activity {
 
     private Button outlinedButton(String text) {
         Button b=button(text,Ui.text(this),Color.TRANSPARENT);
-        b.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.ACCENT_START,16,this));
+        b.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.accent(this),16,this));
         return b;
     }
 
@@ -668,6 +687,7 @@ public class EditAlarmActivity extends Activity {
         TextView v=Ui.text(this,text,14,Ui.text(this),true);
         v.setGravity(Gravity.CENTER);
         v.setBackground(Ui.rounded(Ui.surface(this),15,this));
+        v.setMinHeight(Ui.dp(this,48));
         v.setOnClickListener(x->click.run());
         return v;
     }
@@ -734,18 +754,23 @@ public class EditAlarmActivity extends Activity {
         alarm.useGlobalQr=global;
         if(!global && (alarm.customQrToken==null || alarm.customQrToken.isEmpty())) alarm.customQrToken=QrUtils.newToken();
         qrSaveButton.setText(R.string.save_qr_gallery);
-        qrSaveButton.setTextColor(Ui.ACCENT_START);
-        qrSaveButton.setBackground(Ui.outlined(Ui.surface2(this),Ui.ACCENT_START,16,this));
+        qrSaveButton.setTextColor(Ui.accent(this));
+        qrSaveButton.setBackground(Ui.outlined(Ui.surface2(this),Ui.accent(this),16,this));
         if (qrPrintButton != null) {
             qrPrintButton.setText(R.string.print_qr_a4);
             qrPrintButton.setTextColor(Ui.text(this));
-            qrPrintButton.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.ACCENT_START,16,this));
+            qrPrintButton.setBackground(Ui.outlined(Color.TRANSPARENT,Ui.accent(this),16,this));
         }
         refreshQr();
         updateQrScopeStyles();
     }
 
     private void refreshModeUi() {
+        styleModeButton(memoryButton, alarm.usesMemory());
+        styleModeButton(lightButton, alarm.usesLight());
+        memorySection.setVisibility(alarm.usesMemory() ? View.VISIBLE : View.GONE);
+        lightSection.setVisibility(alarm.usesLight() ? View.VISIBLE : View.GONE);
+        updateMemoryStyles();
         styleModeButton(qrModeButton,alarm.usesQr());
         styleModeButton(mathModeButton,alarm.usesMath());
         styleModeButton(drawModeButton,alarm.usesDraw());
@@ -753,6 +778,13 @@ public class EditAlarmActivity extends Activity {
         drawSection.setVisibility(alarm.usesDraw()?View.VISIBLE:View.GONE);
         qrSection.setVisibility(alarm.usesQr()?View.VISIBLE:View.GONE);
         mathSection.setVisibility(alarm.usesMath()?View.VISIBLE:View.GONE);
+        int position = 0;
+        for (LinearLayout card : new LinearLayout[]{qrSection, mathSection, drawSection, memorySection, lightSection}) {
+            if (card.getVisibility() != View.VISIBLE) continue;
+            TextView title = (TextView) card.getChildAt(0);
+            String name = getString((int) title.getTag());
+            title.setText(Integer.bitCount(alarm.wakeModeMask) > 1 ? (++position) + "  ·  " + name : name);
+        }
         updateDrawLevelStyles();
         updateDifficultyStyles();
         updateQrScopeStyles();
@@ -778,9 +810,10 @@ public class EditAlarmActivity extends Activity {
     private void styleSelectable(TextView v,boolean selected) {
         boolean dark = Ui.isDark(this);
         v.setSelected(selected);
-        v.setTextColor(selected ? (dark ? 0xFF8FE8D7 : 0xFF006758) : Ui.muted(this));
+        int tint = Ui.accent(this);
+        v.setTextColor(selected ? Ui.text(this) : Ui.muted(this));
         v.setBackground(selected
-                ? Ui.outlined(dark ? 0xFF153D39 : 0xFFE1F6F0, dark ? 0xFF419B8D : 0xFF64B8A9, 12, this)
+                ? Ui.outlined((tint & 0x00FFFFFF) | (dark ? 0x44000000 : 0x1F000000), tint, 12, this)
                 : Ui.rounded(Ui.surface2(this), 12, this));
     }
 
@@ -1008,8 +1041,80 @@ public class EditAlarmActivity extends Activity {
         }
     }
 
-    private int snoozeIndex(int m){ if(m==2)return 1;if(m==5)return 2;if(m==10)return 3;if(m==15)return 4;return 0; }
-    private int snoozeValue(){ int p=snoozeSpinner.getSelectedItemPosition(); return p==1?2:p==2?5:p==3?10:p==4?15:0; }
+    private int snoozeValue() {
+        return snoozeEnabled.isChecked() ? WakeRules.minutes(minutesField.getText().toString()) : 0;
+    }
+
+    private LinearLayout durationControl() {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER);
+        row.setBackground(Ui.rounded(Ui.surface(this), 16, this));
+        minutesField = new EditText(this);
+        minutesField.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        minutesField.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2)});
+        minutesField.setSingleLine(true);
+        minutesField.setSelectAllOnFocus(true);
+        minutesField.setGravity(Gravity.CENTER);
+        minutesField.setTextColor(Ui.text(this));
+        minutesField.setTextSize(21);
+        minutesField.setContentDescription(getString(R.string.minutes_range));
+        minutesField.setText(String.valueOf(alarm.snoozeMinutes > 0 ? alarm.snoozeMinutes : 5));
+        minutesField.setOnFocusChangeListener((v, focused) -> {
+            if (!focused) minutesField.setText(String.valueOf(WakeRules.minutes(minutesField.getText().toString())));
+        });
+        minutesField.setOnEditorActionListener((v, action, event) -> {
+            minutesField.clearFocus();
+            return false;
+        });
+        row.addView(stepButton(-5));
+        row.addView(minutesField, new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(Ui.text(this, "min", 14, Ui.muted(this), false));
+        row.addView(stepButton(5));
+        return row;
+    }
+
+    private Button stepButton(int delta) {
+        Button button = button(delta < 0 ? "‹" : "›", Ui.text(this), Color.TRANSPARENT);
+        button.setTextSize(30);
+        button.setContentDescription(getString(delta < 0 ? R.string.less_minutes : R.string.more_minutes));
+        button.setOnClickListener(v -> {
+            minutesField.setText(String.valueOf(WakeRules.step(minutesField.getText().toString(), delta)));
+            minutesField.selectAll();
+        });
+        return button;
+    }
+
+    private TextView description(int text) {
+        TextView view = Ui.text(this, getString(text), 13, Ui.muted(this), false);
+        view.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 10));
+        return view;
+    }
+
+    private LinearLayout challengeCard(LinearLayout parent, int title, int icon) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 14);
+        card.setPadding(pad, pad, pad, pad);
+        card.setBackground(Ui.outlined(Ui.surface(this), Ui.stroke(this), 18, this));
+        TextView heading = Ui.text(this, getString(title), 17, Ui.text(this), true);
+        android.graphics.drawable.Drawable symbol = getDrawable(icon).mutate();
+        symbol.setTint(Ui.accent(this));
+        heading.setTag(title);
+        heading.setCompoundDrawablesWithIntrinsicBounds(symbol, null, null, null);
+        heading.setCompoundDrawablePadding(Ui.dp(this, 10));
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setPadding(0, 0, 0, Ui.dp(this, 6));
+        card.addView(heading);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = pad;
+        parent.addView(card, p);
+        return card;
+    }
+
+    private void updateMemoryStyles() {
+        for (int i = 0; i < memoryButtons.length; i++) styleSelectable(memoryButtons[i], alarm.memoryLevel == i);
+    }
+
     private int rampIndex(int s){ if(s==30)return 1;if(s==60)return 2;if(s==90)return 3;if(s==120)return 4;return 0; }
     private int rampValue(){ int p=rampSpinner.getSelectedItemPosition(); return p==1?30:p==2?60:p==3?90:p==4?120:0; }
 

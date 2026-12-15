@@ -19,6 +19,7 @@ import java.security.SecureRandom;
  * Lifting the finger prematurely immediately loads a new random shape.
  */
 public class OneLineDrawView extends View {
+    private final int startColor, endColor;
     public interface Listener {
         void onShapeCompleted();
         void onProgress(int done, int total);
@@ -53,6 +54,8 @@ public class OneLineDrawView extends View {
 
     public OneLineDrawView(Context context) {
         super(context);
+        startColor = Ui.accent(context);
+        endColor = Ui.accentEnd(context);
 
         cardPaint.setColor(Ui.surface(context));
         cardBorderPaint.setStyle(Paint.Style.STROKE);
@@ -64,11 +67,11 @@ public class OneLineDrawView extends View {
         edgeBgPaint.setStrokeWidth(Ui.dpF(context, 7f));
         edgeBgPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        edgeDonePaint.setColor(Ui.ACCENT_START);
+        edgeDonePaint.setColor(startColor);
         edgeDonePaint.setStrokeWidth(Ui.dpF(context, 9f));
         edgeDonePaint.setStrokeCap(Paint.Cap.ROUND);
 
-        activeLinePaint.setColor(Ui.ACCENT_END);
+        activeLinePaint.setColor(endColor);
         activeLinePaint.setStrokeWidth(Ui.dpF(context, 6f));
         activeLinePaint.setStrokeCap(Paint.Cap.ROUND);
 
@@ -78,7 +81,7 @@ public class OneLineDrawView extends View {
         nodeStrokePaint.setColor(Ui.muted(context));
 
         activeHaloPaint.setColor(0x4400B09B);
-        activeNodePaint.setColor(Ui.ACCENT_END);
+        activeNodePaint.setColor(endColor);
 
         loadRandomShape();
     }
@@ -194,7 +197,7 @@ public class OneLineDrawView extends View {
                 canvas.drawCircle(nx, ny, activeR, nodeStrokePaint);
             } else {
                 boolean touched = strokeActive ? hasAnyTracedEdge(i) : shapeCompleted || shape.starts[i];
-                nodePaint.setColor(touched ? Ui.ACCENT_START : Ui.surface2(getContext()));
+                nodePaint.setColor(touched ? startColor : Ui.surface2(getContext()));
                 canvas.drawCircle(nx, ny, nodeR, nodePaint);
                 nodeStrokePaint.setColor(touched ? Color.WHITE : Ui.muted(getContext()));
                 canvas.drawCircle(nx, ny, nodeR, nodeStrokePaint);

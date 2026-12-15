@@ -18,6 +18,7 @@ import android.view.animation.DecelerateInterpolator;
  * Horizontal swipe-to-dismiss control for standard alarms without wake-up challenges.
  */
 public class SwipeToDismissView extends View {
+    private final int startColor, endColor;
     public interface Listener {
         void onDismissed();
     }
@@ -42,6 +43,8 @@ public class SwipeToDismissView extends View {
 
     public SwipeToDismissView(Context context) {
         super(context);
+        startColor = Ui.accent(context);
+        endColor = Ui.accentEnd(context);
         labelText = context.getString(R.string.swipe_to_stop);
 
         trackPaint.setColor(Ui.surface2(context));
@@ -50,7 +53,7 @@ public class SwipeToDismissView extends View {
         borderPaint.setColor(Ui.stroke(context));
 
         progressPaint.setColor(0x3300B09B);
-        thumbPaint.setColor(Ui.ACCENT_START);
+        thumbPaint.setColor(startColor);
 
         arrowPaint.setColor(Color.WHITE);
         arrowPaint.setStyle(Paint.Style.STROKE);
@@ -77,7 +80,7 @@ public class SwipeToDismissView extends View {
     @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         thumbPaint.setShader(new LinearGradient(
-                0f, 0f, h, 0f, Ui.ACCENT_START, Ui.ACCENT_END, Shader.TileMode.CLAMP));
+                0f, 0f, h, 0f, startColor, endColor, Shader.TileMode.CLAMP));
     }
 
     private float maxTravel() {
@@ -118,7 +121,7 @@ public class SwipeToDismissView extends View {
         float cy = h / 2f;
         thumbPaint.setShader(new LinearGradient(
                 cx - thumbRadius, 0f, cx + thumbRadius, 0f,
-                Ui.ACCENT_START, Ui.ACCENT_END, Shader.TileMode.CLAMP));
+                startColor, endColor, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, thumbRadius, thumbPaint);
 
         float s = Ui.dpF(getContext(), 7f);

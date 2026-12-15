@@ -46,7 +46,7 @@ public class AlarmListAdapter extends BaseAdapter {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(Ui.dp(context,18), Ui.dp(context,16), Ui.dp(context,14), Ui.dp(context,14));
         card.setBackground(a.enabled
-                ? Ui.outlined(Ui.surfaceActive(context), Ui.PRIMARY, 20, context)
+                ? Ui.outlined(Ui.surfaceActive(context), Ui.accent(context), 20, context)
                 : Ui.rounded(Ui.surface(context),20,context));
         card.setElevation(Ui.dp(context,a.enabled ? 5 : 2));
 
@@ -58,7 +58,7 @@ public class AlarmListAdapter extends BaseAdapter {
         identity.setOrientation(LinearLayout.VERTICAL);
 
         if (a.enabled) {
-            TextView active = Ui.text(context,context.getString(R.string.active_badge),11,Ui.PRIMARY,true);
+            TextView active = Ui.text(context,context.getString(R.string.active_badge),11,Ui.accent(context),true);
             active.setLetterSpacing(.12f);
             identity.addView(active,new LinearLayout.LayoutParams(-2,-2));
         }
@@ -133,21 +133,23 @@ public class AlarmListAdapter extends BaseAdapter {
 
         LinearLayout audio = new LinearLayout(context);
         audio.setGravity(Gravity.CENTER_VERTICAL);
-        audio.setBackground(Ui.rounded(Ui.isDark(context) ? 0xFF111721 : 0xFFE4E9EF, 12, context));
-        int inset = Ui.dp(context, 12);
+        LinearLayout shell = new LinearLayout(context);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setBackground(Ui.rounded(Ui.isDark(context) ? 0xFF0C111A : 0xFF283242, 20, context));
+        shell.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        int inset = Ui.dp(context, 20);
         audio.setPadding(inset, Ui.dp(context, 9), inset, Ui.dp(context, 9));
-        TextView sound = Ui.text(context, a.soundChipText(context), 12, Ui.muted(context), false);
+        TextView sound = Ui.text(context, a.soundChipText(context), 12, 0xFFD1D9E6, false);
         sound.setMaxLines(2);
         sound.setEllipsize(android.text.TextUtils.TruncateAt.END);
         audio.addView(sound, new LinearLayout.LayoutParams(0, -2, 1f));
         if (a.vibrationEnabled) {
-            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, Ui.text(context), true);
+            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, 0xFFE3EAF5, true);
             vibration.setPadding(inset, 0, 0, 0);
             audio.addView(vibration);
         }
         LinearLayout.LayoutParams audioParams = new LinearLayout.LayoutParams(-1, -2);
-        audioParams.topMargin = Ui.dp(context, 8);
-        card.addView(audio, audioParams);
+        shell.addView(audio, audioParams);
 
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {
@@ -165,7 +167,7 @@ public class AlarmListAdapter extends BaseAdapter {
 
         LinearLayout wrapper = new LinearLayout(context);
         wrapper.setPadding(Ui.dp(context,16),Ui.dp(context,7),Ui.dp(context,16),Ui.dp(context,7));
-        wrapper.addView(card,new LinearLayout.LayoutParams(-1,-2));
+        wrapper.addView(shell,new LinearLayout.LayoutParams(-1,-2));
         return wrapper;
     }
 }

@@ -94,6 +94,10 @@ public class SettingsActivity extends Activity {
         trp.topMargin = Ui.dp(this, 12);
         themeCard.addView(themeRow, trp);
         addCard(root, themeCard);
+        section(root, getString(R.string.palette_title));
+        LinearLayout colors = card();
+        WakeStats.paletteOptions(this, colors);
+        addCard(root, colors);
         updateThemeStyles();
 
         // Calendar / First day of week
@@ -153,6 +157,12 @@ public class SettingsActivity extends Activity {
         ip.topMargin = Ui.dp(this, 10);
         root.addView(ideaBtn, ip);
 
+        Button coffee = actionButton(getString(R.string.buy_me_a_coffee));
+        coffee.setOnClickListener(v -> showCoffeeInfo());
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 54));
+        cp.topMargin = Ui.dp(this, 10);
+        root.addView(coffee, cp);
+
         section(root, getString(R.string.about_title));
         LinearLayout about = card();
         about.addView(Ui.displayText(this, getString(R.string.app_name), 20, Ui.text(this)));
@@ -177,6 +187,21 @@ public class SettingsActivity extends Activity {
         setContentView(scroll);
         Ui.applySystemBarInsets(scroll, 0, 0, 0, 0);
         scroll.post(() -> Ui.hideStatusBar(this));
+    }
+
+    private void showCoffeeInfo() {
+        Ui.dialogBuilder(this)
+                .setTitle(R.string.buy_me_a_coffee)
+                .setMessage(R.string.coffee_message)
+                .setNegativeButton(R.string.later,null)
+                .setPositiveButton(R.string.open_page,(d,w)-> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/elementbrome")));
+                    } catch (Exception e) {
+                        Toast.makeText(this,R.string.unable_open_link,Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
     }
 
     private void updateThemeStyles() {
@@ -227,7 +252,7 @@ public class SettingsActivity extends Activity {
         b.setTextColor(Ui.text(this));
         b.setTextSize(15);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(Ui.outlined(Ui.surface(this), Ui.ACCENT_START, 16, this));
+        b.setBackground(Ui.outlined(Ui.surface(this), Ui.accent(this), 16, this));
         return b;
     }
 

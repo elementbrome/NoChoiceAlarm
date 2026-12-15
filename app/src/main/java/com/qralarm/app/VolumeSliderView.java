@@ -16,6 +16,7 @@ import android.view.ViewConfiguration;
  * on the track line and a slightly enlarged thumb for easier dragging.
  */
 public class VolumeSliderView extends View {
+    private final int startColor, endColor;
     public interface Listener {
         void onProgressChanged(int progress, boolean fromUser);
         void onStartTrackingTouch();
@@ -44,6 +45,8 @@ public class VolumeSliderView extends View {
 
     public VolumeSliderView(Context context) {
         super(context);
+        startColor = Ui.accent(context);
+        endColor = Ui.accentEnd(context);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setClickable(true);
         setFocusable(true);
@@ -52,19 +55,19 @@ public class VolumeSliderView extends View {
         trackBgPaint.setStrokeCap(Paint.Cap.ROUND);
         trackBgPaint.setStrokeWidth(Ui.dpF(context, 5f));
 
-        trackActivePaint.setColor(Ui.ACCENT_START);
+        trackActivePaint.setColor(startColor);
         trackActivePaint.setStrokeCap(Paint.Cap.ROUND);
         trackActivePaint.setStrokeWidth(Ui.dpF(context, 5f));
 
         dotInactivePaint.setColor(Ui.surface2(context));
-        dotActivePaint.setColor(Ui.ACCENT_START);
+        dotActivePaint.setColor(startColor);
 
         dotStrokePaint.setStyle(Paint.Style.STROKE);
         dotStrokePaint.setStrokeWidth(Ui.dpF(context, 1.8f));
         dotStrokePaint.setColor(Ui.muted(context));
 
         thumbShadowPaint.setColor(0x33000000);
-        thumbFillPaint.setColor(Ui.ACCENT_START);
+        thumbFillPaint.setColor(startColor);
         thumbBorderPaint.setStyle(Paint.Style.STROKE);
         thumbBorderPaint.setStrokeWidth(Ui.dpF(context, 2.8f));
         thumbBorderPaint.setColor(Color.WHITE);
@@ -74,7 +77,7 @@ public class VolumeSliderView extends View {
         labelPaint.setTextSize(11f * getResources().getDisplayMetrics().scaledDensity);
         labelPaint.setTypeface(Typeface.create("sans", Typeface.NORMAL));
 
-        labelActivePaint.setColor(Ui.ACCENT_START);
+        labelActivePaint.setColor(startColor);
         labelActivePaint.setTextAlign(Paint.Align.CENTER);
         labelActivePaint.setTextSize(11f * getResources().getDisplayMetrics().scaledDensity);
         labelActivePaint.setTypeface(Typeface.create("sans", Typeface.BOLD));
@@ -108,7 +111,7 @@ public class VolumeSliderView extends View {
         float right = Math.max(pad + 1f, w - pad);
         trackActivePaint.setShader(new LinearGradient(
                 pad, 0f, right, 0f,
-                Ui.ACCENT_START, Ui.ACCENT_END,
+                startColor, endColor,
                 Shader.TileMode.CLAMP
         ));
     }
@@ -166,7 +169,7 @@ public class VolumeSliderView extends View {
             float dx = xForPercent(p);
             boolean reached = progress >= p;
             if (reached) {
-                dotActivePaint.setColor(p <= 50 ? Ui.ACCENT_START : Ui.ACCENT_END);
+                dotActivePaint.setColor(p <= 50 ? startColor : endColor);
                 canvas.drawCircle(dx, cy, dotRadius, dotActivePaint);
                 dotStrokePaint.setColor(Color.WHITE);
                 canvas.drawCircle(dx, cy, dotRadius, dotStrokePaint);
@@ -181,7 +184,7 @@ public class VolumeSliderView extends View {
 
         float thumbRadius = Ui.dpF(getContext(), 13.5f);
         canvas.drawCircle(thumbX, cy + Ui.dpF(getContext(), 1.5f), thumbRadius + Ui.dpF(getContext(), 1f), thumbShadowPaint);
-        thumbFillPaint.setColor(progress >= 75 ? Ui.ACCENT_END : Ui.ACCENT_START);
+        thumbFillPaint.setColor(progress >= 75 ? endColor : startColor);
         canvas.drawCircle(thumbX, cy, thumbRadius, thumbFillPaint);
         canvas.drawCircle(thumbX, cy, thumbRadius, thumbBorderPaint);
     }

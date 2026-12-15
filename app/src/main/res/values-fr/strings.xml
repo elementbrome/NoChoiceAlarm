@@ -61,14 +61,14 @@
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrer pendant l’alarme</string>
     <string name="wake_up_mode">Mode de réveil</string>
-    <string name="wake_mode_help">Activez un ou plusieurs défis (QR Code, Maths, Dessin), ou aucun pour arrêter l’alarme en glissant sur l’écran.</string>
+    <string name="wake_mode_help">Choisissez vos défis. Ils se suivent dans l’ordre affiché ci-dessous. Sans défi, un glissement suffit.</string>
     <string name="wake_mode_swipe_hint">Aucun défi actif : l’alarme sonnera normalement et s’arrêtera par un glissement du doigt.</string>
     <string name="snooze">Rappel</string>
     <string name="test_alarm">Tester l’alarme</string>
     <string name="security_note">Sécurité : les QR contiennent uniquement un jeton aléatoire local. Les alarmes et réglages restent sur l’appareil.</string>
     <string name="save">Enregistrer</string>
-    <string name="math_difficulty">Difficulté du problème de math</string>
-    <string name="draw_level_title">Nombre de formes à réussir</string>
+    <string name="math_difficulty">Difficulté</string>
+    <string name="draw_level_title">Formes à réussir</string>
     <string name="draw_level_1">1 forme</string>
     <string name="draw_level_3">3 formes</string>
     <string name="draw_level_5">5 formes</string>
@@ -206,9 +206,6 @@
     <string-array name="ramp_options">
         <item>Désactivé</item><item>30 secondes</item><item>60 secondes</item><item>90 secondes</item><item>120 secondes</item>
     </string-array>
-    <string-array name="snooze_options">
-        <item>Désactivé</item><item>2 min</item><item>5 min</item><item>10 min</item><item>15 min</item>
-    </string-array>
     <string name="about_title">À propos</string>
     <string name="about_source">Code source sur GitHub</string>
     <string name="no_browser">Aucun navigateur disponible</string>
@@ -232,4 +229,42 @@
         <item>Pulsation longue</item>
     </string-array>
     <string name="reminder_swipe_hint">Glissez pour mettre fin aux rappels.</string>
+    <string name="mode_memory">Mémoire</string>
+    <string name="mode_light">Lumière</string>
+    <string name="memory_steps">%1$d cases</string>
+    <string name="memory_help">Observez les cases qui s’allument, puis touchez-les dans le même ordre.</string>
+    <string name="memory_replay">Revoir la séquence</string>
+    <string name="memory_watch">Préparez-vous…</string>
+    <string name="memory_observe">Observez · %1$d/%2$d</string>
+    <string name="memory_repeat">À vous · %1$d/%2$d</string>
+    <string name="memory_retry">Même séquence, réessayez</string>
+    <string name="light_help">Allez dans un endroit éclairé. Maintenez le capteur à 100 lux ou plus pendant 2 secondes. Après 20 secondes, vous pourrez choisir le défi Mémoire.</string>
+    <string name="light_unavailable">Capteur de lumière indisponible</string>
+    <string name="light_fallback">Passer au défi Mémoire</string>
+    <string name="light_reading">%1$d / %2$d lx</string>
+    <string name="enable_reminder">Activer le rappel · 1 à 60 min</string>
+    <string name="minutes_range">Durée en minutes, de 1 à 60</string>
+    <string name="less_minutes">Retirer cinq minutes</string>
+    <string name="more_minutes">Ajouter cinq minutes</string>
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_level">NIVEAU %1$d</string>
+    <string name="stats_rule">Gagnez un point par jour en arrêtant une vraie alarme sans rappel activé. Une journée manquée ne retire aucun point.</string>
+    <string name="stats_days">Jours gagnés sans rappel</string>
+    <string name="stats_streak">Série en cours (jours)</string>
+    <string name="stats_best">Meilleure série (jours)</string>
+    <string name="stats_total">Alarmes arrêtées</string>
+    <string name="stats_scheduled">Rappels programmés</string>
+    <string name="day_won">Point gagné</string>
+    <string name="day_empty">Aucun point</string>
+    <string name="palette_title">Palette de couleurs</string>
+    <string name="palette_locked">Palettes de couleurs · Déblocage au niveau 1</string>
+    <string name="palette_progress">%1$d / %2$d jours sans rappel</string>
+    <string name="palette_unlocked">Niveau 1 atteint ! Palettes débloquées.</string>
+    <string name="point_earned">+1 point · Total %1$d</string>
+    <string-array name="palette_names">
+        <item>Lagon</item>
+        <item>Iris</item>
+        <item>Crépuscule</item>
+        <item>Océan</item>
+    </string-array>
 </resources>

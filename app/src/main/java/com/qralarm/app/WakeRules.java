@@ -1,0 +1,53 @@
+package com.qralarm.app;
+
+import java.util.Random;
+
+final class WakeRules {
+    static final int GOAL = 100;
+    static final int LUX = 100;
+    static final long HOLD_MS = 2000;
+
+    static final class LightHold {
+        private long since = -1;
+
+        void sample(float lux, long now) {
+            if (!(lux >= LUX)) since = -1;
+            else if (since < 0) since = now;
+        }
+
+        long elapsed(long now) { return since < 0 ? 0 : Math.max(0, now - since); }
+        boolean active() { return since >= 0; }
+        void reset() { since = -1; }
+    }
+
+    static int minutes(String text) {
+        try { return Math.max(1, Math.min(60, Integer.parseInt(text))); }
+        catch (NumberFormatException e) { return 5; }
+    }
+
+    static int step(String value, int delta) {
+        return Math.max(1, Math.min(60, minutes(value) + delta));
+    }
+
+    static int level(int days) { return days >= GOAL ? 1 : 0; }
+
+    static int weekMask(int previous, long gap) {
+        return gap < 0 || gap >= 7 ? 0 : (previous << (int) gap) & 127;
+    }
+
+    static int length(int level) { return 4 + 2 * level; }
+
+    static int[] sequence(Random random, int level) {
+        int[] steps = new int[length(level)];
+        for (int i = 0; i < steps.length; i++) {
+            int value = random.nextInt(i == 0 ? 9 : 8);
+            if (i > 0 && value >= steps[i - 1]) value++;
+            steps[i] = value;
+        }
+        return steps;
+    }
+
+    static boolean earnsPoint(boolean test, boolean reminder, int minutes, long day, long lastDay) {
+        return !test && !reminder && minutes == 0 && day > lastDay;
+    }
+}

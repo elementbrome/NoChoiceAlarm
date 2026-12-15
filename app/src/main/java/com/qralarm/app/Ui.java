@@ -44,6 +44,9 @@ public final class Ui {
 
     private Ui() {}
 
+    public static int accent(Context c) { return WakeStats.color(c, 0); }
+    public static int accentEnd(Context c) { return WakeStats.color(c, 1); }
+
     public static boolean isDark(Context c) {
         return AppSettings.isDarkTheme(c);
     }
@@ -76,7 +79,7 @@ public final class Ui {
     }
 
     public static GradientDrawable gradient(float radiusDp, Context c) {
-        return gradient(ACCENT_START, ACCENT_END, radiusDp, c);
+        return gradient(accent(c), accentEnd(c), radiusDp, c);
     }
 
     public static GradientDrawable gradient(int start, int end, float radiusDp, Context c) {
@@ -86,7 +89,7 @@ public final class Ui {
     }
 
     public static GradientDrawable softGradient(float radiusDp, Context c) {
-        return gradient(0x3300B09B, 0x3396C93D, radiusDp, c);
+        return gradient(0x33FFFFFF & accent(c), 0x33FFFFFF & accentEnd(c), radiusDp, c);
     }
 
     public static GradientDrawable outlined(int fill, int stroke, Context c) {

@@ -28,10 +28,12 @@ public class MainActivity extends Activity {
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
     private boolean permissionsFlowStarted;
+    private int currentPalette;
     private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        currentPalette = WakeStats.palette(this);
         currentDarkTheme = Ui.isDark(this);
         buildUi();
         if (!getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false)) {
@@ -60,12 +62,13 @@ public class MainActivity extends Activity {
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 
-        TextView coffee = Ui.text(this,getString(R.string.buy_me_a_coffee),12,Ui.text(this),true);
-        coffee.setGravity(Gravity.CENTER);
-        coffee.setPadding(Ui.dp(this,12),0,Ui.dp(this,12),0);
-        coffee.setBackground(Ui.softGradient(16,this));
-        coffee.setOnClickListener(v -> showCoffeeInfo());
-        header.addView(coffee,new LinearLayout.LayoutParams(-2,Ui.dp(this,38)));
+        ImageButton stats = new ImageButton(this);
+        stats.setImageResource(R.drawable.ic_stats);
+        stats.setContentDescription(getString(R.string.stats_title));
+        stats.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
+        stats.setColorFilter(Ui.accent(this));
+        stats.setOnClickListener(v -> WakeStats.show(this));
+        header.addView(stats, new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48)));
 
         ImageButton settingsBtn = new ImageButton(this);
         settingsBtn.setImageResource(R.drawable.ic_settings);
@@ -74,7 +77,7 @@ public class MainActivity extends Activity {
         settingsBtn.setPadding(Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8));
         settingsBtn.setContentDescription(getString(R.string.settings_content_description));
         settingsBtn.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this,38),Ui.dp(this,38));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this,48),Ui.dp(this,48));
         sp.leftMargin = Ui.dp(this,8);
         header.addView(settingsBtn,sp);
 
@@ -158,7 +161,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Ui.isDark(this) != currentDarkTheme) {
+        if (Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
             recreate();
             return;
         }
@@ -220,21 +223,6 @@ public class MainActivity extends Activity {
         startActivity(i);
     }
 
-
-    private void showCoffeeInfo() {
-        Ui.dialogBuilder(this)
-                .setTitle(R.string.buy_me_a_coffee)
-                .setMessage(R.string.coffee_message)
-                .setNegativeButton(R.string.later,null)
-                .setPositiveButton(R.string.open_page,(d,w)-> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/elementbrome")));
-                    } catch (Exception e) {
-                        Toast.makeText(this,R.string.unable_open_link,Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .show();
-    }
 
     private void duplicateAlarm(AlarmModel source) {
         AlarmModel copy = AlarmModel.fromJsonString(source.toJsonString());

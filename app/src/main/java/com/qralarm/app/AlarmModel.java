@@ -11,6 +11,10 @@ public class AlarmModel {
     public static final int MODE_QR = 1;
     public static final int MODE_MATH = 2;
     public static final int MODE_DRAW = 4;
+    public static final int MODE_MEMORY = 8;
+    public static final int MODE_LIGHT = 16;
+    private static final int ALL_MODES = MODE_QR | MODE_MATH | MODE_DRAW | MODE_MEMORY | MODE_LIGHT;
+    public int memoryLevel;
 
     public static final String MATH_EASY = "easy";
     public static final String MATH_HARD = "hard";
@@ -56,6 +60,7 @@ public class AlarmModel {
         o.put("enabled", enabled);
         o.put("wakeModeMask", wakeModeMask);
         o.put("mathDifficulty", mathDifficulty == null ? MATH_EASY : mathDifficulty);
+        o.put("memoryLevel", memoryLevel);
         o.put("drawTargetCount", normalizeDrawCount(drawTargetCount));
         o.put("useGlobalQr", useGlobalQr);
         o.put("customQrToken", customQrToken == null ? "" : customQrToken);
@@ -74,12 +79,13 @@ public class AlarmModel {
         a.repeatMask = o.optInt("repeatMask", 0);
         a.soundUri = o.optString("soundUri", "");
         a.soundName = o.optString("soundName", a.soundUri.isEmpty() ? "System alarm" : "Custom sound");
-        a.snoozeMinutes = o.optInt("snoozeMinutes", 0);
+        a.snoozeMinutes = clamp(o.optInt("snoozeMinutes", 0), 0, 60);
         a.snoozeSameMode = o.optBoolean("snoozeSameMode", true);
         a.vibrationPattern = clamp(o.optInt("vibrationPattern", 0), 0, 3);
         a.enabled = o.optBoolean("enabled", true);
-        a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & (MODE_QR | MODE_MATH | MODE_DRAW);
+        a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & ALL_MODES;
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);
+        a.memoryLevel = clamp(o.optInt("memoryLevel", 0), 0, 2);
         a.drawTargetCount = normalizeDrawCount(o.optInt("drawTargetCount", 1));
         a.useGlobalQr = o.optBoolean("useGlobalQr", true);
         a.customQrToken = o.optString("customQrToken", o.optString("qrToken", ""));
@@ -122,7 +128,9 @@ public class AlarmModel {
     public boolean usesQr() { return (wakeModeMask & MODE_QR) != 0; }
     public boolean usesMath() { return (wakeModeMask & MODE_MATH) != 0; }
     public boolean usesDraw() { return (wakeModeMask & MODE_DRAW) != 0; }
-    public boolean hasAnyChallenge() { return (wakeModeMask & (MODE_QR | MODE_MATH | MODE_DRAW)) != 0; }
+    public boolean usesMemory() { return (wakeModeMask & MODE_MEMORY) != 0; }
+    public boolean usesLight() { return (wakeModeMask & MODE_LIGHT) != 0; }
+    public boolean hasAnyChallenge() { return (wakeModeMask & ALL_MODES) != 0; }
 
     public String modeChipText(Context context) {
         if (!hasAnyChallenge()) return context.getString(R.string.mode_swipe);
@@ -135,6 +143,14 @@ public class AlarmModel {
         if (usesDraw()) {
             if (sb.length() > 0) sb.append(" + ");
             sb.append(context.getString(R.string.mode_draw));
+        }
+        if (usesMemory()) {
+            if (sb.length() > 0) sb.append(" + ");
+            sb.append(context.getString(R.string.mode_memory));
+        }
+        if (usesLight()) {
+            if (sb.length() > 0) sb.append(" + ");
+            sb.append(context.getString(R.string.mode_light));
         }
         return sb.toString();
     }

@@ -53,12 +53,12 @@ public class MinimalClockView extends View {
         selectedTextPaint.setTextAlign(Paint.Align.CENTER);
         selectedTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
 
-        pointerPaint.setColor(Ui.ACCENT_START);
+        pointerPaint.setColor(Ui.accent(getContext()));
         pointerPaint.setStrokeWidth(Ui.dp(context, 3));
         pointerPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        bubblePaint.setColor(Ui.ACCENT_START);
-        centerPaint.setColor(Ui.ACCENT_START);
+        bubblePaint.setColor(Ui.accent(getContext()));
+        centerPaint.setColor(Ui.accent(getContext()));
     }
 
     public void setTime(int hour, int minute) {
