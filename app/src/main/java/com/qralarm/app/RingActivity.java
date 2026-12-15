@@ -150,7 +150,8 @@ public class RingActivity extends Activity {
         } else if (pendingGame()!=0) {
             int bit = pendingGame();
             int index = Integer.numberOfTrailingZeros(bit / AlarmModel.ROTATION);
-            LinearLayout root = baseLayout(getString(AlarmModel.HELP[index]));
+            LinearLayout root = baseLayout(getString(bit==AlarmModel.SMILE ? R.string.selfie_short : AlarmModel.HELP[index]));
+            root.setPadding(Ui.dp(this,18),Ui.dp(this,22),Ui.dp(this,18),Ui.dp(this,20));
             game = new MorningGame(this, bit, alarm.levels[index], () -> errors++, skipped -> {
                 if (game == null || pendingGame()!=bit || isFinishing()) return;
                 abandoned |= skipped;
@@ -293,7 +294,7 @@ public class RingActivity extends Activity {
                 .getLong(AlarmService.RING_TIME, System.currentTimeMillis());
         String displayTime = reminder ? android.text.format.DateFormat.getTimeFormat(this)
                 .format(new java.util.Date(started)) : alarm.timeText();
-        TextView time = Ui.displayText(this, displayTime, 62, Ui.text(this));
+        TextView time = Ui.displayText(this, displayTime, pendingGame()!=0 ? 42 : 62, Ui.text(this));
         WakeStats.clock(time.getContext(),time);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = Ui.dp(this, 10);

@@ -47,7 +47,7 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         rescue.setVisibility(GONE);
         addView(rescue,-1,-2);
         if (mode==AlarmModel.ROTATION) {
-            total=3+2*rank;
+            total=2+2*rank;
             direction();
         } else if (mode==AlarmModel.STROOP) {
             total=4+3*rank;
@@ -80,7 +80,7 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         b.setTextColor(Ui.text(host));
         b.setBackground(Ui.outlined(Ui.surface2(host),Ui.stroke(host),14,host));
         b.setMinHeight(Ui.dp(host,52));
-        b.setOnClickListener(v->{ if (!ended && isAttachedToWindow()) click.run(); });
+        b.setOnClickListener(v->{ if (!ended && v.isAttachedToWindow()) click.run(); });
         return b;
     }
 
@@ -92,7 +92,8 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
     }
 
     private boolean advance() {
-        bar.setProgress(++count*1000/total);
+        bar.setProgress(++count*1000/total,true);
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         if (count<total) return true;
         complete(backup);
         return false;
@@ -102,23 +103,50 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         area.removeAllViews();
         int n=backup ? 3 : rank+3;
         String[] names=getResources().getStringArray(R.array.inks);
-        int[] colors={0xffd72b35,0xff215ccc,0xff00834e,0xff9424bd,0xffcc5900};
+        int[] colors=Ui.isDark(host)
+                ? new int[]{0xffff646c,0xff65aaff,0xff44dc92,0xffc58aff,0xffffa444}
+                : new int[]{0xffc92136,0xff1258bf,0xff007541,0xff8026b4,0xffb34b00};
         int old=target;
         do { target=rng.nextInt(n); } while (old==target);
         int word=(target+1+rng.nextInt(n-1))%n;
-        prompt.setText(names[word]);
+        prompt.setText(names[word].toUpperCase(java.util.Locale.ROOT));
+        prompt.setTextSize(36);
+        prompt.setLetterSpacing(.07f);
         prompt.setTextColor(colors[target]);
-        prompt.setBackground(Ui.rounded(0xffffffff,16,host));
+        Ui.pop(prompt);
+        TextView instruction=Ui.text(host,host.getString(R.string.pick_ink,count+1,total),15,Ui.text(host),true);
+        instruction.setGravity(Gravity.CENTER);
+        area.addView(instruction,-1,Ui.dp(host,44));
         int offset=rng.nextInt(n);
-        for (int i=0;i<n;i++) {
+        LinearLayout row=null;
+        for(int i=0;i<n;i++) {
+            if(i==0 || i==(n==4?2:3)) {
+                row=new LinearLayout(host);
+                row.setGravity(Gravity.CENTER);
+                area.addView(row,-1,-2);
+            }
             final int id=(i+offset)%n;
             Button b=button(names[id],()->{
-                if (id==target) { if (advance()) stroop(); }
-                else { error.run(); Toast.makeText(host,R.string.stroop_help,Toast.LENGTH_SHORT).show(); stroop(); }
+                if(id==target) {
+                    if(advance()) stroop();
+                } else {
+                    error.run();
+                    instruction.setText(R.string.try_ink);
+                    instruction.setTextColor(Ui.DANGER);
+                    prompt.animate().translationX(Ui.dp(host,7)).setDuration(65)
+                            .withEndAction(()->prompt.animate().translationX(0).setDuration(90)).start();
+                }
             });
-            LayoutParams lp=new LayoutParams(-1,-2);
-            lp.topMargin=Ui.dp(host,7);
-            area.addView(b,lp);
+            android.graphics.drawable.GradientDrawable ball=Ui.rounded(colors[id],26,host);
+            ball.setSize(Ui.dp(host,46),Ui.dp(host,46));
+            b.setCompoundDrawables(null,ball,null,null);
+            b.setCompoundDrawablePadding(Ui.dp(host,7));
+            b.setPadding(0,Ui.dp(host,12),0,Ui.dp(host,10));
+            b.setTextSize(14);
+            LayoutParams lp=new LayoutParams(0,-2,1);
+            int gap=Ui.dp(host,4);
+            lp.setMargins(gap,gap,gap,gap);
+            row.addView(b,lp);
         }
     }
 
@@ -129,43 +157,39 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         do { target=rank*6+rng.nextInt(6); } while (old==target);
         String word=words[target];
         prompt.setText(word);
+        prompt.setTextSize(29);
+        prompt.setLetterSpacing(.06f);
         prompt.setScaleX(-1);
-        EditText input=new EditText(host);
-        input.setTextColor(Ui.text(host));
-        input.setGravity(Gravity.CENTER);
-        input.setSingleLine();
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
-        area.addView(input,-1,-2);
-        Button check=button(host.getString(R.string.validate),()->{
-            if (!word.equalsIgnoreCase(input.getText().toString().trim())) {
-                error.run();
-                input.setError(host.getString(R.string.wrong_answer));
-                input.selectAll();
-                return;
-            }
-            host.getSystemService(android.view.inputmethod.InputMethodManager.class)
-                    .hideSoftInputFromWindow(input.getWindowToken(),0);
+        LetterBoxes input=new LetterBoxes(host,word,error,()->{
+            if (ended || !isAttachedToWindow()) return;
+            if(count+1==total) host.getSystemService(android.view.inputmethod.InputMethodManager.class)
+                    .hideSoftInputFromWindow(getWindowToken(),0);
             if (advance()) mirror();
         });
-        area.addView(check,-1,-2);
-        input.setOnEditorActionListener((v,id,event)->{
-            if(id!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
-            check.performClick(); return true;
-        });
+        area.addView(input,-1,Ui.dp(host,66));
     }
 
     private void direction() {
         int old=target;
-        do { target=rng.nextInt(rank==0 ? 2 : 4); } while (target==old);
+        do { target=rng.nextInt(rank==0 ? 2 : 4); } while (target==old || (old<0 && target==2));
         prompt.setText(getResources().getStringArray(R.array.angles)[target]);
+        area.removeAllViews();
+        ImageView phone=new ImageView(host);
+        phone.setImageResource(R.drawable.ic_phone_goal);
+        phone.setColorFilter(Ui.accent(host));
+        area.addView(phone,Ui.dp(host,132),Ui.dp(host,132));
+        float angle=new float[]{90,-90,0,180}[target];
+        phone.setRotation(angle==0 ? 90 : 0);
+        phone.animate().rotation(angle).setDuration(480).start();
+        TextView step=Ui.chip(host,(count+1)+" / "+total);
+        area.addView(step);
         since=0;
     }
 
     @Override public void onSensorChanged(SensorEvent event) {
         if (!active || ended || backup) return;
         float x=event.values[0], y=event.values[1];
-        float axis=switch(target) {case 0 -> x; case 1 -> -x; case 2 -> y; default -> -y;};
+        float axis=switch(target) {case 0 -> -x; case 1 -> x; case 2 -> y; default -> -y;};
         if (axis<7.8f || Math.abs(target<2 ? y:x)>4) { since=0; return; }
         if (since==0) since=event.timestamp;
         if (event.timestamp-since>=450000000L && advance()) direction();

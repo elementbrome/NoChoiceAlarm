@@ -23,6 +23,10 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
     private final Expression check=new Expression();
     private final int[] tasks;
     private final String[] labels;
+    private final FaceGuide guide;
+    private final TextView checkmark;
+    private int width,height,display;
+    private boolean celebrating;
     private Camera camera;
     private FaceDetector detector;
     private boolean active, requested, busy;
@@ -37,12 +41,28 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         frame=new FrameLayout(a);
         view=new TextureView(a);
         view.setSurfaceTextureListener(this);
-        frame.addView(view,new FrameLayout.LayoutParams(Ui.dp(a,156),Ui.dp(a,208),Gravity.CENTER));
-        area.addView(frame,-1,Ui.dp(a,240));
+        guide=new FaceGuide(a);
+        checkmark=Ui.text(a,"✓",46,Color.WHITE,true);
+        checkmark.setGravity(Gravity.CENTER);
+        checkmark.setBackground(Ui.rounded(0xf0008669,42,a));
+        checkmark.setVisibility(View.GONE);
+        frame.addView(view);
+        frame.addView(guide);
+        frame.addView(checkmark,new FrameLayout.LayoutParams(Ui.dp(a,80),Ui.dp(a,80),Gravity.CENTER));
+        area.addView(frame,-1,Ui.dp(a,274));
         frame.setVisibility(View.GONE);
+        frame.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            if(camera!=null && display!=host.getWindowManager().getDefaultDisplay().getRotation()) {
+                stop();
+                start();
+            } else if(width>0 && height>0) fit();
+        });
         launch=new Button(a);
         launch.setText(R.string.start_face);
         launch.setAllCaps(false);
+        launch.setTextColor(Color.WHITE);
+        launch.setBackground(Ui.gradient(18,a));
+        launch.setMinHeight(Ui.dp(a,56));
         launch.setOnClickListener(v->{
             if (!active || requested) return;
             requested=true;
@@ -66,7 +86,10 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
     }
     void stop() {
         if (requested) light(brightness);
-        active=requested=busy=false;
+        view.removeCallbacks(next);
+        active=requested=busy=celebrating=false;
+        checkmark.setVisibility(View.GONE);
+        guide.show(false,0);
         check.reset();
         if (camera!=null) {
             Camera old=camera; camera=null;
@@ -81,6 +104,24 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         stop();
         active=true;
         alternative.run();
+    }
+    private void fit() {
+        int maxW=frame.getWidth()-Ui.dp(host,14), maxH=frame.getHeight()-Ui.dp(host,14);
+        if(maxW<=0 || maxH<=0) return;
+        float factor=Math.min(maxW/(float)width,maxH/(float)height);
+        int w=Math.round(width*factor), h=Math.round(height*factor);
+        if(view.getLayoutParams().width==w && view.getLayoutParams().height==h) return;
+        view.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
+        guide.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
+    }
+    private FaceDetector engine(boolean mouth) {
+        FaceDetectorOptions.Builder options=new FaceDetectorOptions.Builder()
+                .setMinFaceSize(.2f)
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST);
+        if (mouth) options.setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL);
+        else options.setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+                .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL);
+        return FaceDetection.getClient(options.build());
     }
     private void open() {
         if (!active || !requested || camera!=null) return;
@@ -97,16 +138,16 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
             params.setPreviewSize(size.width,size.height);
             params.setPreviewFormat(ImageFormat.NV21);
             camera.setParameters(params);
-            rotation=(info.orientation+host.getWindowManager().getDefaultDisplay().getRotation()*90)%360;
+            display=host.getWindowManager().getDefaultDisplay().getRotation();
+            rotation=(info.orientation+display*90)%360;
+            width=rotation%180==0?size.width:size.height;
+            height=rotation%180==0?size.height:size.width;
+            fit();
             camera.setDisplayOrientation((360-rotation)%360);
             camera.setPreviewTexture(view.getSurfaceTexture());
-            detector=FaceDetection.getClient(new FaceDetectorOptions.Builder()
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
-                    .setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL)
-                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE).build());
+            detector=engine(tasks[step]==Expression.MOUTH);
             camera.setPreviewCallback((data,source)->{
-                if (source!=camera || busy || data==null) return;
+                if (source!=camera || busy || celebrating || data==null) return;
                 busy=true;
                 try {
                     InputImage image=InputImage.fromByteArray(data.clone(),size.width,size.height,rotation,InputImage.IMAGE_FORMAT_NV21);
@@ -120,7 +161,7 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
             });
             camera.startPreview();
             light(.78f);
-            prompt.setText(labels[tasks[step]]);
+            prompt.setText(R.string.face_ready);
         } catch(Exception ex) {fail();}
     }
 
@@ -133,16 +174,55 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         PointF b=bottom.getPoints().get(bottom.getPoints().size()/2);
         return (b.y-a.y)/Math.max(1,f.getBoundingBox().height());
     }
-    private void evaluate(List<Face> faces) {
-        if (faces.size()!=1) { check.reset(); prompt.setText(R.string.face_ready); return; }
-        Face f=faces.get(0);
-        if (check.sample(tasks[step],rank,android.os.SystemClock.elapsedRealtime(),
-                score(f.getLeftEyeOpenProbability()),score(f.getRightEyeOpenProbability()),
-                score(f.getSmilingProbability()),f.getHeadEulerAngleX(),f.getHeadEulerAngleY(),lipGap(f))) {
-            bar.setProgress(++step*1000/tasks.length);
-            if (step==tasks.length) {stop(); done.run(); return;}
+    private final Runnable next=this::continueGame;
+    private void continueGame() {
+        if(!active || !requested || !celebrating) return;
+        if(++step==tasks.length) {stop(); done.run(); return;}
+        if(tasks[step]==Expression.MOUTH) {
+            detector.close();
+            detector=engine(true);
         }
-        prompt.setText(labels[tasks[step]]);
+        celebrating=false;
+        checkmark.setVisibility(View.GONE);
+        guide.show(true,0);
+        showTask();
+    }
+    private void showTask() {
+        String text=(step+1)+" / "+tasks.length+"   "+labels[tasks[step]];
+        if(!text.contentEquals(prompt.getText())) prompt.setText(text);
+    }
+    private void evaluate(List<Face> faces) {
+        int task=tasks[step];
+        boolean motion=task==Expression.NOD || task==Expression.SHAKE;
+        int position=3;
+        if(faces.size()==1) {
+            Rect box=faces.get(0).getBoundingBox();
+            position=Expression.position(box.width()/(float)width,box.exactCenterX()/width,
+                    box.exactCenterY()/height,motion);
+        }
+        if(position!=0) {
+            check.reset();
+            guide.show(false,0);
+            prompt.setText(position==1?R.string.closer:position==2?R.string.further:R.string.face_ready);
+            return;
+        }
+        Face f=faces.get(0);
+        showTask();
+        boolean hit=check.sample(task,rank,android.os.SystemClock.elapsedRealtime(),
+                score(f.getLeftEyeOpenProbability()),score(f.getRightEyeOpenProbability()),
+                score(f.getSmilingProbability()),f.getHeadEulerAngleX(),f.getHeadEulerAngleY(),lipGap(f));
+        guide.show(true,hit?1:check.progress());
+        if(hit) {
+            celebrating=true;
+            bar.setProgress((step+1)*1000/tasks.length,true);
+            checkmark.setVisibility(View.VISIBLE);
+            checkmark.setScaleX(.4f);
+            checkmark.setScaleY(.4f);
+            checkmark.animate().scaleX(1).scaleY(1).setDuration(280)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator()).start();
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            view.postDelayed(next,470);
+        } else if(motion && check.progress()>.5f) prompt.setText(R.string.return_center);
     }
     public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h) { open(); }
     public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { if (camera!=null) fail(); return true; }

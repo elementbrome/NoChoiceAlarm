@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
     private boolean permissionsFlowStarted;
-    private int currentPalette;
+    private int currentPalette, currentTitle;
     private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
@@ -74,11 +74,23 @@ public class MainActivity extends Activity {
         stats.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)));
         header.addView(stats, new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48)));
 
-        ImageButton trophy = new ImageButton(this);
-        trophy.setImageResource(R.drawable.ic_trophy);
-        trophy.setContentDescription(getString(R.string.rewards_title));
+        currentTitle=WakeStats.title(this);
+        View trophy;
+        String description=getString(R.string.rewards_title);
+        if(currentTitle<0) {
+            ImageButton icon=new ImageButton(this);
+            icon.setImageResource(R.drawable.ic_trophy);
+            icon.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
+            trophy=icon;
+        } else {
+            String name=getResources().getStringArray(R.array.titles)[currentTitle];
+            TextView badge=Ui.text(this,name.split(" ",2)[0],23,Ui.text(this),false);
+            badge.setGravity(Gravity.CENTER);
+            trophy=badge;
+            description+=" · "+name;
+        }
+        trophy.setContentDescription(description);
         trophy.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
-        trophy.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
         trophy.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)
                 .putExtra(ProgressActivity.REWARDS, true)));
         LinearLayout.LayoutParams trophySize = new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48));
@@ -172,7 +184,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
+        if (currentTitle!=WakeStats.title(this) || Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
             recreate();
             return;
         }

@@ -4,9 +4,9 @@
     <string name="mirror">Écriture miroir</string>
     <string name="smile">Wake &amp; Smile</string>
     <string name="rotation_help">Oriente le bord indiqué vers le haut et tiens une demi-seconde.</string>
-    <string name="stroop_help">Choisis la couleur de l’encre. Ignore le mot.</string>
-    <string name="mirror_help">Lis le mot en miroir et tape-le à l’endroit.</string>
-    <string name="smile_help">Caméra avant · Analyse locale sans enregistrement. Garde les yeux ouverts puis souris pendant 1, 2 ou 3 secondes. Difficile ajoute oui et non. Brutal ajoute les deux clins d’œil et la bouche ouverte.</string>
+    <string name="stroop_help">Si BLEU est écrit en rouge, touche le rond rouge.</string>
+    <string name="mirror_help">Tape le mot à l’endroit. La dernière lettre valide ta réponse.</string>
+    <string name="smile_help">Caméra avant · Analyse locale sans enregistrement. Yeux ouverts et sourire, puis oui et non de la tête. Le dernier niveau ajoute les deux clins d’œil et la bouche ouverte.</string>
     <string name="alternative">Passer au Stroop · sans point</string>
     <string name="unavailable">Capteur indisponible</string>
     <string name="face_ready">Centre ton visage</string>
@@ -21,7 +21,7 @@
     <string name="tracking">Touche une case pour voir le détail. Le suivi détaillé commence avec cette version.</string>
     <string name="roadmap">Récompenses par niveau</string>
     <string name="collection">Succès secrets</string>
-    <string name="wear">Touche un titre gagné pour le porter ou le retirer.</string>
+    <string name="wear">Touche un badge pour le découvrir et remplacer le trophée sur l’accueil.</string>
     <string-array name="inks">
         <item>Rouge</item>
         <item>Bleu</item>
@@ -119,8 +119,35 @@
         <item>Jours consécutifs avec sourire</item>
         <item>Réussis les sept expressions</item>
         <item>Défis Wake &amp; Smile</item>
-        <item>Sourires brutaux sans erreur enregistrée</item>
+        <item>Séries de 7 gestes sans erreur enregistrée</item>
         <item>Jours différents avec sourire</item>
         <item>Obtiens tous les autres titres</item>
+    </string-array>
+    <string name="pick_ink">Quelle couleur d’encre ?   %1$d / %2$d</string>
+    <string name="try_ink">Encore un essai · regarde la couleur</string>
+    <string name="letters">Saisis %1$d lettres</string>
+    <string name="selfie_short">Place ton visage dans l’ovale. Suis l’anneau doré.</string>
+    <string name="closer">Rapproche-toi un peu</string>
+    <string name="further">Recule un peu</string>
+    <string name="return_center">Reviens au centre</string>
+    <string name="admin_on">ADMIN · Aperçu, scores en pause</string>
+    <string name="admin_off">Ta progression réelle est rétablie</string>
+    <string name="secret">Badge mystère</string>
+    <string name="default_trophy">Trophée par défaut</string>
+    <string name="equip">Afficher sur l’accueil</string>
+    <string name="equipped">Sur l’accueil ✓</string>
+    <string-array name="game_levels">
+        <item>2 rotations</item>
+        <item>4 rotations</item>
+        <item>6 rotations</item>
+        <item>3 couleurs</item>
+        <item>4 couleurs</item>
+        <item>5 couleurs</item>
+        <item>1 mot</item>
+        <item>2 mots</item>
+        <item>3 mots</item>
+        <item>2 gestes</item>
+        <item>4 gestes</item>
+        <item>7 gestes</item>
     </string-array>
 </resources>

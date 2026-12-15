@@ -286,44 +286,33 @@ public class EditAlarmActivity extends Activity {
         modeHelp = Ui.text(this, "", 13, Ui.muted(this), false);
         root.addView(modeHelp,new LinearLayout.LayoutParams(-1,-2));
 
-        LinearLayout modeRow = new LinearLayout(this);
-        modeRow.setOrientation(LinearLayout.HORIZONTAL);
-        modeRow.setGravity(Gravity.CENTER);
+        LinearLayout modeRow = null;
         qrModeButton = selectableWithIcon(getString(R.string.mode_qr), R.drawable.ic_qr_mode, () -> toggleMode(AlarmModel.MODE_QR));
         mathModeButton = selectableWithIcon(getString(R.string.mode_math), R.drawable.ic_math_mode, () -> toggleMode(AlarmModel.MODE_MATH));
         drawModeButton = selectableWithIcon(getString(R.string.mode_draw), R.drawable.ic_draw_mode, () -> toggleMode(AlarmModel.MODE_DRAW));
-        LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0,-2,1f);
-        LinearLayout.LayoutParams m2 = new LinearLayout.LayoutParams(0,-2,1f); m2.leftMargin=Ui.dp(this,8);
-        LinearLayout.LayoutParams m3 = new LinearLayout.LayoutParams(0,-2,1f); m3.leftMargin=Ui.dp(this,8);
-        modeRow.addView(qrModeButton,m1); modeRow.addView(mathModeButton,m2); modeRow.addView(drawModeButton,m3);
-        LinearLayout.LayoutParams mrp=new LinearLayout.LayoutParams(-1,-2); mrp.topMargin=Ui.dp(this,10);
-        root.addView(modeRow,mrp);
-        LinearLayout extra = new LinearLayout(this);
         memoryButton = selectableWithIcon(getString(R.string.mode_memory), R.drawable.ic_memory,
                 () -> toggleMode(AlarmModel.MODE_MEMORY));
         lightButton = selectableWithIcon(getString(R.string.mode_light), R.drawable.ic_light,
                 () -> toggleMode(AlarmModel.MODE_LIGHT));
-        extra.addView(memoryButton, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout.LayoutParams lightParams = new LinearLayout.LayoutParams(0, -2, 1);
-        lightParams.leftMargin = Ui.dp(this, 8);
-        extra.addView(lightButton, lightParams);
-        extra.setPadding(0, Ui.dp(this, 8), 0, 0);
-        root.addView(extra, new LinearLayout.LayoutParams(-1, -2));
-
         int[] icons = {R.drawable.ic_rotate, R.drawable.ic_stroop, R.drawable.ic_mirror, R.drawable.ic_smile};
-        for (int row=0;row<4;row+=2) {
-            LinearLayout pair = new LinearLayout(this);
-            pair.setPadding(0,Ui.dp(this,8),0,0);
-            root.addView(pair,new LinearLayout.LayoutParams(-1,-2));
-            for (int k=row;k<row+2;k++) {
-                final int bit = AlarmModel.ROTATION << k;
-                games[k] = selectableWithIcon(getString(AlarmModel.TITLES[k]), icons[k], () -> toggleMode(bit));
-                LinearLayout.LayoutParams spec = new LinearLayout.LayoutParams(0,-2,1);
-                if (k%2==1) spec.setMarginStart(Ui.dp(this,8));
-                pair.addView(games[k],spec);
-            }
+        for(int k=0;k<4;k++) {
+            final int bit=AlarmModel.ROTATION << k;
+            games[k]=selectableWithIcon(getString(AlarmModel.TITLES[k]),icons[k],()->toggleMode(bit));
         }
-        if (!SmileCamera.AVAILABLE && (alarm.wakeModeMask & AlarmModel.SMILE)==0) games[3].setVisibility(View.GONE);
+        LinearLayout[] modes={qrModeButton,mathModeButton,drawModeButton,memoryButton,lightButton,
+                games[0],games[1],games[2],games[3]};
+        for(int k=0;k<modes.length;k++) {
+            if(k%3==0) {
+                modeRow=new LinearLayout(this);
+                modeRow.setBaselineAligned(false);
+                modeRow.setPadding(0,Ui.dp(this,8),0,0);
+                root.addView(modeRow,-1,-2);
+            }
+            LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,-1,1);
+            if(k%3!=0) cell.setMarginStart(Ui.dp(this,8));
+            modeRow.addView(modes[k],cell);
+        }
+        if (!SmileCamera.AVAILABLE && (alarm.wakeModeMask & AlarmModel.SMILE)==0) games[3].setVisibility(View.INVISIBLE);
         swipeModeHint = Ui.text(this,getString(R.string.wake_mode_swipe_hint),12,Ui.muted(this),false);
         LinearLayout.LayoutParams shP = new LinearLayout.LayoutParams(-1,-2); shP.topMargin=Ui.dp(this,8);
         root.addView(swipeModeHint,shP);
@@ -350,7 +339,7 @@ public class EditAlarmActivity extends Activity {
         memorySection.addView(description(R.string.memory_help));
         lightSection = challengeCard(root, R.string.mode_light, R.drawable.ic_light);
         lightSection.addView(description(R.string.light_help));
-        int[] ranks = {R.string.difficulty_easy,R.string.difficulty_hard,R.string.difficulty_brutal};
+        String[] ranks = getResources().getStringArray(R.array.game_levels);
         for (int k=0;k<4;k++) {
             final int game=k;
             panels[k]=challengeCard(root,AlarmModel.TITLES[k],icons[k]);
@@ -358,7 +347,7 @@ public class EditAlarmActivity extends Activity {
             panels[k].addView(options);
             for (int l=0;l<3;l++) {
                 final int rank=l;
-                choices[k][l]=selectable(getString(ranks[l]),()->{ alarm.levels[game]=rank; refreshModeUi(); });
+                choices[k][l]=selectable(ranks[k*3+l],()->{ alarm.levels[game]=rank; refreshModeUi(); });
                 LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,-2,1);
                 if (l>0) spec.setMarginStart(Ui.dp(this,6));
                 options.addView(choices[k][l],spec);
@@ -727,7 +716,7 @@ public class EditAlarmActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setMinimumHeight(Ui.dp(this, 60));
+        box.setMinimumHeight(Ui.dp(this, 76));
         box.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
         box.setBackground(Ui.rounded(Ui.surface(this),15,this));
         box.setClickable(true);
@@ -744,7 +733,7 @@ public class EditAlarmActivity extends Activity {
         lp.topMargin=Ui.dp(this,4);
         box.addView(label,lp);
         box.setTag(label);
-        box.setOnClickListener(v->click.run());
+        box.setOnClickListener(v->{ Ui.pop(v); click.run(); });
         return box;
     }
 

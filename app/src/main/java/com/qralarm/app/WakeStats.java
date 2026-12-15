@@ -26,10 +26,29 @@ final class WakeStats {
         return c.getSharedPreferences("wake_stats", Context.MODE_PRIVATE);
     }
 
+    static boolean preview(Context c) {
+        return SmileCamera.AVAILABLE && prefs(c).getBoolean("preview_unlock",false);
+    }
+
+    static int visibleDays(Context c) {
+        return preview(c) ? WakeRules.GOALS[WakeRules.MAX_LEVEL] : prefs(c).getInt("days",0);
+    }
+
+    static String key(Context c,String name) {
+        return preview(c) ? "preview_"+name : name;
+    }
+
+    static int title(Context c) {
+        SharedPreferences p=prefs(c);
+        int id=p.getInt(key(c,"title"),-1);
+        return id>=0 && id<WakeRules.TARGETS.length &&
+                (preview(c) || achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
+    }
+
     static int palette(Context c) {
         SharedPreferences p = prefs(c);
-        int id = p.getInt("palette", 0);
-        return WakeRules.available(id, p.getInt("days", 0)) ? id : 0;
+        int id = p.getInt(key(c,"palette"), 0);
+        return WakeRules.available(id,visibleDays(c)) ? id : 0;
     }
 
     static int color(Context c, int index) {
@@ -37,7 +56,7 @@ final class WakeStats {
     }
 
     static void record(Activity c, AlarmModel alarm, boolean test, boolean reminder, boolean scheduled, boolean abandoned, int errors, int finishedGames) {
-        if (test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
+        if (preview(c) || test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
         SharedPreferences p = prefs(c);
         SharedPreferences.Editor edit = p.edit();
         if (!reminder) edit.putInt("total", p.getInt("total", 0) + 1);
@@ -124,8 +143,8 @@ final class WakeStats {
     }
 
     static void clock(Context c,TextView text) {
-        int id=prefs(c).getInt("clock",0);
-        if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(prefs(c).getInt("days",0))) return;
+        int id=prefs(c).getInt(key(c,"clock"),0);
+        if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(visibleDays(c))) return;
         String[] families={"sans-serif","monospace","serif","sans-serif-condensed","sans-serif-black"};
         text.setTypeface(android.graphics.Typeface.create(families[id],android.graphics.Typeface.NORMAL));
     }
@@ -137,41 +156,57 @@ final class WakeStats {
     }
 
     static void paletteOptions(Activity c, LinearLayout root) {
-        int days = prefs(c).getInt("days", 0);
-        String[] names = c.getResources().getStringArray(R.array.palette_names);
-        for (int i = 0; i < COLORS.length; i++) {
-            int id = i;
-            boolean enabled = WakeRules.available(i, days);
-            boolean selected = palette(c) == i;
-            String label = names[i];
-            if (selected) label += "   ✓";
-            if (!enabled) label += "  ·  " + c.getString(R.string.palette_locked, WakeRules.PALETTE_LEVEL[id]);
-            TextView choice = Ui.text(c, label, 15, enabled ? Ui.text(c) : Ui.muted(c), selected);
-            choice.setGravity(Gravity.CENTER_VERTICAL);
-            choice.setMinHeight(Ui.dp(c, 52));
-            choice.setCompoundDrawablesWithIntrinsicBounds(swatch(c, i), null, null, null);
-            choice.setCompoundDrawablePadding(Ui.dp(c, 12));
-            choice.setSelected(selected);
-            choice.setEnabled(enabled);
-            if (enabled) choice.setOnClickListener(v -> {
-                if (palette(c) == id) return;
-                prefs(c).edit().putInt("palette", id).apply();
+        picker(c,root,true);
+        TextView h=Ui.text(c,c.getString(R.string.clock_style),17,Ui.text(c),true);
+        h.setPadding(0,Ui.dp(c,18),0,Ui.dp(c,10));
+        root.addView(h);
+        picker(c,root,false);
+    }
+
+    private static void picker(Activity c,LinearLayout root,boolean colors) {
+        int[] gates=colors?WakeRules.PALETTE_LEVEL:WakeRules.CLOCK_LEVEL;
+        String[] names=c.getResources().getStringArray(colors?R.array.palette_names:R.array.clocks);
+        String key=key(c,colors?"palette":"clock");
+        int selected=prefs(c).getInt(key,0);
+        android.widget.HorizontalScrollView strip=new android.widget.HorizontalScrollView(c);
+        strip.setHorizontalScrollBarEnabled(false);
+        LinearLayout items=new LinearLayout(c);
+        strip.addView(items);
+        root.addView(strip,new LinearLayout.LayoutParams(-1,-2));
+        String[] families={"sans-serif","monospace","serif","sans-serif-condensed","sans-serif-black"};
+        for(int i=0;i<gates.length;i++) {
+            int id=i;
+            boolean ok=WakeRules.level(visibleDays(c))>=gates[i];
+            boolean current=i==selected;
+            LinearLayout cell=new LinearLayout(c);
+            cell.setGravity(Gravity.CENTER);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setPadding(0,Ui.dp(c,12),0,Ui.dp(c,12));
+            cell.setBackground(Ui.outlined(current?Ui.surfaceActive(c):Ui.surface2(c),
+                    current?Ui.accent(c):Ui.stroke(c),16,c));
+            if(colors) {
+                android.view.View paint=new android.view.View(c);
+                paint.setBackground(swatch(c,i));
+                cell.addView(paint,Ui.dp(c,60),Ui.dp(c,26));
+            } else {
+                TextView time=Ui.text(c,"07:30",20,Ui.text(c),true);
+                time.setTypeface(android.graphics.Typeface.create(families[i],0));
+                cell.addView(time);
+            }
+            TextView label=Ui.text(c,names[i],13,Ui.text(c),true);
+            label.setPadding(0,Ui.dp(c,7),0,0);
+            cell.addView(label);
+            cell.addView(Ui.text(c,current?"✓":ok?"·":c.getString(R.string.palette_locked,gates[i]),12,Ui.muted(c),false));
+            cell.setSelected(current);
+            cell.setEnabled(ok);
+            if(ok && !current) cell.setOnClickListener(v->{
+                prefs(c).edit().putInt(key,id).apply();
                 c.recreate();
             });
-            root.addView(choice);
-        }
-        root.addView(Ui.text(c,c.getString(R.string.clock_style),17,Ui.text(c),true));
-        String[] namesClock=c.getResources().getStringArray(R.array.clocks);
-        for(int i=0;i<namesClock.length;i++) {
-            int id=i, gate=WakeRules.CLOCK_LEVEL[i];
-            boolean ok=WakeRules.level(days)>=gate;
-            boolean chosen=prefs(c).getInt("clock",0)==id;
-            TextView row=Ui.text(c,namesClock[i]+(chosen?"  ✓":ok?"":"  ·  "+c.getString(R.string.palette_locked,gate)),
-                    15,ok?Ui.text(c):Ui.muted(c),chosen);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinHeight(Ui.dp(c,50));
-            if(ok) row.setOnClickListener(v->{prefs(c).edit().putInt("clock",id).apply();c.recreate();});
-            root.addView(row);
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(Ui.dp(c,112),-1);
+            size.setMarginEnd(Ui.dp(c,8));
+            items.addView(cell,size);
+            if(current) strip.post(()->strip.scrollTo(Math.max(0,cell.getLeft()-Ui.dp(c,24)),0));
         }
     }
 }

@@ -44,6 +44,14 @@ public final class Ui {
 
     private Ui() {}
 
+    static void pop(android.view.View view) {
+        view.animate().cancel();
+        view.setScaleX(.89f);
+        view.setScaleY(.89f);
+        view.animate().scaleX(1).scaleY(1).setDuration(260)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.35f)).start();
+    }
+
     public static int accent(Context c) { return WakeStats.color(c, 0); }
     public static int accentEnd(Context c) { return WakeStats.color(c, 1); }
 

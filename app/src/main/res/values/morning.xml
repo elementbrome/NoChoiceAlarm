@@ -4,9 +4,9 @@
     <string name="mirror">Mirror writing</string>
     <string name="smile">Wake &amp; Smile</string>
     <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
-    <string name="stroop_help">Tap the ink color. Ignore the word.</string>
-    <string name="mirror_help">Read the mirrored word and type it normally.</string>
-    <string name="smile_help">Front camera · Local analysis, no recording. Keep both eyes open, then smile for 1, 2 or 3 seconds. Hard adds yes and no. Brutal adds both winks and an open mouth.</string>
+    <string name="stroop_help">If BLUE is written in red, tap the red circle.</string>
+    <string name="mirror_help">Type the mirrored word normally. The last letter checks your answer.</string>
+    <string name="smile_help">Front camera · Local processing, no recording. Start with open eyes and a smile. Add a nod and a head turn, then both winks and an open mouth.</string>
     <string name="alternative">Switch to Stroop · no point</string>
     <string name="unavailable">Sensor unavailable</string>
     <string name="face_ready">Center your face</string>
@@ -21,7 +21,7 @@
     <string name="tracking">Tap a square for details. Detailed tracking starts with this version.</string>
     <string name="roadmap">Level rewards</string>
     <string name="collection">Secret badges</string>
-    <string name="wear">Tap an earned title to equip or remove it.</string>
+    <string name="wear">Explore the badges. Choose one to replace the trophy on your home screen.</string>
     <string-array name="inks">
         <item>Red</item>
         <item>Blue</item>
@@ -119,8 +119,35 @@
         <item>Consecutive smiling days</item>
         <item>Complete all seven expressions</item>
         <item>Wake &amp; Smile wins</item>
-        <item>Brutal smiles without recorded errors</item>
+        <item>Seven gestures without recorded errors</item>
         <item>Different days with a smile</item>
         <item>Collect every other title</item>
+    </string-array>
+    <string name="pick_ink">Which ink?   %1$d / %2$d</string>
+    <string name="try_ink">Try again · match the color</string>
+    <string name="letters">Enter %1$d letters</string>
+    <string name="selfie_short">Fit your face inside the oval. Follow the gold ring.</string>
+    <string name="closer">Move a little closer</string>
+    <string name="further">Move back slightly</string>
+    <string name="return_center">Face forward again</string>
+    <string name="admin_on">ADMIN · Preview only, scores paused</string>
+    <string name="admin_off">Your progress is restored</string>
+    <string name="secret">Hidden badge</string>
+    <string name="default_trophy">Default trophy</string>
+    <string name="equip">Use on home screen</string>
+    <string name="equipped">On home screen ✓</string>
+    <string-array name="game_levels">
+        <item>2 turns</item>
+        <item>4 turns</item>
+        <item>6 turns</item>
+        <item>3 colors</item>
+        <item>4 colors</item>
+        <item>5 colors</item>
+        <item>1 word</item>
+        <item>2 words</item>
+        <item>3 words</item>
+        <item>2 gestures</item>
+        <item>4 gestures</item>
+        <item>7 gestures</item>
     </string-array>
 </resources>
