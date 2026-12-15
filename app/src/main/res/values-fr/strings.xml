@@ -296,9 +296,4 @@
     <string name="access_on">Autorisé</string>
     <string name="access_off">Refusé</string>
     <string name="access_error">Impossible d’ouvrir les réglages Android.</string>
-    <string name="web_egg">Surprise en ligne</string>
-    <string name="local_egg">Vidéo locale</string>
-    <string name="egg_hint">Reviens ici pour arrêter le réveil.</string>
-    <string name="discover_egg">Découvrir la surprise 🎁</string>
-    <string name="egg_unavailable">Aucun navigateur disponible.</string>
 </resources>

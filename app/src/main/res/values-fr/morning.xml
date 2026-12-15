@@ -6,7 +6,7 @@
     <string name="rotation_help">Oriente le bord indiqué vers le haut et tiens une demi-seconde.</string>
     <string name="stroop_help">Si BLEU est écrit en rouge, touche le rond rouge.</string>
     <string name="mirror_help">Tape le mot à l’endroit. La dernière lettre valide ta réponse.</string>
-    <string name="smile_help">Caméra avant · Analyse locale sans enregistrement. Yeux ouverts et sourire, puis oui et non de la tête. Le dernier niveau ajoute les deux clins d’œil et la bouche ouverte.</string>
+    <string name="smile_help">Caméra avant · Analyse locale sans enregistrement. Ouvre les yeux et hoche la tête. À 4 gestes, dis aussi non de la tête et ferme l’œil gauche. À 6, ajoute un clin d’œil droit puis ouvre la bouche.</string>
     <string name="alternative">Passer au Stroop · sans point</string>
     <string name="unavailable">Capteur indisponible</string>
     <string name="face_ready">Centre ton visage</string>
@@ -57,7 +57,6 @@
     </string-array>
     <string-array name="expressions">
         <item>Ouvre les deux yeux</item>
-        <item>Souris, yeux ouverts</item>
         <item>Fais oui de la tête</item>
         <item>Fais non puis reviens au centre</item>
         <item>Ferme l’œil gauche</item>
@@ -101,14 +100,13 @@
         <item>🎲 Aventurier</item>
         <item>🧟 Survivant</item>
         <item>🥷 Ninja</item>
-        <item>😁 Première dent</item>
+        <item>😁 Bon pied, bon œil</item>
         <item>😎 Bonne humeur</item>
         <item>🤡 Roi des grimaces</item>
         <item>🎭 Star du cinéma</item>
         <item>🥶 Poker Face</item>
         <item>🌞 Rayon de soleil</item>
         <item>👑 Légende</item>
-        <item>🥚 Easter egg</item>
     </string-array>
     <string-array name="hints">
         <item>Gagne un point</item>
@@ -122,13 +120,12 @@
         <item>Trois défis en une alarme</item>
         <item>Réveils avec défi sans erreur</item>
         <item>Premier Wake &amp; Smile</item>
-        <item>Jours consécutifs avec sourire</item>
-        <item>Réussis les sept expressions</item>
+        <item>Jours consécutifs avec Wake &amp; Smile</item>
+        <item>Réussis les six gestes</item>
         <item>Défis Wake &amp; Smile</item>
-        <item>Séries de 7 gestes sans erreur enregistrée</item>
-        <item>Jours différents avec sourire</item>
+        <item>Séries de 6 gestes sans erreur enregistrée</item>
+        <item>Jours différents avec Wake &amp; Smile</item>
         <item>Obtiens tous les autres titres</item>
-        <item>Découvre la surprise pendant un vrai réveil</item>
     </string-array>
     <string name="pick_ink">Quelle couleur d’encre ?   %1$d / %2$d</string>
     <string name="try_ink">Encore un essai · regarde la couleur</string>
@@ -153,8 +150,6 @@
         <item>3 mots</item>
         <item>2 gestes</item>
         <item>4 gestes</item>
-        <item>7 gestes</item>
+        <item>6 gestes</item>
     </string-array>
-    <string name="video_error">Vidéo inaccessible</string>
-    <string name="continue_swipe">Glisser pour continuer</string>
 </resources>

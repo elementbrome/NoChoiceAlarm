@@ -18,7 +18,7 @@ final class WakeRules {
     static final int[] PALETTE_LEVEL={0,1,2,4,7,8,11,13,15,18,20};
     static final int[] CLOCK_LEVEL={0,3,6,9,12,0,0,0,0,0};
     static final int[] BADGE_LEVEL={5,10,14,16,17,19};
-    static final int[] TARGETS={1,7,30,100,100,50,1,1,1,20,1,7,1,100,10,365,1,1};
+    static final int[] TARGETS={1,7,30,100,100,50,1,1,1,20,1,7,1,100,10,365,1};
     static final int MAX_LEVEL=GOALS.length-1;
     static final int LUX = 100;
     static final long HOLD_MS = 2000;

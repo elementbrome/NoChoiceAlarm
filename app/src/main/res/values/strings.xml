@@ -293,9 +293,4 @@
     <string name="access_on">Allowed</string>
     <string name="access_off">Blocked</string>
     <string name="access_error">Unable to open Android settings.</string>
-    <string name="web_egg">Online surprise</string>
-    <string name="local_egg">Local video</string>
-    <string name="egg_hint">Return here to dismiss the alarm.</string>
-    <string name="discover_egg">Discover the surprise 🎁</string>
-    <string name="egg_unavailable">No browser available.</string>
 </resources>

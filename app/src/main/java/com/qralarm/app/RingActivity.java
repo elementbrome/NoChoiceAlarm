@@ -50,102 +50,6 @@ public class RingActivity extends Activity {
     private String mathExpression;
     private int mathAnswer = Integer.MIN_VALUE;
     private TextView infoView;
-    private android.widget.VideoView intro;
-    private boolean videoStarted;
-    private void endIntro(boolean swiped) {
-        if(intro==null) return;
-        android.widget.VideoView old=intro;
-        intro=null;
-        old.stopPlayback();
-        boolean resumedSound=AlarmService.videoReady(alarmId,testMode,false);
-        if(swiped && resumedSound && videoStarted) awardEgg();
-    }
-
-    private void awardEgg() {
-        if(!testMode && !WakeStats.preview(this)) {
-            android.content.SharedPreferences prefs=WakeStats.prefs(this);
-            if(!prefs.getBoolean("egg_won",false)) {
-                prefs.edit().putBoolean("egg_won",true).apply();
-                Toast.makeText(this,"🥚 Easter egg",Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
-
-    private boolean surprisePending, returningFromSurprise;
-
-    private void surpriseStage() {
-        pauseChallenges();
-        game=null; board=null; light=null; memoryStart=null;
-        LinearLayout root=baseLayout(getString(R.string.egg_hint));
-        root.addView(new Space(this),new LinearLayout.LayoutParams(1,0,1f));
-        Button open=primaryButton(getString(R.string.discover_egg));
-        open.setOnClickListener(v->{
-            if(!surprisePending) return;
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
-                        .addCategory(Intent.CATEGORY_BROWSABLE));
-                surprisePending=false;
-                awardEgg();
-                open.setEnabled(false);
-                returningFromSurprise=true;
-            } catch(android.content.ActivityNotFoundException | SecurityException e) {
-                Toast.makeText(this,R.string.egg_unavailable,Toast.LENGTH_SHORT).show();
-                surprisePending=false;
-                showCurrentStage();
-            }
-        });
-        root.addView(open,-1,Ui.dp(this,64));
-        Button skip=secondaryButton(getString(R.string.continue_button),Ui.text(this));
-        skip.setOnClickListener(v->{surprisePending=false;showCurrentStage();});
-        root.addView(skip,-1,Ui.dp(this,56));
-        setContentView(wrapScroll(root));
-    }
-
-    private void videoStage() {
-        pauseChallenges();
-        game=null; board=null; light=null; memoryStart=null;
-        LinearLayout root=new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
-        android.widget.FrameLayout stage=new android.widget.FrameLayout(this);
-        root.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
-        android.widget.VideoView video=new android.widget.VideoView(this);
-        intro=video;
-        videoStarted=false;
-        stage.addView(video,new android.widget.FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
-        SwipeToDismissView swipe=new SwipeToDismissView(this,R.string.continue_swipe);
-        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,Ui.dp(this,64));
-        size.setMargins(Ui.dp(this,20),Ui.dp(this,18),Ui.dp(this,20),Ui.dp(this,44));
-        root.addView(swipe,size);
-        swipe.setListener(()->{
-            if(intro!=video) return;
-            endIntro(true);
-            showCurrentStage();
-        });
-        setContentView(root);
-        Runnable failed=()->{
-            if(intro!=video) return;
-            endIntro(false);
-            showCurrentStage();
-        };
-        video.setAudioFocusRequest(android.media.AudioManager.AUDIOFOCUS_NONE);
-        video.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                .setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
-        video.setOnErrorListener((mp,what,extra)->{failed.run();return true;});
-        video.setOnPreparedListener(mp->{
-            if(intro!=video) return;
-            if(!AlarmService.videoReady(alarmId,testMode,true)) {failed.run();return;}
-            mp.setLooping(true);
-            float volume=Math.max(0,Math.min(100,alarm.volumePercent))/100f;
-            mp.setVolume(volume,volume);
-            video.start();
-            videoStarted=true;
-        });
-        video.postDelayed(()->{if(!videoStarted) failed.run();},5200);
-        try { video.setVideoURI(android.net.Uri.parse(alarm.videoUri)); }
-        catch(RuntimeException ex) {failed.run();}
-    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -161,7 +65,6 @@ public class RingActivity extends Activity {
     }
 
     private void loadAlarmAndShow(Bundle b) {
-        endIntro(false);
         alarmId = getIntent().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1);
         testMode = getIntent().getBooleanExtra(AlarmService.EXTRA_TEST, false);
         String json = getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON);
@@ -198,12 +101,7 @@ public class RingActivity extends Activity {
             mathExpression = null;
             mathAnswer = Integer.MIN_VALUE;
         }
-        returningFromSurprise=false;
-        surprisePending=!reminder && alarm.showSurprise(this)
-                && (b==null || b.getBoolean("surprisePending"));
-        if(surprisePending) surpriseStage();
-        else if(b==null && !reminder && alarm.showVideo(this)) videoStage();
-        else showCurrentStage();
+        showCurrentStage();
     }
 
     private void pauseChallenges() {
@@ -214,10 +112,6 @@ public class RingActivity extends Activity {
 
     @Override protected void onPause() {
         resumed = false;
-        if(intro!=null) {
-            endIntro(false);
-            if(!isFinishing()) showCurrentStage();
-        }
         pauseChallenges();
         super.onPause();
     }
@@ -225,11 +119,6 @@ public class RingActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        if(returningFromSurprise) {
-            returningFromSurprise=false;
-            showCurrentStage();
-            return;
-        }
         if (memoryStart != null) {
             memoryContent.setVisibility(android.view.View.INVISIBLE);
             memoryStart.setVisibility(android.view.View.VISIBLE);
@@ -354,7 +243,6 @@ public class RingActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putBoolean("surprisePending",surprisePending);
         out.putBoolean(STATE_QR_DONE, qrDone);
         out.putBoolean(STATE_MATH_DONE, mathDone);
         out.putInt("games",finishedGames);

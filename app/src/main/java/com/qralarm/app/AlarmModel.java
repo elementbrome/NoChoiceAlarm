@@ -30,14 +30,6 @@ public class AlarmModel {
     public int minute;
     public String label = "";
     public int repeatMask = 0;
-    String videoUri="";
-    static final String WEB_SURPRISE="web-surprise";
-    boolean showSurprise(Context c) {
-        return WEB_SURPRISE.equals(videoUri) && WakeStats.prefs(c).getBoolean("egg_visible",false);
-    }
-    boolean showVideo(Context c) {
-        return videoUri.startsWith("content://") && WakeStats.prefs(c).getBoolean("egg_visible",false);
-    }
     public String soundUri = "";
     public String soundName = "System alarm";
     public int snoozeMinutes = 0;
@@ -65,7 +57,6 @@ public class AlarmModel {
         o.put("minute", minute);
         o.put("label", label == null ? "" : label);
         o.put("repeatMask", repeatMask);
-        o.put("videoUri",videoUri);
         o.put("soundUri", soundUri == null ? "" : soundUri);
         o.put("soundName", soundName == null || soundName.trim().isEmpty() ? "System alarm" : soundName);
         o.put("snoozeMinutes", snoozeMinutes);
@@ -92,7 +83,6 @@ public class AlarmModel {
         a.minute = o.optInt("minute", 0);
         a.label = o.optString("label", "");
         a.repeatMask = o.optInt("repeatMask", 0);
-        a.videoUri=o.optString("videoUri","");
         a.soundUri = o.optString("soundUri", "");
         a.soundName = o.optString("soundName", a.soundUri.isEmpty() ? "System alarm" : "Custom sound");
         a.snoozeMinutes = clamp(o.optInt("snoozeMinutes", 0), 0, 60);

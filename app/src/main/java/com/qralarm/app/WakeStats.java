@@ -137,8 +137,8 @@ final class WakeStats {
         int[] values={p.getInt("days",0),best,best,p.getInt("mode2",0),p.getInt("mode4",0),
                 p.getInt("memory",0),p.getInt("speed",0),(p.getInt("seen",0)&255)==255?1:0,
                 p.getInt("triple",0),p.getInt("clean",0),smiles,p.getInt("faceBest",0),
-                p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1,p.getBoolean("egg_won",false)?1:0};
-        for(int i=0;i<16;i++) if(values[i]<WakeRules.TARGETS[i]) values[16]=0;
+                p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1};
+        for(int i=0;i<values.length-1;i++) if(values[i]<WakeRules.TARGETS[i]) values[values.length-1]=0;
         return values;
     }
 
@@ -220,7 +220,7 @@ final class WakeStats {
             TextView label=Ui.text(c,names[i],13,Ui.text(c),true);
             label.setPadding(0,Ui.dp(c,7),0,0);
             cell.addView(label);
-            cell.addView(Ui.text(c,current?"✓":ok?"·":c.getString(R.string.palette_locked,gates[i]),12,Ui.muted(c),false));
+            cell.addView(Ui.text(c,current?"✓":ok?"":c.getString(R.string.palette_locked,gates[i]),12,Ui.muted(c),false));
             for(int k=0;k<cell.getChildCount();k++) {
                 android.view.View child=cell.getChildAt(k);
                 if(child instanceof TextView text) {

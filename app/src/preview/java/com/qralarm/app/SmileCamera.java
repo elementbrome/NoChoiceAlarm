@@ -37,7 +37,7 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
     SmileCamera(Activity a,LinearLayout area,TextView title,ProgressBar progress,int level,Runnable finish,Runnable fallback) {
         host=a; prompt=title; bar=progress; rank=level; done=finish; alternative=fallback;
         labels=a.getResources().getStringArray(R.array.expressions);
-        tasks=level==0 ? new int[]{0,1} : level==1 ? new int[]{0,1,2,3} : new int[]{0,1,2,3,4,5,6};
+        tasks=Expression.sequence(level);
         frame=new FrameLayout(a);
         view=new TextureView(a);
         view.setSurfaceTextureListener(this);
@@ -210,7 +210,7 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         showTask();
         boolean hit=check.sample(task,rank,android.os.SystemClock.elapsedRealtime(),
                 score(f.getLeftEyeOpenProbability()),score(f.getRightEyeOpenProbability()),
-                score(f.getSmilingProbability()),f.getHeadEulerAngleX(),f.getHeadEulerAngleY(),lipGap(f));
+                f.getHeadEulerAngleX(),f.getHeadEulerAngleY(),lipGap(f));
         guide.show(true,hit?1:check.progress());
         if(hit) {
             celebrating=true;

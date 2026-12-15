@@ -6,7 +6,7 @@
     <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
     <string name="stroop_help">If BLUE is written in red, tap the red circle.</string>
     <string name="mirror_help">Type the mirrored word normally. The last letter checks your answer.</string>
-    <string name="smile_help">Front camera · Local processing, no recording. Start with open eyes and a smile. Add a nod and a head turn, then both winks and an open mouth.</string>
+    <string name="smile_help">Front camera · Local processing, no recording. Open your eyes and nod. At 4 gestures, add a head shake and a left wink. At 6, add a right wink and open your mouth.</string>
     <string name="alternative">Switch to Stroop · no point</string>
     <string name="unavailable">Sensor unavailable</string>
     <string name="face_ready">Center your face</string>
@@ -57,7 +57,6 @@
     </string-array>
     <string-array name="expressions">
         <item>Open both eyes</item>
-        <item>Smile with eyes open</item>
         <item>Nod down and back</item>
         <item>Turn your head and return</item>
         <item>Wink your left eye</item>
@@ -101,14 +100,13 @@
         <item>🎲 Explorer</item>
         <item>🧟 Survivor</item>
         <item>🥷 Ninja</item>
-        <item>😁 First smile</item>
+        <item>😁 Bright eyes</item>
         <item>😎 Good vibes</item>
         <item>🤡 Face master</item>
         <item>🎭 Movie star</item>
         <item>🥶 Poker face</item>
         <item>🌞 Sunshine</item>
         <item>👑 Legend</item>
-        <item>🥚 Easter egg</item>
     </string-array>
     <string-array name="hints">
         <item>Earn a point</item>
@@ -122,13 +120,12 @@
         <item>Complete three challenges in one alarm</item>
         <item>Challenge alarms without errors</item>
         <item>First Wake &amp; Smile</item>
-        <item>Consecutive smiling days</item>
-        <item>Complete all seven expressions</item>
+        <item>Consecutive Wake &amp; Smile days</item>
+        <item>Complete all six gestures</item>
         <item>Wake &amp; Smile wins</item>
-        <item>Seven gestures without recorded errors</item>
-        <item>Different days with a smile</item>
+        <item>Six gestures without recorded errors</item>
+        <item>Different days with Wake &amp; Smile</item>
         <item>Collect every other title</item>
-        <item>Discover the surprise during a real alarm</item>
     </string-array>
     <string name="pick_ink">Which ink?   %1$d / %2$d</string>
     <string name="try_ink">Try again · match the color</string>
@@ -153,8 +150,6 @@
         <item>3 words</item>
         <item>2 gestures</item>
         <item>4 gestures</item>
-        <item>7 gestures</item>
+        <item>6 gestures</item>
     </string-array>
-    <string name="video_error">Video unavailable</string>
-    <string name="continue_swipe">Swipe to continue</string>
 </resources>
