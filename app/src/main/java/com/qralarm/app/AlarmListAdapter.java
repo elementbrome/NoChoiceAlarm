@@ -68,11 +68,13 @@ public class AlarmListAdapter extends BaseAdapter {
         timeP.topMargin = a.enabled ? Ui.dp(context,2) : 0;
         identity.addView(time,timeP);
 
-        String labelText = a.label == null || a.label.trim().isEmpty() ? context.getString(R.string.default_alarm_label) : a.label.trim();
-        TextView label = Ui.text(context, labelText, 16, a.enabled ? Ui.text(context) : Ui.disabledText(context), true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2,-2);
-        lp.topMargin = Ui.dp(context,2);
-        identity.addView(label, lp);
+        if (a.label != null && !a.label.trim().isEmpty()) {
+            TextView label = Ui.text(context, a.label.trim(), 16,
+                    a.enabled ? Ui.text(context) : Ui.disabledText(context), true);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.topMargin = Ui.dp(context, 2);
+            identity.addView(label, lp);
+        }
 
         TextView repeat = Ui.text(context, a.repeatText(context), 13, a.enabled ? Ui.activeRepeatText(context) : Ui.muted(context), false);
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-2,-2);
@@ -138,13 +140,13 @@ public class AlarmListAdapter extends BaseAdapter {
         shell.setBackground(Ui.rounded(Ui.isDark(context) ? 0xFF0C111A : 0xFF283242, 20, context));
         shell.addView(card, new LinearLayout.LayoutParams(-1, -2));
         int inset = Ui.dp(context, 20);
-        audio.setPadding(inset, Ui.dp(context, 9), inset, Ui.dp(context, 9));
-        TextView sound = Ui.text(context, a.soundChipText(context), 12, 0xFFD1D9E6, false);
-        sound.setMaxLines(2);
+        audio.setPadding(inset, Ui.dp(context, 4), inset, Ui.dp(context, 5));
+        TextView sound = Ui.text(context, a.soundChipText(context), 11, 0xFFA7B2C2, false);
+        sound.setMaxLines(1);
         sound.setEllipsize(android.text.TextUtils.TruncateAt.END);
         audio.addView(sound, new LinearLayout.LayoutParams(0, -2, 1f));
         if (a.vibrationEnabled) {
-            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, 0xFFE3EAF5, true);
+            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 11, 0xFFA7B2C2, false);
             vibration.setPadding(inset, 0, 0, 0);
             audio.addView(vibration);
         }

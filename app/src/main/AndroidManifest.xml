@@ -34,6 +34,7 @@
         </activity>
 
         <activity android:name=".EditAlarmActivity" android:exported="false" android:theme="@style/Theme.QRAlarm.EditorSheet" />
+        <activity android:name=".ProgressActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity
             android:name=".QrScannerActivity"

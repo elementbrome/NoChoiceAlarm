@@ -29,7 +29,15 @@ final class WakeRules {
         return Math.max(1, Math.min(60, minutes(value) + delta));
     }
 
-    static int level(int days) { return days >= GOAL ? 1 : 0; }
+    static final int MAX_LEVEL = 3;
+
+    static int level(int days) { return Math.min(MAX_LEVEL, Math.max(0, days / GOAL)); }
+
+    static boolean canGiveUp(int errors) { return errors >= 5; }
+
+    static boolean available(int id, int days, boolean preview) {
+        return id >= 0 && id <= MAX_LEVEL && (preview || id <= level(days));
+    }
 
     static int weekMask(int previous, long gap) {
         return gap < 0 || gap >= 7 ? 0 : (previous << (int) gap) & 127;

@@ -90,3 +90,11 @@
 6. Vérifier que le mode test et les alarmes sans rappel ne programment aucun rappel.
 7. Essayer les quatre vibrations avec le bouton de test. Désactiver la vibration et vérifier que sa mention disparaît de la fiche.
 8. Vérifier sur petit écran, en français et en anglais, les trois défis cumulés, un nom de son long et les contrastes. Vérifier le thème système sur installation neuve et la conservation du choix après mise à jour.
+
+## Mémoire, statistiques et récompenses
+
+1. Vérifier les alarmes sans nom, y compris un nom composé d’espaces. Contrôler le bandeau avec un son long, avec et sans vibration.
+2. Attendre dix secondes avant de toucher le bouton de départ Mémoire. Aucune case ne doit s’allumer. Passer en arrière-plan puis revenir et vérifier que le départ attend une nouvelle pression.
+3. Rater quatre séquences. Vérifier que la relecture volontaire ne compte pas comme une erreur. À la cinquième erreur, choisir entre revoir et abandonner. Vérifier que le défi suivant reste obligatoire et qu’aucun point ne récompense un abandon.
+4. Tester les deux écrans avec grande police et en thème clair et sombre. Vérifier les sept dates, la marque du jour et les paliers de 100, 200 et 300 points.
+5. Pour le test des palettes en version 1.6.0, installer le build ordinaire du nouveau code. Maintenir le doigt sur le numéro de version dans les paramètres. Depuis le compte propriétaire du dépôt, lancer manuellement le workflow GitHub Actions sur main avec le code copié dans palette_preview. Installer l’APK de l’artefact NoChoiceAlarm-palette-preview par-dessus le précédent, sans désinstaller. Vérifier le retour aux droits normaux avec une compilation sans ce paramètre.

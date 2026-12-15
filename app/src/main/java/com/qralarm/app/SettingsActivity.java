@@ -170,6 +170,12 @@ public class SettingsActivity extends Activity {
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), 14, Ui.muted(this), false);
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
+        if (BuildConfig.VERSION_CODE == 14) {
+            details.setOnLongClickListener(v -> {
+                WakeStats.copyPreviewCode(this);
+                return true;
+            });
+        }
         about.addView(details);
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));

@@ -245,8 +245,8 @@
     <string name="more_minutes">Add five minutes</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_level">LEVEL %1$d</string>
-    <string name="stats_rule">Earn one point per day by dismissing a real alarm with reminders turned off. Missing a day never removes points.</string>
-    <string name="stats_days">Days without snoozing</string>
+    <string name="stats_rule">Dismiss a real alarm with reminders off to earn one point per day. Tests, reminders and skipped memory challenges do not count. Missing a day resets your streak but keeps your points.</string>
+    <string name="stats_days">Days earned without a reminder</string>
     <string name="stats_streak">Current streak (days)</string>
     <string name="stats_best">Best streak (days)</string>
     <string name="stats_total">Main alarms dismissed</string>
@@ -254,9 +254,9 @@
     <string name="day_won">Point earned</string>
     <string name="day_empty">No point</string>
     <string name="palette_title">Color palette</string>
-    <string name="palette_locked">Color palettes unlock at level 1</string>
+    <string name="palette_locked">Level %1$d</string>
     <string name="palette_progress">%1$d / %2$d days without snoozing</string>
-    <string name="palette_unlocked">Level 1 reached! Color palettes unlocked.</string>
+    <string name="palette_unlocked">Level %1$d reached! %2$s unlocked.</string>
     <string name="point_earned">+1 point · Total %1$d</string>
     <string-array name="palette_names">
         <item>Lagoon</item>
@@ -264,4 +264,19 @@
         <item>Sunset</item>
         <item>Ocean</item>
     </string-array>
+    <string name="memory_give_up">Give up</string>
+    <string name="memory_start">Memory · %1$d steps\n\nTap anywhere to start</string>
+    <string name="memory_choice">Watch again or give up this challenge</string>
+    <string name="rewards_title">Rewards</string>
+    <string name="preview_copied">Installation code copied</string>
+    <string name="preview_active">Palette preview · Your points are unchanged.</string>
+    <string name="today_won">Today’s point earned</string>
+    <string name="today_empty">No point yet today</string>
+    <string name="last_week">Last seven days</string>
+    <string name="week_score">%1$d / 7 · Colored dots mark days earned.</string>
+    <string name="all_won">All palettes unlocked!</string>
+    <string name="next_reward">%1$s · %2$d points to go</string>
+    <string name="reward_item">%1$s\nLevel %2$d · %3$d points</string>
+    <string name="choose_palette">View palettes in Settings</string>
+    <string name="reward_rules">How to earn points</string>
 </resources>

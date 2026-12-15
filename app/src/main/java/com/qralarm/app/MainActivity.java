@@ -60,6 +60,8 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
+        title.setMaxLines(1);
+        title.setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 
         ImageButton stats = new ImageButton(this);
@@ -67,8 +69,19 @@ public class MainActivity extends Activity {
         stats.setContentDescription(getString(R.string.stats_title));
         stats.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
         stats.setColorFilter(Ui.accent(this));
-        stats.setOnClickListener(v -> WakeStats.show(this));
+        stats.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)));
         header.addView(stats, new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48)));
+
+        ImageButton trophy = new ImageButton(this);
+        trophy.setImageResource(R.drawable.ic_trophy);
+        trophy.setContentDescription(getString(R.string.rewards_title));
+        trophy.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
+        trophy.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
+        trophy.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)
+                .putExtra(ProgressActivity.REWARDS, true)));
+        LinearLayout.LayoutParams trophySize = new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48));
+        trophySize.leftMargin = Ui.dp(this, 6);
+        header.addView(trophy, trophySize);
 
         ImageButton settingsBtn = new ImageButton(this);
         settingsBtn.setImageResource(R.drawable.ic_settings);

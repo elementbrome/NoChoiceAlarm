@@ -34,6 +34,10 @@ public class RingActivity extends Activity {
     private boolean reminder;
     private boolean memoryDone, lightDone, fallback, resumed;
     private MemoryBoard board;
+    private Button memoryStart;
+    private ScrollView memoryContent;
+    private int memoryErrors;
+    private boolean abandoned;
     private LightChallenge light;
     private boolean drawDone;
     private int drawCompletedCount;
@@ -68,6 +72,8 @@ public class RingActivity extends Activity {
                 AlarmService.isReminder(this, alarmId));
         if (reminder) alarm.applyReminderMode();
 
+        memoryErrors = b == null ? 0 : b.getInt("memory_errors");
+        abandoned = b != null && b.getBoolean("abandoned");
         memoryDone = b != null && b.getBoolean("memory_done");
         lightDone = b != null && b.getBoolean("light_done");
         fallback = b != null && b.getBoolean("light_fallback");
@@ -105,13 +111,18 @@ public class RingActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        if (board != null) board.play();
+        if (memoryStart != null) {
+            memoryContent.setVisibility(android.view.View.INVISIBLE);
+            memoryStart.setVisibility(android.view.View.VISIBLE);
+        }
         if (light != null) light.start();
     }
 
     private void showCurrentStage() {
         pauseChallenges();
         board = null;
+        memoryStart = null;
+        memoryContent = null;
         light = null;
         if (!alarm.hasAnyChallenge()) {
             buildSwipeStage();
@@ -134,15 +145,43 @@ public class RingActivity extends Activity {
     private void buildMemory(boolean forLight) {
         LinearLayout root = baseLayout(getString(R.string.memory_help));
         root.setPadding(Ui.dp(this, 20), Ui.dp(this, 22), Ui.dp(this, 20), Ui.dp(this, 16));
-        board = new MemoryBoard(this, forLight ? 0 : alarm.memoryLevel, () -> {
+        int level = forLight ? 0 : alarm.memoryLevel;
+        Runnable advance = () -> {
+            memoryErrors = 0;
             if (forLight) lightDone = true;
             else memoryDone = true;
             showCurrentStage();
+        };
+        board = new MemoryBoard(this, level, memoryErrors, () -> memoryErrors++, advance, () -> {
+            abandoned = true;
+            advance.run();
         });
         root.addView(board, new LinearLayout.LayoutParams(-1, -2));
         addSecondaryActions(root);
-        setContentView(wrapScroll(root));
-        if (resumed) board.play();
+        android.widget.FrameLayout screen = new android.widget.FrameLayout(this);
+        memoryContent = wrapScroll(root);
+        memoryContent.setVisibility(android.view.View.INVISIBLE);
+        screen.addView(memoryContent);
+        memoryStart = new Button(this);
+        memoryStart.setAllCaps(false);
+        memoryStart.setTextSize(24);
+        memoryStart.setTextColor(Ui.text(this));
+        memoryStart.setBackground(Ui.rounded(Ui.bg(this), 0, this));
+        memoryStart.setText(getString(R.string.memory_start, WakeRules.length(level)));
+        android.graphics.drawable.Drawable icon = getDrawable(R.drawable.ic_memory).mutate();
+        icon.setBounds(0, 0, Ui.dp(this, 66), Ui.dp(this, 66));
+        icon.setTint(Ui.accent(this));
+        memoryStart.setCompoundDrawables(null, icon, null, null);
+        memoryStart.setCompoundDrawablePadding(Ui.dp(this, 22));
+        memoryStart.setGravity(Gravity.CENTER);
+        memoryStart.setOnClickListener(v -> {
+            if (v != memoryStart || !resumed) return;
+            v.setVisibility(android.view.View.GONE);
+            memoryContent.setVisibility(android.view.View.VISIBLE);
+            board.play();
+        });
+        screen.addView(memoryStart, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(screen);
     }
 
     private void buildLight() {
@@ -180,6 +219,8 @@ public class RingActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putBoolean(STATE_QR_DONE, qrDone);
         out.putBoolean(STATE_MATH_DONE, mathDone);
+        out.putInt("memory_errors", memoryErrors);
+        out.putBoolean("abandoned", abandoned);
         out.putBoolean("memory_done", memoryDone);
         out.putBoolean("light_done", lightDone);
         out.putBoolean("light_fallback", fallback);
@@ -450,7 +491,7 @@ public class RingActivity extends Activity {
     private void snooze() {
         if (isFinishing()) return;
         AlarmScheduler.scheduleSnooze(this, alarm);
-        WakeStats.record(this, alarm, testMode, reminder, true);
+        WakeStats.record(this, alarm, testMode, reminder, true, abandoned);
         Toast.makeText(this, getString(R.string.snooze_scheduled, alarm.snoozeMinutes), Toast.LENGTH_SHORT).show();
         stopAlarmService();
         finish();
@@ -467,7 +508,7 @@ public class RingActivity extends Activity {
             snooze();
             return;
         }
-        WakeStats.record(this, alarm, testMode, reminder, false);
+        WakeStats.record(this, alarm, testMode, reminder, false, abandoned);
         if (reminder) AlarmScheduler.cancelSnooze(this, alarmId);
         stopAlarmService();
         finish();

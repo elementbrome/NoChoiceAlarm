@@ -17,10 +17,15 @@ final class MemoryBoard extends LinearLayout {
     private final int interval;
     private int index;
     private boolean accepting;
+    private final Button giveUp;
+    private final Runnable onFailure;
+    private int failures;
 
-    MemoryBoard(Context c, int level, Runnable success) {
+    MemoryBoard(Context c, int level, int failures, Runnable onFailure, Runnable success, Runnable abandon) {
         super(c);
         this.success = success;
+        this.failures = failures;
+        this.onFailure = onFailure;
         interval = 850 - 125 * level;
         sequence = WakeRules.sequence(new java.security.SecureRandom(), level);
         setOrientation(VERTICAL);
@@ -53,6 +58,19 @@ final class MemoryBoard extends LinearLayout {
         LayoutParams p = new LayoutParams(-1, Ui.dp(c, 48));
         p.topMargin = Ui.dp(c, 10);
         addView(replay, p);
+        giveUp = new Button(c);
+        giveUp.setText(R.string.memory_give_up);
+        giveUp.setAllCaps(false);
+        giveUp.setBackground(Ui.outlined(Ui.surface(c), Ui.DANGER, 14, c));
+        giveUp.setTextColor(Ui.text(c));
+        giveUp.setVisibility(WakeRules.canGiveUp(failures) ? VISIBLE : GONE);
+        giveUp.setOnClickListener(v -> {
+            pause();
+            abandon.run();
+        });
+        LayoutParams abandonParams = new LayoutParams(-1, Ui.dp(c, 48));
+        abandonParams.topMargin = Ui.dp(c, 8);
+        addView(giveUp, abandonParams);
         pause();
     }
 
@@ -100,7 +118,14 @@ final class MemoryBoard extends LinearLayout {
         if (wrong) {
             accepting = false;
             status.setText(R.string.memory_retry);
-            timer.postDelayed(this::play, 850);
+            failures++;
+            onFailure.run();
+            if (WakeRules.canGiveUp(failures)) {
+                status.setText(R.string.memory_choice);
+                giveUp.setVisibility(VISIBLE);
+                giveUp.post(() -> giveUp.requestRectangleOnScreen(
+                        new android.graphics.Rect(0, 0, giveUp.getWidth(), giveUp.getHeight()), true));
+            } else timer.postDelayed(this::play, 850);
         } else if (++index == sequence.length) {
             accepting = false;
             success.run();

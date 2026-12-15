@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
 }
@@ -12,6 +14,14 @@ android {
         targetSdk = 36
         versionCode = 14
         versionName = "1.6.0"
+
+        // Temporary palette preview, scoped to a single installation of 1.6.0.
+        val preview = providers.gradleProperty("palettePreview").orNull.orEmpty()
+        val previewHash = if (versionCode == 14 && preview.matches(Regex("[a-f0-9]{32}"))) {
+            MessageDigest.getInstance("SHA-256").digest(preview.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+        } else ""
+        buildConfigField("String", "PREVIEW_HASH", "\"$previewHash\"")
     }
 
     buildFeatures { buildConfig = true }

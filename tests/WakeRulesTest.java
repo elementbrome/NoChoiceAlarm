@@ -38,7 +38,7 @@ public final class WakeRulesTest {
         assert !WakeRules.earnsPoint(false, false, 5, 1, 0);
         assert !WakeRules.earnsPoint(false, false, 0, 1, 2);
         int points = 0, last = 0;
-        for (int day = 1; day <= 100; day++) {
+        for (int day = 1; day <= 301; day++) {
             for (int alarm = 0; alarm < 5; alarm++) {
                 if (WakeRules.earnsPoint(false, false, 0, day, last)) {
                     last = day;
@@ -46,11 +46,20 @@ public final class WakeRulesTest {
                 }
             }
             assert points == day;
-            assert WakeRules.level(points) == (day == 100 ? 1 : 0);
+            assert WakeRules.level(points) == day / 100;
+            for (int id = 0; id <= 3; id++) {
+                assert WakeRules.available(id, points, false) == (day >= id * 100);
+                assert WakeRules.available(id, points, true);
+            }
         }
+        assert WakeRules.level(999) == 3;
+        assert !WakeRules.available(4, 999, true);
+        assert !WakeRules.canGiveUp(4);
+        assert WakeRules.canGiveUp(5);
+        assert WakeRules.canGiveUp(6);
         assert WakeRules.weekMask(1, 6) == 64;
         assert WakeRules.weekMask(127, 7) == 0;
         assert WakeRules.weekMask(3, 2) == 12;
-        System.out.println("PASS: durations, light sensor timing, 3000 memory sequences, weekly history and 100-day reward");
+        System.out.println("PASS: durations, light sensor timing, 3000 memory sequences, weekly history and three rewards, palette preview and five-failure threshold");
     }
 }
