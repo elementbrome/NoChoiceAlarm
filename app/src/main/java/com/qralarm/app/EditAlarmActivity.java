@@ -228,15 +228,19 @@ public class EditAlarmActivity extends Activity {
             egg.setText("Easter egg");
             egg.setTextColor(Ui.text(this));
             egg.setShowText(false);
-            egg.setChecked(alarm.showVideo(this));
+            egg.setChecked(alarm.showVideo(this) || alarm.showSurprise(this));
             egg.setOnClickListener(v->{
                 if(!egg.isChecked()) { alarm.videoUri=""; return; }
                 egg.setChecked(false);
-                Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("video/*").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                try { startActivityForResult(choose,PICK_VIDEO); }
-                catch(android.content.ActivityNotFoundException ex) { Toast.makeText(this,R.string.video_error,Toast.LENGTH_SHORT).show(); }
+                new android.app.AlertDialog.Builder(this).setTitle("Easter egg")
+                        .setItems(new String[]{getString(R.string.web_egg),getString(R.string.local_egg)},(dialog,index)->{
+                    if(index==0) {
+                        alarm.videoUri=AlarmModel.WEB_SURPRISE;
+                        egg.setChecked(true);
+                        return;
+                    }
+                    pickLocalVideo();
+                }).show();
             });
             root.addView(egg,-1,Ui.dp(this,54));
         }
@@ -1270,6 +1274,14 @@ public class EditAlarmActivity extends Activity {
     @Override public void onBackPressed() {
         if (sheet != null) sheet.dismissSheet();
         else closeWithoutSaving();
+    }
+
+    private void pickLocalVideo() {
+        Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("video/*").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(choose,PICK_VIDEO); }
+                catch(android.content.ActivityNotFoundException ex) { Toast.makeText(this,R.string.video_error,Toast.LENGTH_SHORT).show(); }
     }
 
     @Override protected void onPause() {

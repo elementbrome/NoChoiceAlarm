@@ -31,6 +31,10 @@ public class AlarmModel {
     public String label = "";
     public int repeatMask = 0;
     String videoUri="";
+    static final String WEB_SURPRISE="web-surprise";
+    boolean showSurprise(Context c) {
+        return WEB_SURPRISE.equals(videoUri) && WakeStats.prefs(c).getBoolean("egg_visible",false);
+    }
     boolean showVideo(Context c) {
         return videoUri.startsWith("content://") && WakeStats.prefs(c).getBoolean("egg_visible",false);
     }
