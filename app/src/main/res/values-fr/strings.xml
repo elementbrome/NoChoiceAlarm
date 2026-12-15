@@ -270,11 +270,6 @@
     <string name="memory_start">Mémoire · %1$d cases\n\nTouchez l’écran pour commencer</string>
     <string name="memory_choice">Revoyez la séquence ou abandonnez ce défi</string>
     <string name="rewards_title">Récompenses</string>
-    <string name="preview_hint">Test des palettes · 7 appuis sur la version</string>
-    <string name="preview_remaining">Appuis restants · %1$d</string>
-    <string name="preview_on">Test activé · Toutes les palettes sont disponibles</string>
-    <string name="preview_off">Test désactivé · Palette habituelle restaurée</string>
-    <string name="preview_active">Test des palettes · Votre progression reste intacte.</string>
     <string name="today_won">Point du jour obtenu</string>
     <string name="today_empty">Pas encore de point aujourd’hui</string>
     <string name="last_week">Sept derniers jours</string>

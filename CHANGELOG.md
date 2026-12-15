@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 (versionCode 15)
+
+Combinez jusqu’à trois défis parmi QR code, maths, dessin, mémoire et lumière. Réglez les rappels de 1 à 60 minutes et annulez-les depuis la notification. Suivez vos progrès et débloquez des palettes de couleurs. Liste des alarmes améliorée, nouveaux rythmes de vibration et suivi des autorisations.
+
 ## 1.6.0 (versionCode 14)
 
 - Suppression du tri automatique de la liste des alarmes : activer une alarme la laisse à sa place.

@@ -25,8 +25,7 @@ final class WakeStats {
     static int palette(Context c) {
         SharedPreferences p = prefs(c);
         int id = p.getInt("palette", 0);
-        if (preview(c)) id = p.getInt("preview_palette", id);
-        return WakeRules.available(id, p.getInt("days", 0), preview(c)) ? id : 0;
+        return WakeRules.available(id, p.getInt("days", 0)) ? id : 0;
     }
 
     static int color(Context c, int index) {
@@ -57,22 +56,6 @@ final class WakeStats {
         edit.apply();
     }
 
-    static boolean allowsPreview() {
-        return BuildConfig.VERSION_CODE == 14 && (BuildConfig.DEBUG || BuildConfig.TEST_PALETTES);
-    }
-
-    static boolean preview(Context c) {
-        return allowsPreview() && prefs(c).getBoolean("palette_test_14", false);
-    }
-
-    static void togglePreview(Activity c) {
-        if (!allowsPreview()) return;
-        boolean enabled = !preview(c);
-        prefs(c).edit().putBoolean("palette_test_14", enabled).remove("preview_palette").apply();
-        Toast.makeText(c, enabled ? R.string.preview_on : R.string.preview_off, Toast.LENGTH_LONG).show();
-        c.recreate();
-    }
-
     static android.graphics.drawable.GradientDrawable swatch(Context c, int id) {
         android.graphics.drawable.GradientDrawable chip = Ui.gradient(COLORS[id][0], COLORS[id][1], 10, c);
         chip.setSize(Ui.dp(c, 48), Ui.dp(c, 24));
@@ -81,12 +64,10 @@ final class WakeStats {
 
     static void paletteOptions(Activity c, LinearLayout root) {
         int days = prefs(c).getInt("days", 0);
-        boolean testing = preview(c);
-        if (testing) root.addView(Ui.text(c, c.getString(R.string.preview_active), 14, Ui.muted(c), true));
         String[] names = c.getResources().getStringArray(R.array.palette_names);
         for (int i = 0; i < COLORS.length; i++) {
             int id = i;
-            boolean enabled = WakeRules.available(i, days, testing);
+            boolean enabled = WakeRules.available(i, days);
             boolean selected = palette(c) == i;
             String label = names[i];
             if (selected) label += "   ✓";
@@ -100,7 +81,7 @@ final class WakeStats {
             choice.setEnabled(enabled);
             if (enabled) choice.setOnClickListener(v -> {
                 if (palette(c) == id) return;
-                prefs(c).edit().putInt(testing ? "preview_palette" : "palette", id).apply();
+                prefs(c).edit().putInt("palette", id).apply();
                 c.recreate();
             });
             root.addView(choice);

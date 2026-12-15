@@ -267,11 +267,6 @@
     <string name="memory_start">Memory · %1$d steps\n\nTap anywhere to start</string>
     <string name="memory_choice">Watch again or give up this challenge</string>
     <string name="rewards_title">Rewards</string>
-    <string name="preview_hint">Palette test · Tap the version 7 times</string>
-    <string name="preview_remaining">Taps left · %1$d</string>
-    <string name="preview_on">Preview enabled · All palettes available</string>
-    <string name="preview_off">Preview off · Original palette restored</string>
-    <string name="preview_active">Palette preview · Your points are unchanged.</string>
     <string name="today_won">Today’s point earned</string>
     <string name="today_empty">No point yet today</string>
     <string name="last_week">Last seven days</string>

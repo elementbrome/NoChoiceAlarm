@@ -1,8 +1,8 @@
-# NoChoice Alarm — plan de test v1.5.4
+# NoChoice Alarm — plan de test v1.7.0
 
 ## Build / mise à jour
 - GitHub Actions construit `app-release.apk` avec la clé Release permanente.
-- Vérifier `versionName 1.5.4` et `versionCode 12`.
+- Vérifier `versionName 1.7.0` et `versionCode 15`.
 - Installer par-dessus la précédente Release signée et vérifier que les alarmes existantes sont conservées.
 
 ## QR — galerie / impression
@@ -93,8 +93,9 @@
 
 ## Mémoire, statistiques et récompenses
 
-1. Vérifier les alarmes sans nom, y compris un nom composé d’espaces. Contrôler le bandeau avec un son long, avec et sans vibration.
+1. Vérifier les alarmes sans nom, y compris un nom composé d’espaces. Vérifier que la sonnerie est masquée et que l’icône de vibration apparaît uniquement si le vibreur est actif.
 2. Attendre dix secondes avant de toucher le bouton de départ Mémoire. Aucune case ne doit s’allumer. Passer en arrière-plan puis revenir et vérifier que le départ attend une nouvelle pression.
 3. Rater quatre séquences. Vérifier que la relecture volontaire ne compte pas comme une erreur. À la cinquième erreur, choisir entre revoir et abandonner. Vérifier que le défi suivant reste obligatoire et qu’aucun point ne récompense un abandon.
 4. Tester les deux écrans avec grande police et en thème clair et sombre. Vérifier les sept dates, la marque du jour et les paliers de 100, 200 et 300 points.
-5. Avec l’APK de test 1.6.0 (14), toucher sept fois le numéro de version sans pause de plus de deux secondes. Sélectionner une palette verrouillée, puis répéter les sept appuis. Vérifier le retour à la palette initiale et la conservation des points. Vérifier que la version de publication ignore les appuis et les préférences de test.
+5. Vérifier que sept appuis sur la version ne débloquent aucune palette et que les points acquis restent disponibles.
+6. Faire défiler une longue liste dans les deux sens. Vérifier la séparation entre l’en-tête et la liste, en thèmes clair et sombre.

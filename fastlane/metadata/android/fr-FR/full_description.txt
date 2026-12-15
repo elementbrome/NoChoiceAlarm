@@ -1,7 +1,9 @@
-NoChoice Alarm est un réveil conçu pour que tu ne puisses pas te rendormir : pour arrêter la sonnerie, tu dois scanner un QR code et/ou résoudre un problème de mathématiques.
+Choisissez un réveil classique à arrêter par glissement ou combinez jusqu’à trois défis dans la même alarme.
 
-Fonctionnalités :
-- Arrêt par QR code, par problème de maths, ou les deux
+- Scannez un QR code, résolvez un calcul, tracez une forme, reproduisez une séquence ou trouvez un endroit éclairé
+- Réglez les rappels de 1 à 60 minutes, répétez les défis ou glissez pour arrêter le rappel, et annulez-le depuis la notification
+- Suivez votre série et débloquez des palettes en gagnant un point par jour sans rappel
+- Choisissez un rythme de vibration et consultez les autorisations dans les paramètres
 - QR code commun à toutes les alarmes ou QR individuel par alarme
 - Enregistrement du QR dans la galerie ou impression sur une page A4
 - Fonctionne au-dessus de l'écran verrouillé, sans jamais déverrouiller ton téléphone

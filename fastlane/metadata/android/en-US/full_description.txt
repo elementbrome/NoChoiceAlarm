@@ -1,7 +1,9 @@
-NoChoice Alarm is an alarm clock designed so you can't go back to sleep: to stop the ringing, you must scan a QR code and/or solve a math problem.
+Start your morning with a challenge or simply swipe to dismiss your alarm. Combine up to three challenges in one alarm.
 
-Features:
-- Stop the alarm with a QR code, a math problem, or both
+- Scan a QR code, solve a math problem, trace a shape, repeat a sequence or find a brighter spot
+- Set reminders from 1 to 60 minutes, repeat your challenges or swipe, and cancel from the notification
+- Track your streak and earn color palettes with one point per day without reminders
+- Choose a vibration pattern and check permissions in Settings
 - One shared QR code for all alarms, or an individual QR code per alarm
 - Save the QR code to your gallery or print it on an A4 page
 - Works on top of the lock screen without ever unlocking your phone

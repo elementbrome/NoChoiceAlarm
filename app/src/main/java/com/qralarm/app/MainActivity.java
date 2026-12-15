@@ -53,11 +53,13 @@ public class MainActivity extends Activity {
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(0,Ui.dp(this,24),0,Ui.dp(this,96));
+        content.setPadding(0,0,0,Ui.dp(this,96));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(Ui.dp(this, 22), Ui.dp(this, 24), Ui.dp(this, 22), Ui.dp(this, 16));
+        header.setBackgroundColor(Ui.bg(this));
 
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
         title.setMaxLines(1);
@@ -94,9 +96,10 @@ public class MainActivity extends Activity {
         sp.leftMargin = Ui.dp(this,8);
         header.addView(settingsBtn,sp);
 
-        LinearLayout.LayoutParams headerP = new LinearLayout.LayoutParams(-1,-2);
-        headerP.leftMargin=Ui.dp(this,22); headerP.rightMargin=Ui.dp(this,22);
-        content.addView(header,headerP);
+        content.addView(header, new LinearLayout.LayoutParams(-1, -2));
+        View separator = new View(this);
+        separator.setBackgroundColor(Ui.stroke(this));
+        content.addView(separator, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1)));
 
         permissionWarning = Ui.text(this,"",14,Ui.warningText(this),true);
         permissionWarning.setPadding(Ui.dp(this,14),Ui.dp(this,10),Ui.dp(this,14),Ui.dp(this,10));
@@ -113,7 +116,7 @@ public class MainActivity extends Activity {
         ListView list = new ListView(this);
         list.setDivider(null);
         list.setSelector(android.R.color.transparent);
-        list.setClipToPadding(false);
+        list.setClipToPadding(true);
         list.setPadding(0,Ui.dp(this,10),0,Ui.dp(this,10));
         list.setCacheColorHint(Color.TRANSPARENT);
 

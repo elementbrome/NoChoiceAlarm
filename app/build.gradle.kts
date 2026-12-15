@@ -10,11 +10,8 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.6.0"
-
-        val testPalettes = providers.gradleProperty("testPalettes").orNull == "true"
-        buildConfigField("boolean", "TEST_PALETTES", testPalettes.toString())
+        versionCode = 15
+        versionName = "1.7.0"
     }
 
     buildFeatures { buildConfig = true }

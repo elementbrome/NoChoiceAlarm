@@ -22,10 +22,6 @@ public final class WakeRulesTest {
         assert hold.elapsed(3200) == 100;
         hold.reset();
         assert !hold.active() && hold.elapsed(9000) == 0;
-        WakeRules.PaletteTaps taps = new WakeRules.PaletteTaps();
-        assert taps.remaining(100) == 6;
-        assert taps.remaining(2300) == 6;
-        for (int i = 2; i <= 14; i++) assert taps.remaining(2300 + i * 150) == (14 - i) % 7;
         for (int mask = 0; mask < 32; mask++) {
             int count = Integer.bitCount(mask);
             assert WakeRules.validModes(mask) == (count <= 3);
@@ -59,18 +55,17 @@ public final class WakeRulesTest {
             assert points == day;
             assert WakeRules.level(points) == day / 100;
             for (int id = 0; id <= 3; id++) {
-                assert WakeRules.available(id, points, false) == (day >= id * 100);
-                assert WakeRules.available(id, points, true);
+                assert WakeRules.available(id, points) == (day >= id * 100);
             }
         }
         assert WakeRules.level(999) == 3;
-        assert !WakeRules.available(4, 999, true);
+        assert !WakeRules.available(4, 999);
         assert !WakeRules.canGiveUp(4);
         assert WakeRules.canGiveUp(5);
         assert WakeRules.canGiveUp(6);
         assert WakeRules.weekMask(1, 6) == 64;
         assert WakeRules.weekMask(127, 7) == 0;
         assert WakeRules.weekMask(3, 2) == 12;
-        System.out.println("PASS: 160 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and three rewards, palette preview and five-failure threshold");
+        System.out.println("PASS: 160 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and three rewards and five-failure threshold");
     }
 }

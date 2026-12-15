@@ -125,30 +125,20 @@ public class AlarmListAdapter extends BaseAdapter {
             chip.setEllipsize(null);
             chip.setMinHeight(Ui.dp(context, 36));
             if (!a.enabled) chip.setTextColor(Ui.muted(context));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,-2,i == 0 ? 1.45f : 1f);
+            if (i == 1 && a.vibrationEnabled) {
+                android.graphics.drawable.Drawable icon = context.getDrawable(R.drawable.ic_vibration).mutate();
+                icon.setTint(chip.getCurrentTextColor());
+                chip.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null);
+                chip.setCompoundDrawablePadding(Ui.dp(context, 5));
+                chip.setContentDescription(texts[i] + ", " + context.getString(R.string.vibration));
+            }
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,-2,i == 0 ? (a.vibrationEnabled ? 1.1f : 1.45f) : 1f);
             if (i>0) cp.leftMargin = Ui.dp(context,7);
             chips.addView(chip,cp);
         }
         LinearLayout.LayoutParams chipsP = new LinearLayout.LayoutParams(-1,-2);
         chipsP.topMargin=Ui.dp(context,14);
         card.addView(chips,chipsP);
-
-        LinearLayout audio = new LinearLayout(context);
-        audio.setGravity(Gravity.CENTER_VERTICAL);
-        audio.setPadding(Ui.dp(context, 3), Ui.dp(context, 10), Ui.dp(context, 3), 0);
-        TextView sound = Ui.text(context, a.soundChipText(context), 12, Ui.muted(context), false);
-        sound.setTypeface(android.graphics.Typeface.MONOSPACE);
-        sound.setMaxLines(1);
-        sound.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        audio.addView(sound, new LinearLayout.LayoutParams(0, -2, 1f));
-        if (a.vibrationEnabled) {
-            TextView vibration = Ui.text(context, context.getString(R.string.vibration), 12, Ui.muted(context), false);
-            vibration.setTypeface(android.graphics.Typeface.MONOSPACE);
-            vibration.setPadding(Ui.dp(context, 12), 0, 0, 0);
-            audio.addView(vibration);
-        }
-        LinearLayout.LayoutParams audioParams = new LinearLayout.LayoutParams(-1, -2);
-        card.addView(audio, audioParams);
 
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {

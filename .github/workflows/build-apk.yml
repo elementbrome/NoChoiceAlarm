@@ -68,7 +68,6 @@ jobs:
 
       - name: Build signed release APK
         env:
-          ORG_GRADLE_PROJECT_testPalettes: ${{ github.event_name == 'release' && 'false' || 'true' }}
           NOCHOICE_KEYSTORE_PATH: ${{ github.workspace }}/app/nochoicealarm-release.jks
           NOCHOICE_KEYSTORE_PASSWORD: ${{ secrets.NOCHOICE_KEYSTORE_PASSWORD }}
           NOCHOICE_KEY_ALIAS: ${{ secrets.NOCHOICE_KEY_ALIAS }}
@@ -102,7 +101,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ github.event_name == 'release' && 'NoChoiceAlarm-release-apk' || 'NoChoiceAlarm-test-apk' }}
+          name: NoChoiceAlarm-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14

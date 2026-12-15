@@ -186,6 +186,5 @@ public final class ProgressActivity extends Activity {
         LinearLayout rules = card(false);
         line(rules, getString(R.string.reward_rules), 17, true);
         line(rules, getString(R.string.stats_rule), 14, false);
-        if (WakeStats.preview(this)) line(rules, getString(R.string.preview_active), 14, true);
     }
 }

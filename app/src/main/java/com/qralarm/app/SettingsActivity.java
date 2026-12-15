@@ -181,20 +181,7 @@ public class SettingsActivity extends Activity {
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), 14, Ui.muted(this), false);
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
-        if (WakeStats.allowsPreview()) {
-            WakeRules.PaletteTaps taps = new WakeRules.PaletteTaps();
-            TextView hint = Ui.text(this, getString(R.string.preview_hint), 12, Ui.muted(this), false);
-            details.setMinHeight(Ui.dp(this, 48));
-            details.setOnClickListener(v -> {
-                int left = taps.remaining(android.os.SystemClock.elapsedRealtime());
-                if (left == 0) WakeStats.togglePreview(this);
-                else hint.setText(getString(R.string.preview_remaining, left));
-            });
-            about.addView(details);
-            about.addView(hint);
-        } else {
-            about.addView(details);
-        }
+        about.addView(details);
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));
         source.setOnClickListener(v -> {
