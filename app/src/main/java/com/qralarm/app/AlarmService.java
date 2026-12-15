@@ -147,7 +147,7 @@ public class AlarmService extends Service {
         }
         String instruction;
         if (!a.hasAnyChallenge()) instruction = getString(R.string.ring_instruction_swipe);
-        else if (a.usesMemory() || a.usesLight()) instruction = a.modeChipText(this);
+        else if (a.usesMemory() || a.usesLight() || (a.wakeModeMask & AlarmModel.EXTRA) != 0) instruction = a.modeChipText(this);
         else if (a.usesDraw()) instruction = a.usesQr() || a.usesMath()
                 ? a.modeChipText(this) : getString(R.string.ring_instruction_draw);
         else if (a.usesQr() && a.usesMath()) instruction = getString(R.string.ring_instruction_qr_math);

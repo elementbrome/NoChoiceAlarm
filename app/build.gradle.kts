@@ -2,7 +2,10 @@ plugins {
     id("com.android.application")
 }
 
+val facePreview = providers.gradleProperty("facePreview").orNull == "true"
+
 android {
+    sourceSets.getByName("main").java.srcDir(if (facePreview) "src/preview/java" else "src/standard/java")
     namespace = "com.qralarm.app"
     compileSdk = 36
 
@@ -10,8 +13,8 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.7.0"
+        versionCode = 16
+        versionName = "1.8.0-beta01"
     }
 
     buildFeatures { buildConfig = true }
@@ -51,5 +54,8 @@ android {
 }
 
 dependencies {
+    if (facePreview) {
+        implementation("com.google.mlkit:face-detection:16.1.7")
+    }
     implementation("com.google.zxing:core:3.5.4")
 }

@@ -15,7 +15,11 @@ final class WakeStats {
             {Ui.ACCENT_START, Ui.ACCENT_END},
             {0xFF5156CD, 0xFF9360DD},
             {0xFFB3375B, 0xFFE3713B},
-            {0xFF1161AD, 0xFF0095AE}
+            {0xFF1161AD, 0xFF0095AE},
+            {0xFF126146,0xFF269873}, {0xFF263653,0xFF49558E},
+            {0xFF922153,0xFFD33A86}, {0xFF4139AD,0xFF207DB0},
+            {0xFF903810,0xFFBB791D}, {0xFF126272,0xFF6971D5},
+            {0xFF643386,0xFFBB4566}
     };
 
     static SharedPreferences prefs(Context c) {
@@ -32,7 +36,7 @@ final class WakeStats {
         return COLORS[palette(c)][index];
     }
 
-    static void record(Activity c, AlarmModel alarm, boolean test, boolean reminder, boolean scheduled, boolean abandoned) {
+    static void record(Activity c, AlarmModel alarm, boolean test, boolean reminder, boolean scheduled, boolean abandoned, int errors, int finishedGames) {
         if (test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
         SharedPreferences p = prefs(c);
         SharedPreferences.Editor edit = p.edit();
@@ -40,6 +44,43 @@ final class WakeStats {
         if (scheduled) edit.putInt("scheduled", p.getInt("scheduled", 0) + 1);
         long day = LocalDate.now().toEpochDay();
         long last = p.getLong("last", -1);
+        if (!reminder) {
+            long start=c.getSharedPreferences(AlarmService.ACTIVE_PREF,Context.MODE_PRIVATE)
+                    .getLong(AlarmService.RING_TIME,0);
+            long elapsed=System.currentTimeMillis()-start;
+            if (start>0 && elapsed>=0 && elapsed<86400000L && !abandoned) {
+                edit.putLong("time",p.getLong("time",0)+elapsed);
+                edit.putInt("samples",p.getInt("samples",0)+1);
+                edit.putLong("fastest",Math.min(elapsed,p.getLong("fastest",Long.MAX_VALUE)));
+                if (alarm.hasAnyChallenge() && elapsed<5000) edit.putInt("speed",1);
+            }
+            String key="day"+day;
+            int result=abandoned?1:scheduled?2:3;
+            edit.putInt(key,Math.max(result,p.getInt(key,0)));
+            for (String old:p.getAll().keySet()) if (old.matches("day[0-9]+") && Long.parseLong(old.substring(3))<day-364)
+                edit.remove(old);
+            edit.putInt("errors",p.getInt("errors",0)+errors);
+            if (!abandoned && alarm.hasAnyChallenge()) {
+                int mask=alarm.wakeModeMask;
+                edit.putInt("seen",p.getInt("seen",0)|mask);
+                for (int bit=1;bit<=AlarmModel.SMILE;bit<<=1)
+                    if ((mask & bit)!=0) edit.putInt("mode"+bit,p.getInt("mode"+bit,0)+1);
+                if (Integer.bitCount(mask)==3) edit.putInt("triple",1);
+                if (errors==0) {
+                    edit.putInt("clean",p.getInt("clean",0)+1);
+                    if (alarm.usesMemory() && alarm.memoryLevel>0) edit.putInt("memory",p.getInt("memory",0)+1);
+                }
+                if ((finishedGames & AlarmModel.SMILE)!=0 && day>p.getLong("faceLast",-1)) {
+                    int streak=p.getLong("faceLast",-1)==day-1?p.getInt("faceRun",0)+1:1;
+                    edit.putLong("faceLast",day).putInt("faceRun",streak)
+                            .putInt("faceBest",Math.max(streak,p.getInt("faceBest",0)))
+                            .putInt("faceDays",p.getInt("faceDays",0)+1);
+                    if (alarm.levels[3]==2) edit.putInt("expressions",1);
+                }
+                if (alarm.levels[3]==2 && (finishedGames & AlarmModel.SMILE)!=0 && errors==0)
+                    edit.putInt("brutal",p.getInt("brutal",0)+1);
+            }
+        }
         if (!abandoned && !scheduled && WakeRules.earnsPoint(test, reminder, alarm.snoozeMinutes, day, last)) {
             int days = p.getInt("days", 0) + 1;
             int streak = last == day - 1 ? p.getInt("streak", 0) + 1 : 1;
@@ -49,11 +90,36 @@ final class WakeStats {
             edit.putInt("week", (mask | 1) & 127);
             int level = WakeRules.level(days);
             String message = level > WakeRules.level(days - 1)
-                    ? c.getString(R.string.palette_unlocked, level, c.getResources().getStringArray(R.array.palette_names)[level])
+                    ? c.getString(R.string.palette_unlocked, level, prize(c,level))
                     : c.getString(R.string.point_earned, days);
             Toast.makeText(c, message, Toast.LENGTH_LONG).show();
         }
         edit.apply();
+    }
+
+    static String prize(Context c,int level) {
+        int[][] gates={WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL,WakeRules.BADGE_LEVEL};
+        int[] names={R.array.palette_names,R.array.clocks,R.array.medals};
+        for(int k=0;k<gates.length;k++) for(int i=0;i<gates[k].length;i++)
+            if(gates[k][i]==level) return c.getResources().getStringArray(names[k])[i];
+        throw new IllegalArgumentException("Missing reward "+level);
+    }
+
+    static int[] achievements(SharedPreferences p) {
+        int best=p.getInt("best",0), smiles=p.getInt("mode256",0);
+        int[] values={p.getInt("days",0),best,best,p.getInt("mode2",0),p.getInt("mode4",0),
+                p.getInt("memory",0),p.getInt("speed",0),(p.getInt("seen",0)&255)==255?1:0,
+                p.getInt("triple",0),p.getInt("clean",0),smiles,p.getInt("faceBest",0),
+                p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1};
+        for(int i=0;i<values.length-1;i++) if(values[i]<WakeRules.TARGETS[i]) values[values.length-1]=0;
+        return values;
+    }
+
+    static void clock(Context c,TextView text) {
+        int id=prefs(c).getInt("clock",0);
+        if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(prefs(c).getInt("days",0))) return;
+        String[] families={"sans-serif","monospace","serif","sans-serif-condensed","sans-serif-black"};
+        text.setTypeface(android.graphics.Typeface.create(families[id],android.graphics.Typeface.NORMAL));
     }
 
     static android.graphics.drawable.GradientDrawable swatch(Context c, int id) {
@@ -71,7 +137,7 @@ final class WakeStats {
             boolean selected = palette(c) == i;
             String label = names[i];
             if (selected) label += "   ✓";
-            if (!enabled) label += "  ·  " + c.getString(R.string.palette_locked, id);
+            if (!enabled) label += "  ·  " + c.getString(R.string.palette_locked, WakeRules.PALETTE_LEVEL[id]);
             TextView choice = Ui.text(c, label, 15, enabled ? Ui.text(c) : Ui.muted(c), selected);
             choice.setGravity(Gravity.CENTER_VERTICAL);
             choice.setMinHeight(Ui.dp(c, 52));
@@ -85,6 +151,19 @@ final class WakeStats {
                 c.recreate();
             });
             root.addView(choice);
+        }
+        root.addView(Ui.text(c,c.getString(R.string.clock_style),17,Ui.text(c),true));
+        String[] namesClock=c.getResources().getStringArray(R.array.clocks);
+        for(int i=0;i<namesClock.length;i++) {
+            int id=i, gate=WakeRules.CLOCK_LEVEL[i];
+            boolean ok=WakeRules.level(days)>=gate;
+            boolean chosen=prefs(c).getInt("clock",0)==id;
+            TextView row=Ui.text(c,namesClock[i]+(chosen?"  ✓":ok?"":"  ·  "+c.getString(R.string.palette_locked,gate)),
+                    15,ok?Ui.text(c):Ui.muted(c),chosen);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinHeight(Ui.dp(c,50));
+            if(ok) row.setOnClickListener(v->{prefs(c).edit().putInt("clock",id).apply();c.recreate();});
+            root.addView(row);
         }
     }
 }

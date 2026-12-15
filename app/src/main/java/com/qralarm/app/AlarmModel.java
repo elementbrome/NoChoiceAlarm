@@ -13,7 +13,12 @@ public class AlarmModel {
     public static final int MODE_DRAW = 4;
     public static final int MODE_MEMORY = 8;
     public static final int MODE_LIGHT = 16;
-    private static final int ALL_MODES = MODE_QR | MODE_MATH | MODE_DRAW | MODE_MEMORY | MODE_LIGHT;
+    static final int ROTATION = 32, STROOP = 64, MIRROR = 128, SMILE = 256;
+    static final int EXTRA = ROTATION | STROOP | MIRROR | SMILE;
+    static final int[] TITLES = {R.string.rotation, R.string.stroop, R.string.mirror, R.string.smile};
+    static final int[] HELP = {R.string.rotation_help, R.string.stroop_help, R.string.mirror_help, R.string.smile_help};
+    final int[] levels = new int[4];
+    private static final int ALL_MODES = MODE_QR | MODE_MATH | MODE_DRAW | MODE_MEMORY | MODE_LIGHT | EXTRA;
     public int memoryLevel;
 
     public static final String MATH_EASY = "easy";
@@ -60,6 +65,7 @@ public class AlarmModel {
         o.put("enabled", enabled);
         o.put("wakeModeMask", wakeModeMask);
         o.put("mathDifficulty", mathDifficulty == null ? MATH_EASY : mathDifficulty);
+        for (int i=0;i<levels.length;i++) o.put("level_" + (ROTATION << i), levels[i]);
         o.put("memoryLevel", memoryLevel);
         o.put("drawTargetCount", normalizeDrawCount(drawTargetCount));
         o.put("useGlobalQr", useGlobalQr);
@@ -85,6 +91,7 @@ public class AlarmModel {
         a.enabled = o.optBoolean("enabled", true);
         a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & ALL_MODES;
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);
+        for (int i=0;i<a.levels.length;i++) a.levels[i] = clamp(o.optInt("level_" + (ROTATION << i), 0), 0, 2);
         a.memoryLevel = clamp(o.optInt("memoryLevel", 0), 0, 2);
         a.drawTargetCount = normalizeDrawCount(o.optInt("drawTargetCount", 1));
         a.useGlobalQr = o.optBoolean("useGlobalQr", true);
@@ -151,6 +158,10 @@ public class AlarmModel {
         if (usesLight()) {
             if (sb.length() > 0) sb.append(" + ");
             sb.append(context.getString(R.string.mode_light));
+        }
+        for (int i=0;i<TITLES.length;i++) if ((wakeModeMask & (ROTATION << i)) != 0) {
+            if (sb.length() > 0) sb.append(" + ");
+            sb.append(context.getString(TITLES[i]));
         }
         return sb.toString();
     }

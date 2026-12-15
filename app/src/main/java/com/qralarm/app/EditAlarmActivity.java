@@ -56,6 +56,8 @@ public class EditAlarmActivity extends Activity {
 
     private EditText minutesField;
     private Switch snoozeEnabled;
+    private final LinearLayout[] games = new LinearLayout[4], panels = new LinearLayout[4];
+    private final TextView[][] choices = new TextView[4][3];
     private LinearLayout memoryButton, lightButton, memorySection, lightSection;
     private final TextView[] memoryButtons = new TextView[3];
     private Spinner reminderMode;
@@ -308,6 +310,20 @@ public class EditAlarmActivity extends Activity {
         extra.setPadding(0, Ui.dp(this, 8), 0, 0);
         root.addView(extra, new LinearLayout.LayoutParams(-1, -2));
 
+        int[] icons = {R.drawable.ic_rotate, R.drawable.ic_stroop, R.drawable.ic_mirror, R.drawable.ic_smile};
+        for (int row=0;row<4;row+=2) {
+            LinearLayout pair = new LinearLayout(this);
+            pair.setPadding(0,Ui.dp(this,8),0,0);
+            root.addView(pair,new LinearLayout.LayoutParams(-1,-2));
+            for (int k=row;k<row+2;k++) {
+                final int bit = AlarmModel.ROTATION << k;
+                games[k] = selectableWithIcon(getString(AlarmModel.TITLES[k]), icons[k], () -> toggleMode(bit));
+                LinearLayout.LayoutParams spec = new LinearLayout.LayoutParams(0,-2,1);
+                if (k%2==1) spec.setMarginStart(Ui.dp(this,8));
+                pair.addView(games[k],spec);
+            }
+        }
+        if (!SmileCamera.AVAILABLE && (alarm.wakeModeMask & AlarmModel.SMILE)==0) games[3].setVisibility(View.GONE);
         swipeModeHint = Ui.text(this,getString(R.string.wake_mode_swipe_hint),12,Ui.muted(this),false);
         LinearLayout.LayoutParams shP = new LinearLayout.LayoutParams(-1,-2); shP.topMargin=Ui.dp(this,8);
         root.addView(swipeModeHint,shP);
@@ -334,6 +350,21 @@ public class EditAlarmActivity extends Activity {
         memorySection.addView(description(R.string.memory_help));
         lightSection = challengeCard(root, R.string.mode_light, R.drawable.ic_light);
         lightSection.addView(description(R.string.light_help));
+        int[] ranks = {R.string.difficulty_easy,R.string.difficulty_hard,R.string.difficulty_brutal};
+        for (int k=0;k<4;k++) {
+            final int game=k;
+            panels[k]=challengeCard(root,AlarmModel.TITLES[k],icons[k]);
+            LinearLayout options=new LinearLayout(this);
+            panels[k].addView(options);
+            for (int l=0;l<3;l++) {
+                final int rank=l;
+                choices[k][l]=selectable(getString(ranks[l]),()->{ alarm.levels[game]=rank; refreshModeUi(); });
+                LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,-2,1);
+                if (l>0) spec.setMarginStart(Ui.dp(this,6));
+                options.addView(choices[k][l],spec);
+            }
+            panels[k].addView(description(AlarmModel.HELP[k]));
+        }
 
         section(root,getString(R.string.snooze));
         snoozeEnabled = new Switch(this);
@@ -750,6 +781,9 @@ public class EditAlarmActivity extends Activity {
             return;
         }
         alarm.wakeModeMask ^= bit;
+        if (bit==AlarmModel.SMILE && (alarm.wakeModeMask & bit)!=0 &&
+                checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 307);
         refreshModeUi();
     }
 
@@ -786,8 +820,14 @@ public class EditAlarmActivity extends Activity {
         drawSection.setVisibility(alarm.usesDraw()?View.VISIBLE:View.GONE);
         qrSection.setVisibility(alarm.usesQr()?View.VISIBLE:View.GONE);
         mathSection.setVisibility(alarm.usesMath()?View.VISIBLE:View.GONE);
+        for (int i=0;i<4;i++) {
+            boolean on=(alarm.wakeModeMask & (AlarmModel.ROTATION << i))!=0;
+            styleModeButton(games[i],on);
+            panels[i].setVisibility(on?View.VISIBLE:View.GONE);
+            for (int l=0;l<3;l++) styleSelectable(choices[i][l],alarm.levels[i]==l);
+        }
         int position = 0;
-        for (LinearLayout card : new LinearLayout[]{qrSection, mathSection, drawSection, memorySection, lightSection}) {
+        for (LinearLayout card : new LinearLayout[]{qrSection, mathSection, drawSection, memorySection, lightSection, panels[0], panels[1], panels[2], panels[3]}) {
             if (card.getVisibility() != View.VISIBLE) continue;
             TextView title = (TextView) card.getChildAt(0);
             String name = getString((int) title.getTag());

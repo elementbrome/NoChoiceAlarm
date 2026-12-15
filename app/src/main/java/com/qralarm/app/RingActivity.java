@@ -39,6 +39,11 @@ public class RingActivity extends Activity {
     private int memoryErrors;
     private boolean abandoned;
     private LightChallenge light;
+    private MorningGame game;
+    private int finishedGames, errors;
+    private int pendingGame() {
+        return Integer.lowestOneBit(alarm.wakeModeMask & AlarmModel.EXTRA & ~finishedGames);
+    }
     private boolean drawDone;
     private int drawCompletedCount;
     private int drawShapeIndex = -1;
@@ -72,6 +77,8 @@ public class RingActivity extends Activity {
                 AlarmService.isReminder(this, alarmId));
         if (reminder) alarm.applyReminderMode();
 
+        finishedGames = b == null ? 0 : b.getInt("games");
+        errors = b == null ? 0 : b.getInt("errors");
         memoryErrors = b == null ? 0 : b.getInt("memory_errors");
         abandoned = b != null && b.getBoolean("abandoned");
         memoryDone = b != null && b.getBoolean("memory_done");
@@ -99,6 +106,7 @@ public class RingActivity extends Activity {
 
     private void pauseChallenges() {
         if (board != null) board.pause();
+        if (game != null) game.stop();
         if (light != null) light.stop();
     }
 
@@ -115,11 +123,13 @@ public class RingActivity extends Activity {
             memoryContent.setVisibility(android.view.View.INVISIBLE);
             memoryStart.setVisibility(android.view.View.VISIBLE);
         }
+        if (game != null) game.start();
         if (light != null) light.start();
     }
 
     private void showCurrentStage() {
         pauseChallenges();
+        game = null;
         board = null;
         memoryStart = null;
         memoryContent = null;
@@ -137,6 +147,20 @@ public class RingActivity extends Activity {
         } else if (alarm.usesLight() && !lightDone) {
             if (fallback) buildMemory(true);
             else buildLight();
+        } else if (pendingGame()!=0) {
+            int bit = pendingGame();
+            int index = Integer.numberOfTrailingZeros(bit / AlarmModel.ROTATION);
+            LinearLayout root = baseLayout(getString(AlarmModel.HELP[index]));
+            game = new MorningGame(this, bit, alarm.levels[index], () -> errors++, skipped -> {
+                if (game == null || pendingGame()!=bit || isFinishing()) return;
+                abandoned |= skipped;
+                finishedGames |= bit;
+                showCurrentStage();
+            });
+            root.addView(game,new LinearLayout.LayoutParams(-1,-2));
+            addSecondaryActions(root);
+            setContentView(wrapScroll(root));
+            if (resumed) game.start();
         } else {
             completeAlarm();
         }
@@ -152,7 +176,7 @@ public class RingActivity extends Activity {
             else memoryDone = true;
             showCurrentStage();
         };
-        board = new MemoryBoard(this, level, memoryErrors, () -> memoryErrors++, advance, () -> {
+        board = new MemoryBoard(this, level, memoryErrors, () -> { memoryErrors++; errors++; }, advance, () -> {
             abandoned = true;
             advance.run();
         });
@@ -219,6 +243,8 @@ public class RingActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putBoolean(STATE_QR_DONE, qrDone);
         out.putBoolean(STATE_MATH_DONE, mathDone);
+        out.putInt("games",finishedGames);
+        out.putInt("errors",errors);
         out.putInt("memory_errors", memoryErrors);
         out.putBoolean("abandoned", abandoned);
         out.putBoolean("memory_done", memoryDone);
@@ -249,11 +275,13 @@ public class RingActivity extends Activity {
         TextView kicker = Ui.text(this, getString(testMode ? R.string.alarm_test_kicker : reminder ? R.string.snooze : R.string.alarm_kicker), 13, Ui.accent(this), true);
         if (alarm.hasAnyChallenge()) {
             int total = Integer.bitCount(alarm.wakeModeMask);
-            int step = 1 + (qrDone ? 1 : 0) + (mathDone ? 1 : 0) + (drawDone ? 1 : 0) + (memoryDone ? 1 : 0);
+            int step = 1 + (qrDone ? 1 : 0) + (mathDone ? 1 : 0) + (drawDone ? 1 : 0) + (memoryDone ? 1 : 0) + (lightDone ? 1 : 0) + Integer.bitCount(finishedGames);
             int title = alarm.usesQr() && !qrDone ? R.string.mode_qr
                     : alarm.usesMath() && !mathDone ? R.string.mode_math
                     : alarm.usesDraw() && !drawDone ? R.string.mode_draw
-                    : (alarm.usesMemory() && !memoryDone) || fallback ? R.string.mode_memory : R.string.mode_light;
+                    : (alarm.usesMemory() && !memoryDone) || (fallback && !lightDone) ? R.string.mode_memory
+                    : alarm.usesLight() && !lightDone ? R.string.mode_light
+                    : pendingGame()!=0 ? AlarmModel.TITLES[Integer.numberOfTrailingZeros(pendingGame()/32)] : R.string.mode_swipe;
             kicker.append("  ·  " + getString(title) + (total > 1 ? "  " + step + "/" + total : ""));
         }
         kicker.setGravity(Gravity.CENTER);
@@ -265,6 +293,7 @@ public class RingActivity extends Activity {
         String displayTime = reminder ? android.text.format.DateFormat.getTimeFormat(this)
                 .format(new java.util.Date(started)) : alarm.timeText();
         TextView time = Ui.displayText(this, displayTime, 62, Ui.text(this));
+        WakeStats.clock(time.getContext(),time);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = Ui.dp(this, 10);
         root.addView(time, tp);
@@ -367,6 +396,7 @@ public class RingActivity extends Activity {
                     showCurrentStage();
                 } else {
                     answer.setText("");
+                    errors++;
                     Toast.makeText(this, R.string.wrong_answer, Toast.LENGTH_SHORT).show();
                 }
             } catch (Exception e) {
@@ -427,6 +457,7 @@ public class RingActivity extends Activity {
             }
 
             @Override public void onFingerLiftedReset() {
+                errors++;
                 drawShapeIndex = drawView.getShapeIndex();
                 statusText.setTextColor(Ui.DANGER);
                 statusText.setText(R.string.draw_finger_lifted);
@@ -491,7 +522,7 @@ public class RingActivity extends Activity {
     private void snooze() {
         if (isFinishing()) return;
         AlarmScheduler.scheduleSnooze(this, alarm);
-        WakeStats.record(this, alarm, testMode, reminder, true, abandoned);
+        WakeStats.record(this, alarm, testMode, reminder, true, abandoned, errors, finishedGames);
         Toast.makeText(this, getString(R.string.snooze_scheduled, alarm.snoozeMinutes), Toast.LENGTH_SHORT).show();
         stopAlarmService();
         finish();
@@ -508,7 +539,7 @@ public class RingActivity extends Activity {
             snooze();
             return;
         }
-        WakeStats.record(this, alarm, testMode, reminder, false, abandoned);
+        WakeStats.record(this, alarm, testMode, reminder, false, abandoned, errors, finishedGames);
         if (reminder) AlarmScheduler.cancelSnooze(this, alarmId);
         stopAlarmService();
         finish();

@@ -13,7 +13,13 @@ final class WakeRules {
         return (mask & bit) != 0 || validModes(mask | bit);
     }
 
-    static final int GOAL = 100;
+    // Stable IDs keep earned palettes and clock styles across upgrades.
+    static final int[] GOALS={0,5,10,20,30,45,60,75,100,125,150,175,200,250,300,365,450,500,600,750,1000};
+    static final int[] PALETTE_LEVEL={0,1,2,4,7,8,11,13,15,18,20};
+    static final int[] CLOCK_LEVEL={0,3,6,9,12};
+    static final int[] BADGE_LEVEL={5,10,14,16,17,19};
+    static final int[] TARGETS={1,7,30,100,100,50,1,1,1,20,1,7,1,100,10,365,1};
+    static final int MAX_LEVEL=GOALS.length-1;
     static final int LUX = 100;
     static final long HOLD_MS = 2000;
 
@@ -39,14 +45,16 @@ final class WakeRules {
         return Math.max(1, Math.min(60, minutes(value) + delta));
     }
 
-    static final int MAX_LEVEL = 3;
-
-    static int level(int days) { return Math.min(MAX_LEVEL, Math.max(0, days / GOAL)); }
+    static int level(int days) {
+        int level=0;
+        while (level<MAX_LEVEL && days>=GOALS[level+1]) level++;
+        return level;
+    }
 
     static boolean canGiveUp(int errors) { return errors >= 5; }
 
     static boolean available(int id, int days) {
-        return id >= 0 && id <= MAX_LEVEL && id <= level(days);
+        return id >= 0 && id < PALETTE_LEVEL.length && PALETTE_LEVEL[id] <= level(days);
     }
 
     static int weekMask(int previous, long gap) {

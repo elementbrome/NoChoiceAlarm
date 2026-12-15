@@ -64,6 +64,7 @@ public class AlarmListAdapter extends BaseAdapter {
         }
 
         TextView time = Ui.displayText(context, a.timeText(), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
+        WakeStats.clock(time.getContext(),time);
         LinearLayout.LayoutParams timeP = new LinearLayout.LayoutParams(-2,-2);
         timeP.topMargin = a.enabled ? Ui.dp(context,2) : 0;
         identity.addView(time,timeP);

@@ -255,13 +255,20 @@
     <string name="palette_title">Color palette</string>
     <string name="palette_locked">Level %1$d</string>
     <string name="palette_progress">%1$d / %2$d days without snoozing</string>
-    <string name="palette_unlocked">Level %1$d reached! %2$s unlocked.</string>
+    <string name="palette_unlocked">Level %1$d · %2$s unlocked</string>
     <string name="point_earned">+1 point · Total %1$d</string>
     <string-array name="palette_names">
         <item>Lagoon</item>
         <item>Iris</item>
         <item>Sunset</item>
         <item>Ocean</item>
+        <item>Forest</item>
+        <item>Midnight</item>
+        <item>Berry</item>
+        <item>Cosmos</item>
+        <item>Amber</item>
+        <item>Aurora</item>
+        <item>Phoenix</item>
     </string-array>
     <string name="memory_give_up">Give up</string>
     <string name="memory_start">Memory · %1$d steps\n\nTap anywhere to start</string>
@@ -271,14 +278,14 @@
     <string name="today_empty">No point yet today</string>
     <string name="last_week">Last seven days</string>
     <string name="week_score">%1$d / 7 · Colored dots mark days earned.</string>
-    <string name="all_won">All palettes unlocked!</string>
+    <string name="all_won">All levels complete!</string>
     <string name="next_reward">%1$s · %2$d points to go</string>
     <string name="reward_item">%1$s\nLevel %2$d · %3$d points</string>
-    <string name="choose_palette">View palettes in Settings</string>
+    <string name="choose_palette">Choose colors and clock style</string>
     <string name="reward_rules">How to earn points</string>
     <string name="challenge_limit">Up to 3 challenges. Deselect one to choose another.</string>
     <string name="access_title">Permissions</string>
-    <string name="access_camera">Camera · QR codes</string>
+    <string name="access_camera">Camera · QR and selfie</string>
     <string name="access_notifications">Notifications</string>
     <string name="access_exact">Exact alarms</string>
     <string name="access_fullscreen">Full-screen alarms</string>

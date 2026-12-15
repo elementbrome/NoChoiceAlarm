@@ -49,6 +49,12 @@ public final class ProgressActivity extends Activity {
         title.setPadding(dp(12), 0, 0, 0);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(top);
+        int chosen=stats.getInt("title",-1);
+        if(chosen>=0) line(root,getResources().getStringArray(R.array.titles)[chosen],17,true);
+        for(int i=WakeRules.BADGE_LEVEL.length-1;i>=0;i--) if (WakeRules.level(days)>=WakeRules.BADGE_LEVEL[i]) {
+            line(root,WakeStats.prize(this,WakeRules.BADGE_LEVEL[i]),15,true);
+            break;
+        }
         if (rewards) rewards(); else statistics();
         setContentView(scroll);
         Ui.applySystemBarInsets(scroll, 0, 0, 0, 0);
@@ -130,6 +136,74 @@ public final class ProgressActivity extends Activity {
         metric(totals, R.string.stats_best, stats.getInt("best", 0));
         metric(totals, R.string.stats_total, stats.getInt("total", 0));
         metric(totals, R.string.stats_scheduled, stats.getInt("scheduled", 0));
+        int samples=stats.getInt("samples",0);
+        LinearLayout insights=card(false);
+        line(insights,getString(R.string.insights),18,true);
+        if(samples>0) {
+            metric(insights,R.string.mean,(int)(stats.getLong("time",0)/samples/1000));
+            metric(insights,R.string.fast,(int)(stats.getLong("fastest",0)/1000));
+        }
+        metric(insights,R.string.misses,stats.getInt("errors",0));
+        int[] labels={R.string.mode_qr,R.string.mode_math,R.string.mode_draw,R.string.mode_memory,R.string.mode_light,
+                R.string.rotation,R.string.stroop,R.string.mirror,R.string.smile};
+        for(int i=0;i<labels.length;i++) {
+            int value=stats.getInt("mode"+(1<<i),0);
+            if (value>0) metric(insights,labels[i],value);
+        }
+        LinearLayout historyCard=card(false);
+        line(historyCard,getString(R.string.year),18,true);
+        line(historyCard,getString(R.string.legend),13,false);
+        android.widget.HorizontalScrollView timeline=new android.widget.HorizontalScrollView(this);
+        LinearLayout grid=new LinearLayout(this);
+        int[] colors={Ui.stroke(this),Ui.DANGER,0xFFE19A35,0xFF199976};
+        String[] states=getResources().getStringArray(R.array.states);
+        for (int w=0;w<53;w++) {
+            LinearLayout col=column();
+            for(int d=0;d<7;d++) {
+                int ago=(52-w)*7+today.getDayOfWeek().getValue()-1-d;
+                LocalDate date=today.minusDays(ago);
+                View dot=new View(this);
+                if (ago>=0 && ago<365) {
+                    int value=stats.getInt("day"+date.toEpochDay(),0);
+                    if(value==0 && ago<7 && (week & (1<<ago))!=0) value=3;
+                    dot.setBackground(Ui.rounded(colors[value],4,this));
+                    String desc=date+" · "+states[value];
+                    dot.setContentDescription(desc);
+                    dot.setOnClickListener(v->android.widget.Toast.makeText(this,desc,android.widget.Toast.LENGTH_SHORT).show());
+                }
+                LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(dp(15),dp(15));
+                cell.setMargins(dp(2),dp(2),dp(2),dp(2));
+                col.addView(dot,cell);
+            }
+            grid.addView(col);
+        }
+        timeline.addView(grid);
+        historyCard.addView(timeline);
+        timeline.post(()->timeline.scrollTo(grid.getWidth(),0));
+        line(historyCard,getString(R.string.tracking),13,false);
+    }
+
+    private void collection() {
+        int[] scores=WakeStats.achievements(stats);
+        String[] names=getResources().getStringArray(R.array.titles);
+        String[] hints=getResources().getStringArray(R.array.hints);
+        int unlocked=0;
+        for (int i=0;i<scores.length;i++) if(scores[i]>=WakeRules.TARGETS[i]) unlocked++;
+        LinearLayout box=card(false);
+        line(box,getString(R.string.collection)+"   "+unlocked+"/"+scores.length,18,true);
+        line(box,getString(R.string.wear),14,false);
+        int chosen=stats.getInt("title",-1);
+        for(int i=0;i<scores.length;i++) {
+            int id=i, goal=WakeRules.TARGETS[i];
+            boolean won=scores[i]>=goal;
+            TextView row=line(box,(won?names[i]+(chosen==i?"  ✓":""):"◇  ???")+"   ·   "+
+                    Math.min(goal,scores[i])+"/"+goal+"\n"+hints[i],14,won);
+            row.setPadding(0,dp(10),0,dp(10));
+            if(won) row.setOnClickListener(v->{
+                stats.edit().putInt("title",chosen==id?-1:id).apply();
+                recreate();
+            });
+        }
     }
 
     private void metric(LinearLayout parent, int key, int value) {
@@ -145,8 +219,8 @@ public final class ProgressActivity extends Activity {
     private void rewards() {
         int level = WakeRules.level(days);
         int next = Math.min(WakeRules.MAX_LEVEL, level + 1);
-        int goal = next * WakeRules.GOAL;
-        String[] names = getResources().getStringArray(R.array.palette_names);
+        int goal = WakeRules.GOALS[next];
+
         LinearLayout hero = card(true);
         TextView badge = line(hero, getString(R.string.stats_level, level), 15, true);
         android.graphics.drawable.Drawable trophy = getDrawable(R.drawable.ic_trophy).mutate();
@@ -167,15 +241,17 @@ public final class ProgressActivity extends Activity {
         float fraction = Math.min(1f, days / (float) goal);
         fill.animate().scaleX(fraction).setDuration(550).start();
         line(hero, level == WakeRules.MAX_LEVEL ? getString(R.string.all_won)
-                : getString(R.string.next_reward, names[next], goal - days), 15, true);
+                : getString(R.string.next_reward, WakeStats.prize(this,next), goal - days), 15, true);
+        collection();
         LinearLayout list = card(false);
-        line(list, getString(R.string.palette_title), 18, true);
+        line(list, getString(R.string.roadmap), 18, true);
         for (int id = 1; id <= WakeRules.MAX_LEVEL; id++) {
-            TextView item = line(list, getString(R.string.reward_item, names[id], id, id * WakeRules.GOAL)
+            TextView item = line(list, getString(R.string.reward_item, WakeStats.prize(this,id), id, WakeRules.GOALS[id])
                     + (id <= level ? "  ✓" : ""), 15, id <= level);
             item.setGravity(Gravity.CENTER_VERTICAL);
             item.setMinHeight(dp(62));
-            item.setCompoundDrawablesWithIntrinsicBounds(WakeStats.swatch(this, id), null, null, null);
+            for (int i=1;i<WakeRules.PALETTE_LEVEL.length;i++) if (WakeRules.PALETTE_LEVEL[i]==id)
+                item.setCompoundDrawablesWithIntrinsicBounds(WakeStats.swatch(this, i), null, null, null);
             item.setCompoundDrawablePadding(dp(12));
         }
         TextView open = line(list, getString(R.string.choose_palette), 15, true);

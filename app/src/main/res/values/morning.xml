@@ -1,0 +1,126 @@
+<resources>
+    <string name="rotation">Rotation</string>
+    <string name="stroop">Stroop</string>
+    <string name="mirror">Mirror writing</string>
+    <string name="smile">Wake &amp; Smile</string>
+    <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
+    <string name="stroop_help">Tap the ink color. Ignore the word.</string>
+    <string name="mirror_help">Read the mirrored word and type it normally.</string>
+    <string name="smile_help">Front camera · Local analysis, no recording. Keep both eyes open, then smile for 1, 2 or 3 seconds. Hard adds yes and no. Brutal adds both winks and an open mouth.</string>
+    <string name="alternative">Switch to Stroop · no point</string>
+    <string name="unavailable">Sensor unavailable</string>
+    <string name="face_ready">Center your face</string>
+    <string name="start_face">Start selfie camera</string>
+    <string name="clock_style">Clock style</string>
+    <string name="insights">Wake times and challenges</string>
+    <string name="mean">Average time (s)</string>
+    <string name="fast">Personal best (s)</string>
+    <string name="misses">Incorrect attempts</string>
+    <string name="year">Last 365 days</string>
+    <string name="legend">Green · no reminder   Orange · reminder   Red · skipped   Grey · no data</string>
+    <string name="tracking">Tap a square for details. Detailed tracking starts with this version.</string>
+    <string name="roadmap">Level rewards</string>
+    <string name="collection">Secret badges</string>
+    <string name="wear">Tap an earned title to equip or remove it.</string>
+    <string-array name="inks">
+        <item>Red</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Purple</item>
+        <item>Orange</item>
+    </string-array>
+    <string-array name="words">
+        <item>MOON</item>
+        <item>DAWN</item>
+        <item>STAR</item>
+        <item>BEAR</item>
+        <item>WIND</item>
+        <item>LAKE</item>
+        <item>SPRING</item>
+        <item>GARDEN</item>
+        <item>PLANET</item>
+        <item>ORANGE</item>
+        <item>FOREST</item>
+        <item>ROCKET</item>
+        <item>MOUNTAIN</item>
+        <item>SUNSHINE</item>
+        <item>ELEPHANT</item>
+        <item>UMBRELLA</item>
+        <item>SQUIRREL</item>
+        <item>TREASURE</item>
+    </string-array>
+    <string-array name="angles">
+        <item>↑ Left edge</item>
+        <item>↑ Right edge</item>
+        <item>↑ Top edge</item>
+        <item>↑ Bottom edge</item>
+    </string-array>
+    <string-array name="expressions">
+        <item>Open both eyes</item>
+        <item>Smile with eyes open</item>
+        <item>Nod down and back</item>
+        <item>Turn your head and return</item>
+        <item>Wink your left eye</item>
+        <item>Wink your right eye</item>
+        <item>Open your mouth</item>
+    </string-array>
+    <string-array name="clocks">
+        <item>Classic</item>
+        <item>Digital</item>
+        <item>Serif</item>
+        <item>Compact</item>
+        <item>Bold</item>
+    </string-array>
+    <string-array name="medals">
+        <item>🥉 Bronze</item>
+        <item>🥈 Silver</item>
+        <item>🥇 Gold</item>
+        <item>🪐 Orbit</item>
+        <item>💎 Diamond</item>
+        <item>👑 Prestige</item>
+    </string-array>
+    <string-array name="states">
+        <item>No data</item>
+        <item>Skipped</item>
+        <item>Reminder</item>
+        <item>No reminder</item>
+    </string-array>
+    <string-array name="titles">
+        <item>🐣 First flight</item>
+        <item>🔥 On fire</item>
+        <item>🏅 Discipline</item>
+        <item>🧠 Einstein</item>
+        <item>🎨 Picasso</item>
+        <item>🐘 Elephant</item>
+        <item>⚡ Lightning</item>
+        <item>🎲 Explorer</item>
+        <item>🧟 Survivor</item>
+        <item>🥷 Ninja</item>
+        <item>😁 First smile</item>
+        <item>😎 Good vibes</item>
+        <item>🤡 Face master</item>
+        <item>🎭 Movie star</item>
+        <item>🥶 Poker face</item>
+        <item>🌞 Sunshine</item>
+        <item>👑 Legend</item>
+    </string-array>
+    <string-array name="hints">
+        <item>Earn a point</item>
+        <item>Consecutive days</item>
+        <item>Consecutive days</item>
+        <item>Math challenges</item>
+        <item>Drawings completed</item>
+        <item>Hard or Brutal memory without errors</item>
+        <item>Finish a challenge alarm within 5 seconds</item>
+        <item>Try all eight non-camera-selfie modes</item>
+        <item>Complete three challenges in one alarm</item>
+        <item>Challenge alarms without errors</item>
+        <item>First Wake &amp; Smile</item>
+        <item>Consecutive smiling days</item>
+        <item>Complete all seven expressions</item>
+        <item>Wake &amp; Smile wins</item>
+        <item>Brutal smiles without recorded errors</item>
+        <item>Different days with a smile</item>
+        <item>Collect every other title</item>
+    </string-array>
+</resources>

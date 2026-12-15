@@ -22,10 +22,10 @@ public final class WakeRulesTest {
         assert hold.elapsed(3200) == 100;
         hold.reset();
         assert !hold.active() && hold.elapsed(9000) == 0;
-        for (int mask = 0; mask < 32; mask++) {
+        for (int mask = 0; mask < 512; mask++) {
             int count = Integer.bitCount(mask);
             assert WakeRules.validModes(mask) == (count <= 3);
-            for (int bit = 1; bit <= 16; bit <<= 1) {
+            for (int bit = 1; bit <= 256; bit <<= 1) {
                 assert WakeRules.canToggle(mask, bit) == ((mask & bit) != 0 || count < 3);
             }
         }
@@ -45,7 +45,7 @@ public final class WakeRulesTest {
         assert !WakeRules.earnsPoint(false, false, 5, 1, 0);
         assert !WakeRules.earnsPoint(false, false, 0, 1, 2);
         int points = 0, last = 0;
-        for (int day = 1; day <= 301; day++) {
+        for (int day = 1; day <= 1001; day++) {
             for (int alarm = 0; alarm < 5; alarm++) {
                 if (WakeRules.earnsPoint(false, false, 0, day, last)) {
                     last = day;
@@ -53,19 +53,21 @@ public final class WakeRulesTest {
                 }
             }
             assert points == day;
-            assert WakeRules.level(points) == day / 100;
-            for (int id = 0; id <= 3; id++) {
-                assert WakeRules.available(id, points) == (day >= id * 100);
+            int level=WakeRules.level(points);
+            assert day>=WakeRules.GOALS[level];
+            assert level==20 || day<WakeRules.GOALS[level+1];
+            for (int id = 0; id <= 10; id++) {
+                assert WakeRules.available(id, points) == (level >= WakeRules.PALETTE_LEVEL[id]);
             }
         }
-        assert WakeRules.level(999) == 3;
-        assert !WakeRules.available(4, 999);
+        assert WakeRules.level(999) == 19;
+        assert !WakeRules.available(10, 999);
         assert !WakeRules.canGiveUp(4);
         assert WakeRules.canGiveUp(5);
         assert WakeRules.canGiveUp(6);
         assert WakeRules.weekMask(1, 6) == 64;
         assert WakeRules.weekMask(127, 7) == 0;
         assert WakeRules.weekMask(3, 2) == 12;
-        System.out.println("PASS: 160 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and three rewards and five-failure threshold");
+        System.out.println("PASS: 4608 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and 20 rewards and five-failure threshold");
     }
 }

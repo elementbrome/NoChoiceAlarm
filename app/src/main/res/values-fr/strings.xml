@@ -258,13 +258,20 @@
     <string name="palette_title">Palette de couleurs</string>
     <string name="palette_locked">Niveau %1$d</string>
     <string name="palette_progress">%1$d / %2$d jours sans rappel</string>
-    <string name="palette_unlocked">Niveau %1$d atteint ! Palette %2$s débloquée.</string>
+    <string name="palette_unlocked">Niveau %1$d · %2$s débloqué</string>
     <string name="point_earned">+1 point · Total %1$d</string>
     <string-array name="palette_names">
         <item>Lagon</item>
         <item>Iris</item>
         <item>Crépuscule</item>
         <item>Océan</item>
+        <item>Forêt</item>
+        <item>Minuit</item>
+        <item>Framboise</item>
+        <item>Cosmos</item>
+        <item>Ambre</item>
+        <item>Aurore</item>
+        <item>Phénix</item>
     </string-array>
     <string name="memory_give_up">Abandonner</string>
     <string name="memory_start">Mémoire · %1$d cases\n\nTouchez l’écran pour commencer</string>
@@ -274,14 +281,14 @@
     <string name="today_empty">Pas encore de point aujourd’hui</string>
     <string name="last_week">Sept derniers jours</string>
     <string name="week_score">%1$d / 7 · Les points colorés indiquent les jours validés.</string>
-    <string name="all_won">Toutes les palettes sont débloquées !</string>
+    <string name="all_won">Tous les niveaux terminés !</string>
     <string name="next_reward">%1$s · Encore %2$d points</string>
     <string name="reward_item">%1$s\nNiveau %2$d · %3$d points</string>
-    <string name="choose_palette">Voir les palettes dans les paramètres</string>
+    <string name="choose_palette">Choisir les couleurs et l’horloge</string>
     <string name="reward_rules">Comment gagner des points</string>
     <string name="challenge_limit">3 défis maximum. Désélectionnez un défi pour en choisir un autre.</string>
     <string name="access_title">Autorisations</string>
-    <string name="access_camera">Caméra · QR codes</string>
+    <string name="access_camera">Caméra · QR et selfie</string>
     <string name="access_notifications">Notifications</string>
     <string name="access_exact">Alarmes exactes</string>
     <string name="access_fullscreen">Alarmes en plein écran</string>
