@@ -42,10 +42,14 @@ public class SwipeToDismissView extends View {
     private ValueAnimator resetAnimator;
 
     public SwipeToDismissView(Context context) {
+        this(context,R.string.swipe_to_stop);
+    }
+
+    SwipeToDismissView(Context context,int label) {
         super(context);
         startColor = Ui.accent(context);
         endColor = Ui.accentEnd(context);
-        labelText = context.getString(R.string.swipe_to_stop);
+        labelText = context.getString(label);
 
         trackPaint.setColor(Ui.surface2(context));
         borderPaint.setStyle(Paint.Style.STROKE);

@@ -63,6 +63,21 @@ public class MainActivity extends Activity {
 
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
         title.setMaxLines(1);
+        int[] taps={0};
+        long[] lastTap={0};
+        title.setOnClickListener(v->{
+            long now=android.os.SystemClock.elapsedRealtime();
+            if(now-lastTap[0]>1200) taps[0]=0;
+            lastTap[0]=now;
+            if(++taps[0]==10) {
+                taps[0]=0;
+                android.content.SharedPreferences prefs=WakeStats.prefs(this);
+                boolean enabled=!prefs.getBoolean("egg_visible",false);
+                prefs.edit().putBoolean("egg_visible",enabled).apply();
+                Ui.pop(v);
+                Toast.makeText(this,enabled?"Easter egg ✓":"Easter egg ✕",Toast.LENGTH_SHORT).show();
+            }
+        });
         title.setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 

@@ -33,6 +33,27 @@ public class AlarmService extends Service {
     static final String ACTIVE_PREF = "active_alarm";
 
     private MediaPlayer player;
+    private static AlarmService running;
+    private AlarmModel waiting;
+    private final Runnable fallback=this::normalRing;
+
+    private void normalRing() {
+        volumeHandler.removeCallbacks(fallback);
+        if(waiting==null) return;
+        AlarmModel alarm=waiting;
+        waiting=null;
+        startSound(alarm);
+        startVibration(alarm);
+    }
+
+    static boolean videoReady(long id,boolean test,boolean ready) {
+        AlarmService s=running;
+        if(s==null || s.activeId!=id || s.activeTest!=test || s.waiting==null) return false;
+        if(ready) {
+            s.volumeHandler.removeCallbacks(s.fallback);
+        } else s.normalRing();
+        return true;
+    }
     private Vibrator vibrator;
     private PowerManager.WakeLock serviceWakeLock;
     private long activeId = -1;
@@ -52,6 +73,7 @@ public class AlarmService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        running=this;
         createChannel();
     }
 
@@ -90,6 +112,8 @@ public class AlarmService extends Service {
         android.content.SharedPreferences state = getSharedPreferences(ACTIVE_PREF, MODE_PRIVATE);
         long ringTime = reminder && isReminder(this, id)
                 ? state.getLong(RING_TIME, System.currentTimeMillis()) : System.currentTimeMillis();
+        volumeHandler.removeCallbacks(fallback);
+        waiting=null;
         activeId = alarm.id;
         activeTest = test;
         if (!test) {
@@ -106,8 +130,10 @@ public class AlarmService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
-        startSound(alarm);
-        startVibration(alarm);
+        waiting=alarm;
+        // Never leave a hidden or unreadable video as the only alarm.
+        if (!reminder && alarm.showVideo(this)) volumeHandler.postDelayed(fallback,5000);
+        else normalRing();
         if (!test) {
             try { startActivity(open); } catch (Throwable ignored) {}
         }
@@ -295,6 +321,8 @@ public class AlarmService extends Service {
     }
 
     private void stopRinging() {
+        volumeHandler.removeCallbacks(fallback);
+        waiting=null;
         stopPlayer();
         if (vibrator != null) vibrator.cancel();
         vibrator = null;
@@ -309,6 +337,7 @@ public class AlarmService extends Service {
     }
 
     @Override public void onDestroy() {
+        if(running==this) running=null;
         stopRinging();
         super.onDestroy();
     }

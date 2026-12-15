@@ -53,6 +53,8 @@ public class EditAlarmActivity extends Activity {
     private String soundUri = "";
     private String soundName = "System alarm";
     private Button soundButton;
+    private Switch egg;
+    private static final int PICK_VIDEO=641;
 
     private EditText minutesField;
     private Switch snoozeEnabled;
@@ -221,6 +223,23 @@ public class EditAlarmActivity extends Activity {
         soundButton.setOnClickListener(v->chooseSound());
         updateSoundText();
         root.addView(soundButton,new LinearLayout.LayoutParams(-1,Ui.dp(this,56)));
+        if(WakeStats.prefs(this).getBoolean("egg_visible",false)) {
+            egg=new Switch(this);
+            egg.setText("Easter egg");
+            egg.setTextColor(Ui.text(this));
+            egg.setShowText(false);
+            egg.setChecked(alarm.showVideo(this));
+            egg.setOnClickListener(v->{
+                if(!egg.isChecked()) { alarm.videoUri=""; return; }
+                egg.setChecked(false);
+                Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("video/*").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(choose,PICK_VIDEO); }
+                catch(android.content.ActivityNotFoundException ex) { Toast.makeText(this,R.string.video_error,Toast.LENGTH_SHORT).show(); }
+            });
+            root.addView(egg,-1,Ui.dp(this,54));
+        }
 
         section(root,getString(R.string.volume));
         LinearLayout volumeCard = card();
@@ -956,6 +975,17 @@ public class EditAlarmActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PICK_VIDEO) {
+            if(egg==null || resultCode!=RESULT_OK || data==null || data.getData()==null) return;
+            Uri file=data.getData();
+            if(!"content".equals(file.getScheme())) return;
+            try {
+                getContentResolver().takePersistableUriPermission(file,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                alarm.videoUri=file.toString();
+                egg.setChecked(true);
+            } catch(SecurityException ex) { Toast.makeText(this,R.string.video_error,Toast.LENGTH_SHORT).show(); }
+            return;
+        }
         if(requestCode==REQ_AUDIO && resultCode==RESULT_OK && data!=null && data.getData()!=null){
             Uri uri=data.getData();
             try { getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION); }

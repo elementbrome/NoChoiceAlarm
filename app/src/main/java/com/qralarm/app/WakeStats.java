@@ -137,16 +137,40 @@ final class WakeStats {
         int[] values={p.getInt("days",0),best,best,p.getInt("mode2",0),p.getInt("mode4",0),
                 p.getInt("memory",0),p.getInt("speed",0),(p.getInt("seen",0)&255)==255?1:0,
                 p.getInt("triple",0),p.getInt("clean",0),smiles,p.getInt("faceBest",0),
-                p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1};
-        for(int i=0;i<values.length-1;i++) if(values[i]<WakeRules.TARGETS[i]) values[values.length-1]=0;
+                p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1,p.getBoolean("egg_won",false)?1:0};
+        for(int i=0;i<16;i++) if(values[i]<WakeRules.TARGETS[i]) values[16]=0;
         return values;
     }
 
     static void clock(Context c,TextView text) {
         int id=prefs(c).getInt(key(c,"clock"),0);
         if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(visibleDays(c))) return;
-        String[] families={"sans-serif","monospace","serif","sans-serif-condensed","sans-serif-black"};
-        text.setTypeface(android.graphics.Typeface.create(families[id],android.graphics.Typeface.NORMAL));
+        styleTime(c,text,id);
+    }
+
+    private static void styleTime(Context c,TextView t,int id) {
+        String[] families={"sans-serif-medium","monospace","serif","sans-serif-condensed","sans-serif-black",
+                "monospace","sans-serif-black","serif","sans-serif-condensed","sans-serif-black"};
+        t.setTypeface(android.graphics.Typeface.create(families[id],switch(id) {
+            case 0,5,9 -> android.graphics.Typeface.BOLD;
+            case 6,7 -> android.graphics.Typeface.BOLD_ITALIC;
+            default -> android.graphics.Typeface.NORMAL;
+        }));
+        t.setLetterSpacing(id==8?.10f:id>=5?-.03f:0);
+        if(id==5) {
+            t.setTextColor(Ui.isDark(c)?0xff63ffd7:0xff006354);
+            t.setShadowLayer(Ui.dp(c,5),0,0,0x8830dfbf);
+        } else if(id==6) {
+            t.setShadowLayer(1,Ui.dp(c,2),Ui.dp(c,2),0x99ed4e87);
+        } else if(id==8) {
+            t.setTypeface(android.graphics.Typeface.create("sans-serif-thin",0));
+        } else if(id==9) {
+            android.text.SpannableString value=new android.text.SpannableString(t.getText());
+            int[] colors=Ui.isDark(c)?new int[]{0xffff8fa3,0xffffda78,0xff64e6ca,0xff8fc7ff,0xffd5acff}
+                    :new int[]{0xffb61a55,0xff974708,0xff006456,0xff2452ae,0xff763399};
+            for(int i=0;i<value.length();i++) value.setSpan(new android.text.style.ForegroundColorSpan(colors[i%5]),i,i+1,33);
+            t.setText(value);
+        }
     }
 
     static android.graphics.drawable.GradientDrawable swatch(Context c, int id) {
@@ -173,7 +197,7 @@ final class WakeStats {
         LinearLayout items=new LinearLayout(c);
         strip.addView(items);
         root.addView(strip,new LinearLayout.LayoutParams(-1,-2));
-        String[] families={"sans-serif","monospace","serif","sans-serif-condensed","sans-serif-black"};
+
         for(int i=0;i<gates.length;i++) {
             int id=i;
             boolean ok=WakeRules.level(visibleDays(c))>=gates[i];
@@ -190,13 +214,21 @@ final class WakeStats {
                 cell.addView(paint,Ui.dp(c,60),Ui.dp(c,26));
             } else {
                 TextView time=Ui.text(c,"07:30",20,Ui.text(c),true);
-                time.setTypeface(android.graphics.Typeface.create(families[i],0));
+                styleTime(c,time,i);
                 cell.addView(time);
             }
             TextView label=Ui.text(c,names[i],13,Ui.text(c),true);
             label.setPadding(0,Ui.dp(c,7),0,0);
             cell.addView(label);
             cell.addView(Ui.text(c,current?"✓":ok?"·":c.getString(R.string.palette_locked,gates[i]),12,Ui.muted(c),false));
+            for(int k=0;k<cell.getChildCount();k++) {
+                android.view.View child=cell.getChildAt(k);
+                if(child instanceof TextView text) {
+                    text.setGravity(Gravity.CENTER);
+                    text.setIncludeFontPadding(false);
+                    text.setMinHeight(Ui.dp(c,k==0?30:24));
+                }
+            }
             cell.setSelected(current);
             cell.setEnabled(ok);
             if(ok && !current) cell.setOnClickListener(v->{

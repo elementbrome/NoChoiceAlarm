@@ -50,10 +50,10 @@
         <item>FONTAINE</item>
     </string-array>
     <string-array name="angles">
-        <item>↑ Bord gauche</item>
-        <item>↑ Bord droit</item>
-        <item>↑ Bord supérieur</item>
-        <item>↑ Bord inférieur</item>
+        <item>Bord gauche vers le haut</item>
+        <item>Bord droit vers le haut</item>
+        <item>Bord supérieur vers le haut</item>
+        <item>Bord inférieur vers le haut</item>
     </string-array>
     <string-array name="expressions">
         <item>Ouvre les deux yeux</item>
@@ -70,6 +70,11 @@
         <item>Sérif</item>
         <item>Compacte</item>
         <item>Grasse</item>
+        <item>Néon</item>
+        <item>Turbo</item>
+        <item>Manuscrit</item>
+        <item>Orbite</item>
+        <item>Confettis</item>
     </string-array>
     <string-array name="medals">
         <item>🥉 Bronze</item>
@@ -103,6 +108,7 @@
         <item>🥶 Poker Face</item>
         <item>🌞 Rayon de soleil</item>
         <item>👑 Légende</item>
+        <item>🥚 Easter egg</item>
     </string-array>
     <string-array name="hints">
         <item>Gagne un point</item>
@@ -122,6 +128,7 @@
         <item>Séries de 7 gestes sans erreur enregistrée</item>
         <item>Jours différents avec sourire</item>
         <item>Obtiens tous les autres titres</item>
+        <item>Découvre la surprise pendant un vrai réveil</item>
     </string-array>
     <string name="pick_ink">Quelle couleur d’encre ?   %1$d / %2$d</string>
     <string name="try_ink">Encore un essai · regarde la couleur</string>
@@ -134,8 +141,6 @@
     <string name="admin_off">Ta progression réelle est rétablie</string>
     <string name="secret">Badge mystère</string>
     <string name="default_trophy">Trophée par défaut</string>
-    <string name="equip">Afficher sur l’accueil</string>
-    <string name="equipped">Sur l’accueil ✓</string>
     <string-array name="game_levels">
         <item>2 rotations</item>
         <item>4 rotations</item>
@@ -150,4 +155,6 @@
         <item>4 gestes</item>
         <item>7 gestes</item>
     </string-array>
+    <string name="video_error">Vidéo inaccessible</string>
+    <string name="continue_swipe">Glisser pour continuer</string>
 </resources>

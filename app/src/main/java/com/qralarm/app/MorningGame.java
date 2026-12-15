@@ -45,7 +45,10 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         addView(area,-1,-2);
         rescue=button(a.getString(R.string.alternative),this::useAlternative);
         rescue.setVisibility(GONE);
-        addView(rescue,-1,-2);
+        LayoutParams fallbackSize=new LayoutParams(-1,-2);
+        fallbackSize.topMargin=Ui.dp(a,20);
+        rescue.setElevation(0);
+        addView(rescue,fallbackSize);
         if (mode==AlarmModel.ROTATION) {
             total=2+2*rank;
             direction();
@@ -182,7 +185,9 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         phone.setRotation(angle==0 ? 90 : 0);
         phone.animate().rotation(angle).setDuration(480).start();
         TextView step=Ui.chip(host,(count+1)+" / "+total);
-        area.addView(step);
+        LayoutParams counter=new LayoutParams(-2,-2);
+        counter.topMargin=Ui.dp(host,10);
+        area.addView(step,counter);
         since=0;
     }
 

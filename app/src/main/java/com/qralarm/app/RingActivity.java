@@ -50,6 +50,67 @@ public class RingActivity extends Activity {
     private String mathExpression;
     private int mathAnswer = Integer.MIN_VALUE;
     private TextView infoView;
+    private android.widget.VideoView intro;
+    private boolean videoStarted;
+    private void endIntro(boolean swiped) {
+        if(intro==null) return;
+        android.widget.VideoView old=intro;
+        intro=null;
+        old.stopPlayback();
+        boolean resumedSound=AlarmService.videoReady(alarmId,testMode,false);
+        if(swiped && resumedSound && videoStarted && !testMode && !WakeStats.preview(this)) {
+            android.content.SharedPreferences prefs=WakeStats.prefs(this);
+            if(!prefs.getBoolean("egg_won",false)) {
+                prefs.edit().putBoolean("egg_won",true).apply();
+                Toast.makeText(this,"🥚 Easter egg",Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void videoStage() {
+        pauseChallenges();
+        game=null; board=null; light=null; memoryStart=null;
+        LinearLayout root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.BLACK);
+        android.widget.FrameLayout stage=new android.widget.FrameLayout(this);
+        root.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        android.widget.VideoView video=new android.widget.VideoView(this);
+        intro=video;
+        videoStarted=false;
+        stage.addView(video,new android.widget.FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+        SwipeToDismissView swipe=new SwipeToDismissView(this,R.string.continue_swipe);
+        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,Ui.dp(this,64));
+        size.setMargins(Ui.dp(this,20),Ui.dp(this,18),Ui.dp(this,20),Ui.dp(this,44));
+        root.addView(swipe,size);
+        swipe.setListener(()->{
+            if(intro!=video) return;
+            endIntro(true);
+            showCurrentStage();
+        });
+        setContentView(root);
+        Runnable failed=()->{
+            if(intro!=video) return;
+            endIntro(false);
+            showCurrentStage();
+        };
+        video.setAudioFocusRequest(android.media.AudioManager.AUDIOFOCUS_NONE);
+        video.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
+        video.setOnErrorListener((mp,what,extra)->{failed.run();return true;});
+        video.setOnPreparedListener(mp->{
+            if(intro!=video) return;
+            if(!AlarmService.videoReady(alarmId,testMode,true)) {failed.run();return;}
+            mp.setLooping(true);
+            float volume=Math.max(0,Math.min(100,alarm.volumePercent))/100f;
+            mp.setVolume(volume,volume);
+            video.start();
+            videoStarted=true;
+        });
+        video.postDelayed(()->{if(!videoStarted) failed.run();},5200);
+        try { video.setVideoURI(android.net.Uri.parse(alarm.videoUri)); }
+        catch(RuntimeException ex) {failed.run();}
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -65,6 +126,7 @@ public class RingActivity extends Activity {
     }
 
     private void loadAlarmAndShow(Bundle b) {
+        endIntro(false);
         alarmId = getIntent().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1);
         testMode = getIntent().getBooleanExtra(AlarmService.EXTRA_TEST, false);
         String json = getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON);
@@ -101,7 +163,8 @@ public class RingActivity extends Activity {
             mathExpression = null;
             mathAnswer = Integer.MIN_VALUE;
         }
-        showCurrentStage();
+        if(b==null && !reminder && alarm.showVideo(this)) videoStage();
+        else showCurrentStage();
     }
 
     private void pauseChallenges() {
@@ -112,6 +175,10 @@ public class RingActivity extends Activity {
 
     @Override protected void onPause() {
         resumed = false;
+        if(intro!=null) {
+            endIntro(false);
+            if(!isFinishing()) showCurrentStage();
+        }
         pauseChallenges();
         super.onPause();
     }

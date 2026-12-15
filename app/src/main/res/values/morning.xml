@@ -50,10 +50,10 @@
         <item>TREASURE</item>
     </string-array>
     <string-array name="angles">
-        <item>↑ Left edge</item>
-        <item>↑ Right edge</item>
-        <item>↑ Top edge</item>
-        <item>↑ Bottom edge</item>
+        <item>Left edge up</item>
+        <item>Right edge up</item>
+        <item>Top edge up</item>
+        <item>Bottom edge up</item>
     </string-array>
     <string-array name="expressions">
         <item>Open both eyes</item>
@@ -70,6 +70,11 @@
         <item>Serif</item>
         <item>Compact</item>
         <item>Bold</item>
+        <item>Neon</item>
+        <item>Turbo</item>
+        <item>Script</item>
+        <item>Orbit</item>
+        <item>Confetti</item>
     </string-array>
     <string-array name="medals">
         <item>🥉 Bronze</item>
@@ -103,6 +108,7 @@
         <item>🥶 Poker face</item>
         <item>🌞 Sunshine</item>
         <item>👑 Legend</item>
+        <item>🥚 Easter egg</item>
     </string-array>
     <string-array name="hints">
         <item>Earn a point</item>
@@ -122,6 +128,7 @@
         <item>Seven gestures without recorded errors</item>
         <item>Different days with a smile</item>
         <item>Collect every other title</item>
+        <item>Discover the surprise during a real alarm</item>
     </string-array>
     <string name="pick_ink">Which ink?   %1$d / %2$d</string>
     <string name="try_ink">Try again · match the color</string>
@@ -134,8 +141,6 @@
     <string name="admin_off">Your progress is restored</string>
     <string name="secret">Hidden badge</string>
     <string name="default_trophy">Default trophy</string>
-    <string name="equip">Use on home screen</string>
-    <string name="equipped">On home screen ✓</string>
     <string-array name="game_levels">
         <item>2 turns</item>
         <item>4 turns</item>
@@ -150,4 +155,6 @@
         <item>4 gestures</item>
         <item>7 gestures</item>
     </string-array>
+    <string name="video_error">Video unavailable</string>
+    <string name="continue_swipe">Swipe to continue</string>
 </resources>

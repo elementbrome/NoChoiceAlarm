@@ -191,10 +191,8 @@ public final class ProgressActivity extends Activity {
         box.addView(grid,-1,-2);
         TextView name=line(box,"",17,true);
         TextView detail=line(box,"",14,false);
-        TextView equip=line(box,"",15,true);
-        equip.setGravity(Gravity.CENTER);
-        equip.setMinHeight(dp(50));
-        equip.setBackground(Ui.outlined(Ui.surface2(this),Ui.accent(this),14,this));
+        name.setGravity(Gravity.CENTER);
+        detail.setGravity(Gravity.CENTER);
         int[] chosen={WakeStats.title(this)};
         TextView[] cells=new TextView[scores.length+1];
         LinearLayout row=null;
@@ -219,19 +217,15 @@ public final class ProgressActivity extends Activity {
                 name.setText(id<0?getString(R.string.default_trophy):won?names[id]:getString(R.string.secret));
                 detail.setText(id<0?"":hints[id]+"  ·  "+Math.min(scores[id],WakeRules.TARGETS[id])+" / "+WakeRules.TARGETS[id]);
                 detail.setVisibility(id<0?View.GONE:View.VISIBLE);
-                equip.setVisibility(won?View.VISIBLE:View.GONE);
-                equip.setText(id==chosen[0]?R.string.equipped:R.string.equip);
-                equip.setEnabled(id!=chosen[0]);
+                if(won && id!=chosen[0]) {
+                    stats.edit().putInt(WakeStats.key(this,"title"),id).apply();
+                    chosen[0]=id;
+                }
                 for(int n=0;n<cells.length;n++) {
                     cells[n].setSelected(n==chosen[0]+1);
                     cells[n].setBackground(Ui.outlined(n==id+1?Ui.surfaceActive(this):Ui.surface2(this),
                             n==chosen[0]+1?Ui.accent(this):Ui.stroke(this),14,this));
                 }
-                equip.setOnClickListener(x->{
-                    stats.edit().putInt(WakeStats.key(this,"title"),id).apply();
-                    chosen[0]=id;
-                    tile.performClick();
-                });
             });
         }
         cells[chosen[0]+1].performClick();
@@ -243,6 +237,7 @@ public final class ProgressActivity extends Activity {
         android.widget.HorizontalScrollView rail=new android.widget.HorizontalScrollView(this);
         rail.setHorizontalScrollBarEnabled(false);
         LinearLayout steps=new LinearLayout(this);
+        steps.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         rail.addView(steps);
         box.addView(rail,-1,-2);
         int focus=Math.min(level+1,WakeRules.MAX_LEVEL);
@@ -250,7 +245,7 @@ public final class ProgressActivity extends Activity {
             boolean won=n<=level;
             LinearLayout cell=column();
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            steps.addView(cell,0,new LinearLayout.LayoutParams(dp(144),-1));
+            steps.addView(cell,new LinearLayout.LayoutParams(dp(144),-1));
             android.widget.FrameLayout node=new android.widget.FrameLayout(this);
             View connector=new View(this);
             connector.setBackgroundColor(won?Ui.accent(this):Ui.stroke(this));
@@ -267,21 +262,30 @@ public final class ProgressActivity extends Activity {
                     n==focus?Ui.accent(this):Ui.stroke(this),16,this));
             prize.setMinimumHeight(dp(116));
             cell.addView(prize,dp(136),-2);
-            line(prize,getString(R.string.stats_level,n),11,true);
+            line(prize,getString(R.string.stats_level,n),11,true).setGravity(Gravity.CENTER);
+            View sample=new View(this);
+            prize.addView(sample,dp(48),dp(16));
             for(int i=1;i<WakeRules.PALETTE_LEVEL.length;i++) if(WakeRules.PALETTE_LEVEL[i]==n) {
-                View sample=new View(this);
                 sample.setBackground(WakeStats.swatch(this,i));
-                prize.addView(sample,dp(48),dp(16));
             }
             TextView reward=line(prize,WakeStats.prize(this,n),15,true);
             reward.setGravity(Gravity.CENTER);
-            line(prize,WakeRules.GOALS[n]+" pts",13,false);
+            line(prize,WakeRules.GOALS[n]+" pts",13,false).setGravity(Gravity.CENTER);
             if(n==focus) rail.post(()->{
                 rail.scrollTo(cell.getLeft()-(rail.getWidth()-cell.getWidth())/2,0);
                 Ui.pop(dot);
             });
         }
-        TextView open=line(box,getString(R.string.choose_palette),15,true);
+        android.widget.Button open=new android.widget.Button(this);
+        open.setText(R.string.choose_palette);
+        open.setAllCaps(false);
+        open.setTextColor(Color.WHITE);
+        open.setTextSize(15);
+        open.setPadding(dp(12),dp(10),dp(12),dp(10));
+        open.setBackground(Ui.gradient(16,this));
+        LinearLayout.LayoutParams buttonSize=new LinearLayout.LayoutParams(-1,-2);
+        buttonSize.topMargin=dp(18);
+        box.addView(open,buttonSize);
         open.setMinHeight(dp(50));
         open.setGravity(Gravity.CENTER);
         open.setOnClickListener(v->startActivity(new Intent(this,SettingsActivity.class)));
