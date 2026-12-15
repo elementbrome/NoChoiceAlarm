@@ -42,8 +42,9 @@ jobs:
         run: |
           javac -d build/draw-tests app/src/main/java/com/qralarm/app/DrawShapes.java tests/DrawShapesTest.java
           java -cp build/draw-tests com.qralarm.app.DrawShapesTest
-          javac -d build/wake-tests app/src/main/java/com/qralarm/app/WakeRules.java tests/WakeRulesTest.java
+          javac -d build/wake-tests app/src/main/java/com/qralarm/app/WakeRules.java app/src/main/java/com/qralarm/app/Expression.java tests/WakeRulesTest.java tests/ExpressionTest.java
           java -ea -cp build/wake-tests com.qralarm.app.WakeRulesTest
+          java -ea -cp build/wake-tests com.qralarm.app.ExpressionTest
 
       - name: Check signing secrets
         shell: bash

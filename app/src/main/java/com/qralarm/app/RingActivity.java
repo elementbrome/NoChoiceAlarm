@@ -214,6 +214,7 @@ public class RingActivity extends Activity {
             lightDone = true;
             showCurrentStage();
         }, () -> {
+            abandoned = true;
             fallback = true;
             showCurrentStage();
         });

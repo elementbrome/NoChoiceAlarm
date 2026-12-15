@@ -43,16 +43,7 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         area.setOrientation(VERTICAL);
         area.setGravity(Gravity.CENTER);
         addView(area,-1,-2);
-        rescue=button(a.getString(R.string.alternative),()->{
-            if (backup || ended) return;
-            stop();
-            backup=true;
-            rescue.setVisibility(GONE);
-            area.removeAllViews();
-            prompt.setText(R.string.stroop_help);
-            count=0; total=3; target=-1;
-            stroop();
-        });
+        rescue=button(a.getString(R.string.alternative),this::useAlternative);
         rescue.setVisibility(GONE);
         addView(rescue,-1,-2);
         if (mode==AlarmModel.ROTATION) {
@@ -67,6 +58,19 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         } else {
             camera=new SmileCamera(a,area,prompt,bar,rank,()->complete(false),this::unavailable);
         }
+    }
+
+    private void useAlternative() {
+        if (backup || ended) return;
+        stop();
+        backup=true;
+        rescue.setVisibility(GONE);
+        bar.setProgress(0);
+        TextView hint=Ui.text(host,host.getString(R.string.stroop_help),16,Ui.text(host),true);
+        hint.setGravity(Gravity.CENTER);
+        addView(hint,1);
+        count=0; total=3; target=-1;
+        stroop();
     }
 
     private Button button(String text, Runnable click) {
@@ -161,7 +165,7 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
     @Override public void onSensorChanged(SensorEvent event) {
         if (!active || ended || backup) return;
         float x=event.values[0], y=event.values[1];
-        float axis=new float[]{x,-x,y,-y}[target];
+        float axis=switch(target) {case 0 -> x; case 1 -> -x; case 2 -> y; default -> -y;};
         if (axis<7.8f || Math.abs(target<2 ? y:x)>4) { since=0; return; }
         if (since==0) since=event.timestamp;
         if (event.timestamp-since>=450000000L && advance()) direction();

@@ -94,7 +94,15 @@ final class WakeStats {
                     : c.getString(R.string.point_earned, days);
             Toast.makeText(c, message, Toast.LENGTH_LONG).show();
         }
+        int[] before = achievements(p);
         edit.apply();
+        int[] after = achievements(p);
+        for (int i=after.length-1;i>=0;i--) {
+            if (before[i]<WakeRules.TARGETS[i] && after[i]>=WakeRules.TARGETS[i]) {
+                Toast.makeText(c,c.getResources().getStringArray(R.array.titles)[i],Toast.LENGTH_LONG).show();
+                break;
+            }
+        }
     }
 
     static String prize(Context c,int level) {
