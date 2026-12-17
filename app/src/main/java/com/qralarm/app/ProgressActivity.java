@@ -177,7 +177,7 @@ public final class ProgressActivity extends Activity {
         line(historyCard,getString(R.string.tracking),13,false);
     }
 
-    private void collection() {
+    LinearLayout collection() {
         int[] scores=WakeStats.achievements(stats);
         String[] names=getResources().getStringArray(R.array.titles);
         String[] hints=getResources().getStringArray(R.array.hints);
@@ -186,20 +186,24 @@ public final class ProgressActivity extends Activity {
         for(int i=0;i<scores.length;i++) if(preview || scores[i]>=WakeRules.TARGETS[i]) unlocked++;
         LinearLayout box=card(false);
         line(box,getString(R.string.collection)+"   "+unlocked+"/"+scores.length,18,true);
-        line(box,getString(R.string.wear),14,false);
+        TextView hint=line(box,getString(R.string.wear),14,false);
+        hint.setPadding(0,dp(6),0,dp(16));
+        hint.setLineSpacing(dp(3),1);
         LinearLayout grid=column();
         box.addView(grid,-1,-2);
         TextView name=line(box,"",17,true);
+        name.setPadding(0,dp(16),0,dp(4));
         TextView detail=line(box,"",14,false);
         name.setGravity(Gravity.CENTER);
         detail.setGravity(Gravity.CENTER);
         int[] chosen={WakeStats.title(this)};
         TextView[] cells=new TextView[scores.length+1];
+        int columns=getResources().getConfiguration().screenWidthDp<350?4:5;
         LinearLayout row=null;
         for(int i=0;i<cells.length;i++) {
             int id=i-1;
             boolean won=id<0 || preview || scores[id]>=WakeRules.TARGETS[id];
-            if(i%5==0) {
+            if(i%columns==0) {
                 row=new LinearLayout(this);
                 grid.addView(row,-1,-2);
             }
@@ -209,8 +213,8 @@ public final class ProgressActivity extends Activity {
             tile.setAlpha(won?1:.58f);
             tile.setContentDescription(id<0?getString(R.string.default_trophy):won?names[id]:hints[id]);
             LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,dp(51),1);
-            spec.setMargins(dp(2),dp(3),dp(2),dp(3));
-            row.setWeightSum(5);
+            spec.setMargins(dp(3),dp(4),dp(3),dp(4));
+            row.setWeightSum(columns);
             row.addView(tile,spec);
             tile.setOnClickListener(v->{
                 Ui.pop(tile);
@@ -229,6 +233,7 @@ public final class ProgressActivity extends Activity {
             });
         }
         cells[chosen[0]+1].performClick();
+        return box;
     }
 
     private void timeline(int level) {
@@ -240,7 +245,9 @@ public final class ProgressActivity extends Activity {
         steps.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         rail.addView(steps);
         box.addView(rail,-1,-2);
-        line(box,getString(R.string.reward_tip),14,false);
+        TextView tip=line(box,getString(R.string.reward_tip),14,false);
+        tip.setPadding(0,dp(16),0,dp(2));
+        tip.setLineSpacing(dp(3),1);
         int focus=getIntent().getIntExtra("focus",Math.min(level+1,WakeRules.MAX_LEVEL));
         int targetType=getIntent().getIntExtra("focus_type",-1);
         for(int n=0;n<=WakeRules.MAX_LEVEL;n++) {
@@ -295,13 +302,11 @@ public final class ProgressActivity extends Activity {
         if(type==5) WakeStats.styleTime(this,preview,id);
         TextView reward=line(prize,Unlocks.name(this,type,id),15,true);
         reward.setGravity(Gravity.CENTER);
-        reward.setMinLines(3);
-        TextView state=line(prize,won?getString(type==3?R.string.reward_sound:active?R.string.reward_on:R.string.reward_use):"🔒 "+WakeRules.GOALS[n]+" pts",13,true);
-        state.setGravity(Gravity.CENTER);
-        state.setMinHeight(dp(40));
-        state.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
-        state.setTextColor(active?Color.WHITE:Ui.text(this));
-        state.setBackground(active?Ui.gradient(12,this):Ui.rounded(Ui.surface(this),12,this));
+        reward.setMinLines(2);
+        if(!won) {
+            TextView threshold=line(prize,"🔒  "+WakeRules.GOALS[n]+" pts",13,false);
+            threshold.setGravity(Gravity.CENTER);
+        }
         prize.setSelected(active);
         if(type!=3) prize.setOnClickListener(v->showOptions(type,id));
         return cell;
@@ -379,14 +384,14 @@ public final class ProgressActivity extends Activity {
             String requirement=gate==0?getString(R.string.included):getString(R.string.stats_level,gate);
             line(labels,requirement+(unlocked?"":"  ·  "+WakeRules.GOALS[gate]+" pts"),12,false);
             TextView status=Ui.text(this,!unlocked?"🔒":active?"✓":"○",20,
-                    active?Ui.accent(this):Ui.muted(this),true);
+                    active?Ui.activeRepeatText(this):Ui.muted(this),true);
             status.setGravity(Gravity.CENTER);
             status.setContentDescription(!unlocked?getString(R.string.palette_locked,gate):
                     getString(active?R.string.reward_on:R.string.reward_unlocked));
             row.addView(status,dp(30),-2);
             row.setSelected(active);
             row.setEnabled(unlocked);
-            if(active && id!=0) line(labels,getString(R.string.reward_off),13,true).setTextColor(Ui.accent(this));
+            if(active && id!=0) line(labels,getString(R.string.reward_off),13,true).setTextColor(Ui.activeRepeatText(this));
             if(unlocked) row.setOnClickListener(v->{
                 dialog.dismiss();
                 if(active && id==0) return;

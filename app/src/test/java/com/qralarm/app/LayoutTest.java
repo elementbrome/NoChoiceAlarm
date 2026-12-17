@@ -55,6 +55,11 @@ public class LayoutTest {
         LinearLayout row=new LinearLayout(activity);
         for(int t=1;t<6;t++) row.addView(activity.rewardCell(Unlocks.LEVELS[t][2],t,2,true),160,-2);
         draw(row,800,"rewards");
+        LinearLayout achievements=activity.collection();
+        LinearLayout wrapper=new LinearLayout(activity);
+        ((ViewGroup)achievements.getParent()).removeView(achievements);
+        wrapper.addView(achievements);
+        draw(wrapper,284,"achievements");
         WakeStats.prefs(c).edit().putInt("days",45).apply();
         for(int t:new int[]{1,2,4,5}) {
             LinearLayout options=activity.optionRows(t,1,new android.app.Dialog(activity));
@@ -69,6 +74,21 @@ public class LayoutTest {
             WakeStats.prefs(c).edit().putInt("days",WakeRules.GOALS[level]).apply();
             assertEquals(7+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0),BuiltInSounds.availableCount(c));
             assertNotNull(WakeStats.prize(c,level));
+        }
+    }
+
+    @Test public void paletteContrast() {
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        for(String theme:new String[]{AppSettings.THEME_LIGHT,AppSettings.THEME_DARK}) {
+            AppSettings.setThemeMode(c,theme);
+            java.util.Set<Integer> backgrounds=new java.util.HashSet<>();
+            for(int id=0;id<WakeRules.PALETTE_LEVEL.length;id++) {
+                WakeStats.prefs(c).edit().putInt("days",1000).putInt("palette",id).apply();
+                int bg=Ui.surfaceActive(c);
+                assertTrue(backgrounds.add(bg));
+                double a=Color.luminance(bg)+.05,b=Color.luminance(Ui.activeRepeatText(c))+.05;
+                assertTrue("palette "+id, Math.max(a,b)/Math.min(a,b)>=4.5);
+            }
         }
     }
 
@@ -117,6 +137,8 @@ public class LayoutTest {
         adapter.setItems(Arrays.asList(b,a));
         assertEquals(9,adapter.getItem(0).id);
         draw(adapter.getView(0,null,new ListView(c)),width,"card");
+        WakeStats.prefs(c).edit().putInt("palette",dark?1:6).apply();
+        draw(adapter.getView(0,null,new ListView(c)),width,"palette");
         for(int rank=0;rank<3;rank++) {
             MorningGame game=new MorningGame(c,AlarmModel.STROOP,rank,()->{},ignored->{});
             draw(game,width-56,"stroop-"+rank);

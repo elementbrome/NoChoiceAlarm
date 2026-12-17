@@ -20,7 +20,7 @@
     <string name="legend">Vert · sans rappel   Orange · rappel   Rouge · abandon   Gris · sans données</string>
     <string name="tracking">Touche une case pour voir le détail. Le suivi détaillé commence avec cette version.</string>
     <string name="roadmap">Récompenses par niveau</string>
-    <string name="collection">Succès secrets</string>
+    <string name="collection">Succès</string>
     <string name="wear">Touche un badge pour le découvrir et remplacer le trophée sur l’accueil.</string>
     <string-array name="inks">
         <item>Rouge</item>

@@ -52,7 +52,7 @@ public class SwipeToDismissView extends View {
         borderPaint.setStrokeWidth(Ui.dpF(context, 1.5f));
         borderPaint.setColor(Ui.stroke(context));
 
-        progressPaint.setColor(0x3300B09B);
+        progressPaint.setColor((Ui.accent(getContext()) & 0x00ffffff) | 0x33000000);
         thumbPaint.setColor(startColor);
 
         arrowPaint.setColor(Color.WHITE);

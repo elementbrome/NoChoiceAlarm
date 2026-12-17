@@ -19,7 +19,6 @@ public final class Ui {
     public static final int BG = Color.rgb(10, 12, 17);
     public static final int SURFACE = Color.rgb(22, 25, 33);
     public static final int SURFACE_2 = Color.rgb(31, 35, 45);
-    public static final int SURFACE_ACTIVE = Color.rgb(18, 34, 31);
     public static final int TEXT = Color.rgb(244, 246, 251);
     public static final int MUTED = Color.rgb(158, 164, 178);
     public static final int ACCENT_START = Color.rgb(0, 176, 155); // #00B09B
@@ -35,7 +34,6 @@ public final class Ui {
     private static final int BG_LIGHT = Color.rgb(244, 246, 250);
     private static final int SURFACE_LIGHT = Color.rgb(255, 255, 255);
     private static final int SURFACE_2_LIGHT = Color.rgb(232, 236, 244);
-    private static final int SURFACE_ACTIVE_LIGHT = Color.rgb(226, 245, 241);
     private static final int TEXT_LIGHT = Color.rgb(18, 22, 34);
     private static final int MUTED_LIGHT = Color.rgb(93, 101, 117);
     private static final int STROKE_LIGHT = Color.rgb(208, 215, 227);
@@ -62,11 +60,29 @@ public final class Ui {
     public static int bg(Context c) { return isDark(c) ? BG : BG_LIGHT; }
     public static int surface(Context c) { return isDark(c) ? SURFACE : SURFACE_LIGHT; }
     public static int surface2(Context c) { return isDark(c) ? SURFACE_2 : SURFACE_2_LIGHT; }
-    public static int surfaceActive(Context c) { return isDark(c) ? SURFACE_ACTIVE : SURFACE_ACTIVE_LIGHT; }
+    private static int mix(int base,int tint,float amount) {
+        float keep=1f-amount;
+        return Color.rgb(Math.round(Color.red(base)*keep+Color.red(tint)*amount),
+                Math.round(Color.green(base)*keep+Color.green(tint)*amount),
+                Math.round(Color.blue(base)*keep+Color.blue(tint)*amount));
+    }
+
+    public static int surfaceActive(Context c) {
+        return mix(surface(c),accent(c),isDark(c)?.20f:.11f);
+    }
+
+    static void tintSwitch(android.widget.Switch sw) {
+        Context c=sw.getContext();
+        int[][] states={{android.R.attr.state_checked},{}};
+        sw.setThumbTintList(new android.content.res.ColorStateList(states,
+                new int[]{activeRepeatText(c),muted(c)}));
+        sw.setTrackTintList(new android.content.res.ColorStateList(states,
+                new int[]{mix(surface(c),accent(c),.48f),stroke(c)}));
+    }
     public static int text(Context c) { return isDark(c) ? TEXT : TEXT_LIGHT; }
     public static int muted(Context c) { return isDark(c) ? MUTED : MUTED_LIGHT; }
     public static int disabledText(Context c) { return isDark(c) ? 0xFF777C89 : 0xFF9AA1B0; }
-    public static int activeRepeatText(Context c) { return isDark(c) ? 0xFFB9E6A4 : 0xFF007A68; }
+    public static int activeRepeatText(Context c) { return mix(accent(c),text(c),isDark(c)?.58f:.38f); }
     public static int stroke(Context c) { return isDark(c) ? STROKE : STROKE_LIGHT; }
     public static int warningBg(Context c) { return isDark(c) ? WARNING_BG : WARNING_BG_LIGHT; }
     public static int warningText(Context c) { return isDark(c) ? WARNING_TEXT : WARNING_TEXT_LIGHT; }

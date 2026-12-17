@@ -32,6 +32,7 @@ final class GlobalOptions {
 
     private void toggle(String key,int title,int hint,LinearLayout details) {
         Switch sw=new Switch(c);
+        Ui.tintSwitch(sw);
         sw.setText(title);
         sw.setTextSize(16);
         sw.setTextColor(Ui.text(c));

@@ -20,7 +20,7 @@
     <string name="legend">Green · no reminder   Orange · reminder   Red · skipped   Grey · no data</string>
     <string name="tracking">Tap a square for details. Detailed tracking starts with this version.</string>
     <string name="roadmap">Level rewards</string>
-    <string name="collection">Secret badges</string>
+    <string name="collection">Achievements</string>
     <string name="wear">Explore the badges. Choose one to replace the trophy on your home screen.</string>
     <string-array name="inks">
         <item>Red</item>

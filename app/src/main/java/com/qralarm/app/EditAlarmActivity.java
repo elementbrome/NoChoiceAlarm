@@ -273,6 +273,7 @@ public class EditAlarmActivity extends Activity {
         vibrationCard.setBackground(Ui.rounded(Ui.surface(this),16,this));
         vibrationCard.addView(Ui.text(this,getString(R.string.vibrate_during_alarm),16,Ui.text(this),true),new LinearLayout.LayoutParams(0,-2,1f));
         vibrationSwitch = new Switch(this);
+        Ui.tintSwitch(vibrationSwitch);
         vibrationSwitch.setChecked(alarm.vibrationEnabled);
         vibrationCard.addView(vibrationSwitch,new LinearLayout.LayoutParams(-2,-2));
         root.addView(vibrationCard,new LinearLayout.LayoutParams(-1,Ui.dp(this,62)));
@@ -360,6 +361,7 @@ public class EditAlarmActivity extends Activity {
 
         section(root,getString(R.string.snooze));
         snoozeEnabled = new Switch(this);
+        Ui.tintSwitch(snoozeEnabled);
         snoozeEnabled.setText(R.string.enable_reminder);
         snoozeEnabled.setTextColor(Ui.text(this));
         snoozeEnabled.setChecked(alarm.snoozeMinutes > 0);

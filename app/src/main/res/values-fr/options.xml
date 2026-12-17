@@ -28,9 +28,7 @@
     <string name="reward_on">Activé</string>
     <string name="included">Inclus</string>
     <string name="group_save">Enregistrer</string>
-    <string name="reward_use">Choisir</string>
-    <string name="reward_tip">Sons disponibles dans la fiche de chaque alarme. Touche une autre carte pour voir les options de sa catégorie.</string>
-    <string name="reward_sound">Disponible</string>
+    <string name="reward_tip">Sélectionne pour activer. Les sons débloqués peuvent être choisis parmi les sons d’alarme.</string>
     <string name="banner_title">Animation du titre « Alarmes »</string>
     <string name="picker_close">Fermer</string>
     <string name="reward_off">Désactiver</string>

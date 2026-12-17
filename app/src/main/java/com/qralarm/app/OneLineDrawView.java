@@ -80,7 +80,7 @@ public class OneLineDrawView extends View {
         nodeStrokePaint.setStrokeWidth(Ui.dpF(context, 2.5f));
         nodeStrokePaint.setColor(Ui.muted(context));
 
-        activeHaloPaint.setColor(0x4400B09B);
+        activeHaloPaint.setColor((Ui.accent(getContext()) & 0x00ffffff) | 0x44000000);
         activeNodePaint.setColor(endColor);
 
         loadRandomShape();

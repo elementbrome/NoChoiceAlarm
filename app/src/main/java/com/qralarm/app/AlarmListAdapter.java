@@ -86,7 +86,7 @@ public class AlarmListAdapter extends BaseAdapter {
         identity.setOrientation(LinearLayout.VERTICAL);
 
         if (a.enabled) {
-            TextView active = Ui.text(context,context.getString(R.string.active_badge),11,Ui.accent(context),true);
+            TextView active = Ui.text(context,context.getString(R.string.active_badge),11,Ui.activeRepeatText(context),true);
             active.setLetterSpacing(.12f);
             identity.addView(active,new LinearLayout.LayoutParams(-2,-2));
         }
@@ -144,6 +144,7 @@ public class AlarmListAdapter extends BaseAdapter {
         if(!compact) top.addView(actions,-2,-2);
 
         Switch sw = new Switch(context);
+        Ui.tintSwitch(sw);
         sw.setChecked(a.enabled);
         sw.setShowText(false);
         sw.setFocusable(false);
@@ -213,7 +214,7 @@ public class AlarmListAdapter extends BaseAdapter {
                 }
                 wrapper.addView(heading,-1,-2);
             }
-            TextView move=Ui.text(context,context.getString(R.string.move_group)+"  ›",14,Ui.accent(context),true);
+            TextView move=Ui.text(context,context.getString(R.string.move_group)+"  ›",14,Ui.activeRepeatText(context),true);
             move.setContentDescription(context.getString(R.string.assign_group)+" · "+label);
             move.setGravity((compact?Gravity.START:Gravity.END)|Gravity.CENTER_VERTICAL);
             move.setMinHeight(Ui.dp(context,48));
