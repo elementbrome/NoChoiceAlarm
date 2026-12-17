@@ -137,8 +137,6 @@
     <string name="closer">Move a little closer</string>
     <string name="further">Move back slightly</string>
     <string name="return_center">Face forward again</string>
-    <string name="admin_on">ADMIN · Preview only, scores paused</string>
-    <string name="admin_off">Your progress is restored</string>
     <string name="secret">Hidden badge</string>
     <string name="default_trophy">Default trophy</string>
     <string-array name="game_levels">

@@ -181,9 +181,8 @@ public final class ProgressActivity extends Activity {
         int[] scores=WakeStats.achievements(stats);
         String[] names=getResources().getStringArray(R.array.titles);
         String[] hints=getResources().getStringArray(R.array.hints);
-        boolean preview=WakeStats.preview(this);
         int unlocked=0;
-        for(int i=0;i<scores.length;i++) if(preview || scores[i]>=WakeRules.TARGETS[i]) unlocked++;
+        for(int i=0;i<scores.length;i++) if(scores[i]>=WakeRules.TARGETS[i]) unlocked++;
         LinearLayout box=card(false);
         line(box,getString(R.string.collection)+"   "+unlocked+"/"+scores.length,18,true);
         TextView hint=line(box,getString(R.string.wear),14,false);
@@ -202,7 +201,7 @@ public final class ProgressActivity extends Activity {
         LinearLayout row=null;
         for(int i=0;i<cells.length;i++) {
             int id=i-1;
-            boolean won=id<0 || preview || scores[id]>=WakeRules.TARGETS[id];
+            boolean won=id<0 || scores[id]>=WakeRules.TARGETS[id];
             if(i%columns==0) {
                 row=new LinearLayout(this);
                 grid.addView(row,-1,-2);
@@ -222,7 +221,7 @@ public final class ProgressActivity extends Activity {
                 detail.setText(id<0?"":hints[id]+"  ·  "+Math.min(scores[id],WakeRules.TARGETS[id])+" / "+WakeRules.TARGETS[id]);
                 detail.setVisibility(id<0?View.GONE:View.VISIBLE);
                 if(won && id!=chosen[0]) {
-                    stats.edit().putInt(WakeStats.key(this,"title"),id).apply();
+                    stats.edit().putInt("title",id).apply();
                     chosen[0]=id;
                 }
                 for(int n=0;n<cells.length;n++) {
@@ -420,7 +419,6 @@ public final class ProgressActivity extends Activity {
         int goal = WakeRules.GOALS[next];
 
         LinearLayout hero = card(true);
-        if(WakeStats.preview(this)) line(hero,getString(R.string.admin_on),13,false);
         TextView badge = line(hero, getString(R.string.stats_level, level), 15, true);
         android.graphics.drawable.Drawable trophy = getDrawable(R.drawable.ic_trophy).mutate();
         trophy.setTint(dark ? 0xFFFFC45E : 0xFF995600);

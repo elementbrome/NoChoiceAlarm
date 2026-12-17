@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 (versionCode 25)
+
+Nouveaux défis de rotation, Stroop et écriture miroir. Classez vos alarmes par catégorie, verrouillez le volume pendant la sonnerie et recevez une alerte de batterie faible avant le réveil. Découvrez les statistiques enrichies, les succès et les récompenses personnalisables. Correction du destinataire en double dans les e-mails.
+
 ## 1.7.0 (versionCode 15)
 
 Combinez jusqu’à trois défis parmi QR code, maths, dessin, mémoire et lumière. Réglez les rappels de 1 à 60 minutes et annulez-les depuis la notification. Suivez vos progrès et débloquez des palettes de couleurs. Liste des alarmes améliorée, nouveaux rythmes de vibration et suivi des autorisations.

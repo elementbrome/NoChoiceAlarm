@@ -137,8 +137,6 @@
     <string name="closer">Rapproche-toi un peu</string>
     <string name="further">Recule un peu</string>
     <string name="return_center">Reviens au centre</string>
-    <string name="admin_on">ADMIN · Aperçu, scores en pause</string>
-    <string name="admin_off">Ta progression réelle est rétablie</string>
     <string name="secret">Badge mystère</string>
     <string name="default_trophy">Trophée par défaut</string>
     <string-array name="game_levels">

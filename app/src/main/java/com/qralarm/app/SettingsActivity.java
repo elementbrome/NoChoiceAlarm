@@ -187,25 +187,6 @@ public class SettingsActivity extends Activity {
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
         about.addView(details);
-        if (SmileCamera.AVAILABLE) {
-            int[] taps={0};
-            long[] last={0};
-            if (WakeStats.preview(this)) details.append("  ·  ADMIN");
-            details.setOnClickListener(v->{
-                long now=android.os.SystemClock.elapsedRealtime();
-                if(now-last[0]>1500) taps[0]=0;
-                last[0]=now;
-                Ui.pop(v);
-                if(++taps[0]==7) {
-                    taps[0]=0;
-                    boolean enable=!WakeStats.preview(this);
-                    WakeStats.prefs(this).edit().putBoolean("preview_unlock",enable).apply();
-                    android.widget.Toast.makeText(this,enable?R.string.admin_on:R.string.admin_off,
-                            android.widget.Toast.LENGTH_LONG).show();
-                    recreate();
-                }
-            });
-        }
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));
         source.setOnClickListener(v -> {
@@ -316,7 +297,6 @@ public class SettingsActivity extends Activity {
     private void sendFeedbackEmail(String subject) {
         Uri uri = Uri.parse("mailto:" + AppSettings.FEEDBACK_EMAIL + "?subject=" + Uri.encode(subject));
         Intent intent = new Intent(Intent.ACTION_SENDTO, uri);
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{AppSettings.FEEDBACK_EMAIL});
         intent.putExtra(Intent.EXTRA_SUBJECT, subject);
         try {
             startActivity(intent);
