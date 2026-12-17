@@ -48,12 +48,15 @@ final class Unlocks {
             ObjectAnimator.ofFloat(v,View.ROTATION,0,-4,3,-2,1,0).setDuration(850).start();
             return;
         }
-        var effect=new View(v.getContext()) {
+        var effect=new android.graphics.drawable.Drawable() {
+            @Override public void setAlpha(int alpha) { pen.setAlpha(alpha); }
+            @Override public void setColorFilter(ColorFilter filter) { pen.setColorFilter(filter); }
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
             final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
-            final int[] colors={Ui.accent(getContext()),0xffffb344,0xfffa759f,0xff75d7e6};
+            final int[] colors={Ui.accent(v.getContext()),0xffffb344,0xfffa759f,0xff75d7e6};
             float progress;
-            @Override protected void onDraw(Canvas canvas) {
-                float w=getWidth(),h=getHeight(),p=progress,d=getResources().getDisplayMetrics().density;
+            @Override public void draw(Canvas canvas) {
+                float w=v.getWidth(),h=v.getHeight(),p=progress,d=v.getResources().getDisplayMetrics().density;
                 if(type==2) {
                     TextView label=(TextView)v;
                     String s=label.getText().toString();
@@ -93,11 +96,11 @@ final class Unlocks {
             }
             final ArgbEvaluator evaluator=new ArgbEvaluator();
             void play() {
-                layout(0,0,v.getWidth(),v.getHeight());
+                setBounds(0,0,v.getWidth(),v.getHeight());
                 v.getOverlay().add(this);
                 ValueAnimator animator=ValueAnimator.ofFloat(0,1);
                 animator.setDuration(1150);
-                animator.addUpdateListener(a->{progress=(float)a.getAnimatedValue();invalidate();});
+                animator.addUpdateListener(a->{progress=(float)a.getAnimatedValue();invalidateSelf();});
                 animator.addListener(new AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(Animator a){
                         v.getOverlay().remove(effectView());
@@ -108,7 +111,7 @@ final class Unlocks {
                 animator.start();
             }
             final int original=type==2?((TextView)v).getCurrentTextColor():0;
-            View effectView(){return this;}
+            android.graphics.drawable.Drawable effectView(){return this;}
         };
         effect.play();
     }

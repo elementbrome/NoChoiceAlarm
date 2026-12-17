@@ -83,7 +83,7 @@ public class LayoutTest {
     private void check(int width,boolean dark) throws Exception {
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AppSettings.setThemeMode(c,dark?AppSettings.THEME_DARK:AppSettings.THEME_LIGHT);
-        BatteryGuard.prefs(c).edit().putBoolean("battery",true).putBoolean("grouping",true)
+        BatteryGuard.prefs(c).edit().putBoolean("volume",true).putBoolean("battery",true).putBoolean("grouping",true)
                 .putString("groups","[\"Travail\",\"Sport\"]").putString("group_9","Sport").apply();
         WakeStats.prefs(c).edit().putInt("days",1000).apply();
         LinearLayout settings=new LinearLayout(c);

@@ -249,9 +249,9 @@ public final class ProgressActivity extends Activity {
                     if(Unlocks.LEVELS[type][id]!=n) continue;
                     LinearLayout cell=rewardCell(n,type,id,n<=level);
                     steps.addView(cell,new LinearLayout.LayoutParams(dp(160),-1));
-                    if(n==focus && (targetType<0 || targetType==type)) {
+                    if(n==focus && (targetType==-1 || targetType==type)) {
                         rail.post(()->rail.scrollTo(cell.getLeft()-(rail.getWidth()-cell.getWidth())/2,0));
-                        targetType=type;
+                        targetType=-2;
                     }
                 }
             }
