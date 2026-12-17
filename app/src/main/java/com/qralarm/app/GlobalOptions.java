@@ -39,6 +39,7 @@ final class GlobalOptions {
         sw.setShowText(false);
         sw.setMinHeight(dp(52));
         sw.setChecked(p.getBoolean(key,false));
+        if(key.equals("volume") && sw.isChecked()) sw.setText(c.getString(title)+"  🔒");
         root.addView(sw,-1,-2);
         TextView help=Ui.text(c,c.getString(hint),14,Ui.muted(c),false);
         help.setPadding(0,0,0,dp(10));
@@ -49,6 +50,7 @@ final class GlobalOptions {
         }
         sw.setOnCheckedChangeListener((v,on)->{
             p.edit().putBoolean(key,on).apply();
+            if(key.equals("volume")) sw.setText(c.getString(title)+(on?"  🔒":""));
             if(details!=null) details.setVisibility(on?View.VISIBLE:View.GONE);
             if(key.equals("battery")) {
                 BatteryGuard.plan(c);
@@ -126,9 +128,17 @@ final class GlobalOptions {
         panel.addView(add,-1,-2);
     }
 
+    private Runnable refresh;
+    void rename(String old,Runnable refresh) {
+        this.refresh=refresh;
+        edit(null,old);
+    }
     private void edit(LinearLayout panel,String old) {
         EditText field=new EditText(c);
         field.setSingleLine();
+        field.setBackground(Ui.outlined(Ui.surface2(c),Ui.accent(c),14,c));
+        field.setPadding(dp(14),dp(14),dp(14),dp(14));
+        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(32)});
         field.setHint(R.string.group_name);
         field.setTextColor(Ui.text(c));
@@ -139,12 +149,19 @@ final class GlobalOptions {
         wrap.setPadding(dp(20),dp(8),dp(20),0);
         wrap.addView(field,-1,-2);
         AlertDialog.Builder builder=Ui.dialogBuilder(c).setTitle(R.string.group_name).setView(wrap)
-                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null);
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.group_save,null);
         if(old!=null) builder.setNeutralButton(R.string.remove_group,(d,w)->
                 Ui.dialogBuilder(c).setTitle(old).setMessage(R.string.keep_alarms)
                     .setNegativeButton(android.R.string.cancel,null)
                     .setPositiveButton(R.string.remove_group,(dialog,i)->save(panel,old,"")).show());
         AlertDialog dialog=builder.show();
+        field.requestFocus();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        field.setOnEditorActionListener((v,action,event)->{
+            if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String name=field.getText().toString().trim();
             boolean invalid=name.isEmpty() || name.equalsIgnoreCase(c.getString(R.string.other_group));
@@ -166,6 +183,7 @@ final class GlobalOptions {
                 e.putString("group_"+alarm.id,name);
         }
         e.putString("groups",new JSONArray(all).toString()).apply();
-        render(panel);
+        if(panel!=null) render(panel);
+        if(refresh!=null) refresh.run();
     }
 }

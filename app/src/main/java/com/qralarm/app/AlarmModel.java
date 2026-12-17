@@ -84,6 +84,8 @@ public class AlarmModel {
         a.label = o.optString("label", "");
         a.repeatMask = o.optInt("repeatMask", 0);
         a.soundUri = o.optString("soundUri", "");
+        a.soundUri=a.soundUri.replace("/raw/alarm_breakers","/raw/bells_before_sunrise_lofi")
+                .replace("/raw/alarm_ratchet","/raw/bells_before_sunrise_lofi");
         a.soundName = o.optString("soundName", a.soundUri.isEmpty() ? "System alarm" : "Custom sound");
         a.snoozeMinutes = clamp(o.optInt("snoozeMinutes", 0), 0, 60);
         a.snoozeSameMode = o.optBoolean("snoozeSameMode", true);

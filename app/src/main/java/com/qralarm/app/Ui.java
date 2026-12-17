@@ -134,7 +134,32 @@ public final class Ui {
         int themeRes = isDark(c)
                 ? android.R.style.Theme_Material_Dialog_Alert
                 : android.R.style.Theme_Material_Light_Dialog_Alert;
-        return new AlertDialog.Builder(c, themeRes);
+        return new AlertDialog.Builder(c, themeRes) {
+            @Override public AlertDialog show() {
+                AlertDialog dialog=super.show();
+                android.view.Window window=dialog.getWindow();
+                if(window!=null) {
+                    window.setBackgroundDrawable(rounded(surface(c),24,c));
+                    window.setDimAmount(.58f);
+                    window.setLayout(Math.min(dp(c,420),c.getResources().getDisplayMetrics().widthPixels-dp(c,32)),-2);
+                }
+                for(int which:new int[]{-1,-2,-3}) {
+                    android.widget.Button b=dialog.getButton(which);
+                    if(b==null) continue;
+                    b.setAllCaps(false);
+                    b.setMinHeight(dp(c,48));
+                    b.setTextSize(14);
+                    b.setPadding(dp(c,12),0,dp(c,12),0);
+                    b.setTextColor(which==-1?android.graphics.Color.WHITE:which==-3?DANGER:text(c));
+                    b.setBackground(which==-1?gradient(14,c):rounded(surface(c),14,c));
+                }
+                if(dialog.getListView()!=null) {
+                    dialog.getListView().setDivider(null);
+                    dialog.getListView().setPadding(dp(c,6),dp(c,6),dp(c,6),dp(c,6));
+                }
+                return dialog;
+            }
+        };
     }
 
     public static void applyWindowBars(Activity activity) {

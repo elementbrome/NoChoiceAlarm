@@ -554,7 +554,8 @@ public class RingActivity extends Activity {
             getSharedPreferences(AlarmService.ACTIVE_PREF, MODE_PRIVATE).edit()
                     .remove("id").remove("reminder").apply();
         }
-        Intent stop = new Intent(this, AlarmService.class).setAction(AlarmService.ACTION_STOP);
+        Intent stop = new Intent(this, AlarmService.class).setAction(AlarmService.ACTION_STOP)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,alarmId).putExtra(AlarmService.EXTRA_TEST,testMode);
         startService(stop);
     }
 

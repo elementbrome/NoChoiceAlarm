@@ -18,6 +18,45 @@ import static org.junit.Assert.*;
 public class LayoutTest {
     private Activity c;
 
+    @Test public void queuePreservesOrderAndMode() {
+        AlarmService service=Robolectric.buildService(AlarmService.class).create().get();
+        AlarmModel a=new AlarmModel();
+        a.id=81; AlarmStore.save(service,a);
+        a.id=82; AlarmStore.save(service,a);
+        service.enqueue(80,false);
+        service.enqueue(81,true);
+        service.enqueue(81,true);
+        service.enqueue(82,false);
+        android.content.Intent next=service.nextAlarm();
+        assertEquals(81,next.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1));
+        assertTrue(next.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,false));
+        assertEquals(82,service.nextAlarm().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1));
+        assertNull(service.nextAlarm());
+    }
+
+    @Test public void rewards() throws Exception {
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        WakeStats.prefs(c).edit().putInt("days",0).apply();
+        Unlocks.toggle(c,3,1);
+        assertEquals(0,Unlocks.selected(c,3));
+        assertEquals(7,BuiltInSounds.availableCount(c));
+        WakeStats.prefs(c).edit().putInt("days",1000).apply();
+        assertEquals(10,BuiltInSounds.availableCount(c));
+        for(int type=0;type<Unlocks.KEYS.length;type++) {
+            Unlocks.toggle(c,type,1);
+            assertEquals(1,Unlocks.selected(c,type));
+            Unlocks.toggle(c,type,2);
+            assertEquals(2,Unlocks.selected(c,type));
+            Unlocks.toggle(c,type,2);
+            assertEquals(0,Unlocks.selected(c,type));
+        }
+        ProgressActivity activity=Robolectric.buildActivity(ProgressActivity.class,
+            new android.content.Intent(c,ProgressActivity.class).putExtra(ProgressActivity.REWARDS,true)).setup().get();
+        LinearLayout row=new LinearLayout(activity);
+        for(int t=0;t<6;t++) row.addView(activity.rewardCell(Unlocks.LEVELS[t][2],t,2,true),160,-2);
+        draw(row,960,"rewards");
+    }
+
     @Test public void volumeFloorAndRestore() {
         c=Robolectric.buildActivity(Activity.class).setup().get();
         android.media.AudioManager audio=c.getSystemService(android.media.AudioManager.class);
@@ -53,7 +92,7 @@ public class LayoutTest {
         GlobalOptions options=new GlobalOptions(c,settings);
         options.protections();
         options.categories();
-        Unlocks.options(c,settings);
+
         draw(settings,width,"settings");
         AlarmModel a=new AlarmModel(), b=new AlarmModel();
         a.id=9; a.hour=7; a.minute=30; a.label="Entraînement du matin";

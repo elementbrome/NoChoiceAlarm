@@ -1,121 +1,115 @@
 package com.qralarm.app;
 
 import android.animation.*;
-import android.app.Activity;
 import android.content.Context;
+import android.graphics.*;
 import android.view.*;
-import android.view.animation.OvershootInterpolator;
 import android.widget.*;
 
 final class Unlocks {
-    private static final String[] KEYS={"icons","motion","title_motion"};
-    private static final int[][] IMAGES={
-        {R.drawable.ic_stats,R.drawable.ic_trophy,R.drawable.ic_settings},
-        {R.drawable.graph_line,R.drawable.award_line,R.drawable.gear_line},
-        {R.drawable.graph_pixel,R.drawable.award_pixel,R.drawable.gear_pixel}
-    };
-
+    static final String[] KEYS={"emoji","effects","banner","lofi","palette","clock"};
+    static final int[][] LEVELS={{0,10,17},{0,2,8,14},{0,4,12,19},{0,5,11,16},
+            WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL};
+    private static final int[][] BONUS={{-1,1,4},{-1,7,8,2},{-1,9,10,5},{-1,0,6,3}};
     static int selected(Context c,int type) {
         int id=WakeStats.prefs(c).getInt(WakeStats.key(c,KEYS[type]),0);
-        return id>0 && id<=(type==0?2:1) && unlocked(c,gate(type,id)) ? id : 0;
+        return id>0 && id<LEVELS[type].length && LEVELS[type][id]<=WakeRules.level(WakeStats.visibleDays(c))?id:0;
     }
-
-    private static int gate(int type,int id) {
-        if(id==0) return 0;
-        int index=type==0?(id==1?1:4):type==1?2:5;
-        return WakeRules.BONUS_LEVEL[index];
+    static String name(Context c,int type,int id) {
+        if(type==3 && id==0) return c.getString(R.string.lofi0);
+        if(type>=4) return c.getResources().getStringArray(type==4?R.array.palette_names:R.array.clocks)[id];
+        return c.getResources().getStringArray(R.array.bonuses)[BONUS[type][id]];
     }
-
-    private static boolean unlocked(Context c,int level) {
-        return WakeRules.level(WakeStats.visibleDays(c))>=level;
+    static void toggle(Context c,int type,int id) {
+        if(LEVELS[type][id]>WakeRules.level(WakeStats.visibleDays(c))) return;
+        WakeStats.prefs(c).edit().putInt(WakeStats.key(c,KEYS[type]),selected(c,type)==id?0:id).apply();
     }
-
-    static int icon(Context c,int slot) { return IMAGES[selected(c,0)][slot]; }
-
-    static void options(Activity c,LinearLayout parent) {
-        int[] labels={R.string.icons,R.string.activation,R.string.title_tap};
-        for(int t=0;t<KEYS.length;t++) {
-            int type=t;
-            TextView label=Ui.text(c,c.getString(labels[t]),16,Ui.text(c),true);
-            label.setPadding(0,Ui.dp(c,18),0,Ui.dp(c,8));
-            parent.addView(label,-1,-2);
-            HorizontalScrollView strip=new HorizontalScrollView(c);
-            strip.setHorizontalScrollBarEnabled(false);
-            LinearLayout row=new LinearLayout(c);
-            strip.addView(row);
-            parent.addView(strip,-1,-2);
-            int current=selected(c,type);
-            for(int n=0;n<=(t==0?2:1);n++) {
-                int id=n,level=gate(type,id);
-                boolean enabled=unlocked(c,level), active=current==id;
-                LinearLayout tile=new LinearLayout(c);
-                tile.setOrientation(LinearLayout.VERTICAL);
-                tile.setGravity(Gravity.CENTER);
-                tile.setBackground(Ui.outlined(active?Ui.surfaceActive(c):Ui.surface2(c),
-                        active?Ui.accent(c):Ui.stroke(c),16,c));
-                tile.setPadding(Ui.dp(c,6),Ui.dp(c,12),Ui.dp(c,6),Ui.dp(c,12));
-                if(type==0) {
-                    LinearLayout images=new LinearLayout(c);
-                    for(int image:IMAGES[id]) {
-                        ImageView v=new ImageView(c);
-                        v.setImageResource(image);
-                        v.setColorFilter(Ui.text(c));
-                        images.addView(v,Ui.dp(c,30),Ui.dp(c,26));
-                    }
-                    tile.addView(images);
-                }
-                String name=id==0?c.getString(type==0?R.string.original_pack:R.string.no_motion)
-                        :WakeStats.prize(c,level);
-                TextView text=Ui.text(c,name,14,Ui.text(c),true);
-                text.setGravity(Gravity.CENTER);
-                text.setMinHeight(Ui.dp(c,32));
-                tile.addView(text,-1,-2);
-                TextView state=Ui.text(c,active?"✓":enabled?"":c.getString(R.string.palette_locked,level),
-                        12,Ui.muted(c),false);
-                state.setGravity(Gravity.CENTER);
-                tile.addView(state,-1,-2);
-                tile.setSelected(active);
-                tile.setEnabled(enabled);
-                if(enabled) tile.setOnClickListener(v->{
-                    if(v.isSelected()) { if(id>0) animate(v,type); return; }
-                    WakeStats.prefs(c).edit().putInt(WakeStats.key(c,KEYS[type]),id).apply();
-                    int index=row.indexOfChild(v);
-                    for(int i=0;i<row.getChildCount();i++) {
-                        LinearLayout item=(LinearLayout)row.getChildAt(i);
-                        if(!item.isEnabled()) continue;
-                        item.setSelected(i==index);
-                        item.setBackground(Ui.outlined(i==index?Ui.surfaceActive(c):Ui.surface2(c),
-                                i==index?Ui.accent(c):Ui.stroke(c),16,c));
-                        ((TextView)item.getChildAt(item.getChildCount()-1)).setText(i==index?"✓":"");
-                    }
-                    if(id>0) animate(v,type);
-                });
-                LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(Ui.dp(c,132),-1);
-                size.setMarginEnd(Ui.dp(c,8));
-                row.addView(tile,size);
-                if(active) strip.post(()->strip.scrollTo(Math.max(0,tile.getLeft()-Ui.dp(c,24)),0));
-            }
-        }
-        TextView note=Ui.text(c,c.getString(R.string.bonus_sounds),13,Ui.muted(c),false);
-        note.setPadding(0,Ui.dp(c,14),0,0);
-        parent.addView(note,-1,-2);
+    static String emoji(int pack,int slot) {
+        return (pack==1?new String[]{"🌱","🌻","🍃"}:new String[]{"🪐","🌟","🚀"})[slot];
+    }
+    static void decorate(ImageButton button,int slot) {
+        Context c=button.getContext();
+        int pack=selected(c,0);
+        if(pack==0) return;
+        int size=Ui.dp(c,28);
+        Bitmap image=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextSize(size*.78f);
+        new Canvas(image).drawText(emoji(pack,slot),size/2f,(size-paint.ascent()-paint.descent())/2,paint);
+        button.clearColorFilter();
+        button.setImageBitmap(image);
     }
 
     static void animate(View v,int type) {
-        if(!ValueAnimator.areAnimatorsEnabled()) return;
-        ObjectAnimator anim;
-        if(type==2) {
-            anim=ObjectAnimator.ofPropertyValuesHolder(v,
-                PropertyValuesHolder.ofFloat(View.ROTATION,0,-5,4,-3,2,0),
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y,0,-Ui.dp(v.getContext(),6),0,0,0,0));
-        } else {
-            anim=ObjectAnimator.ofPropertyValuesHolder(v,
-                PropertyValuesHolder.ofFloat(View.SCALE_X,.94f,1f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y,.94f,1f),
-                PropertyValuesHolder.ofFloat(View.ALPHA,.65f,1f));
-            anim.setInterpolator(new OvershootInterpolator(1.7f));
+        int id=selected(v.getContext(),type);
+        if(id==0 || !ValueAnimator.areAnimatorsEnabled()) return;
+        if(type==2 && id==3) {
+            ObjectAnimator.ofFloat(v,View.ROTATION,0,-4,3,-2,1,0).setDuration(850).start();
+            return;
         }
-        anim.setDuration(type==2?540:380);
-        anim.start();
+        var effect=new View(v.getContext()) {
+            final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+            final int[] colors={Ui.accent(getContext()),0xffffb344,0xfffa759f,0xff75d7e6};
+            float progress;
+            @Override protected void onDraw(Canvas canvas) {
+                float w=getWidth(),h=getHeight(),p=progress,d=getResources().getDisplayMetrics().density;
+                if(type==2) {
+                    TextView label=(TextView)v;
+                    String s=label.getText().toString();
+                    pen.set(label.getPaint());
+                    float x=label.getCompoundPaddingLeft();
+                    for(int i=0;i<s.length();i++) {
+                        float phase=Math.max(0,Math.min(1,p*2-i/(float)s.length()));
+                        float wave=(float)Math.sin(Math.PI*phase);
+                        pen.setColor((int)evaluator.evaluate(wave,original,colors[id==1?0:i%4]));
+                        canvas.drawText(s,i,i+1,x,label.getBaseline()-wave*d*(id==1?4:1),pen);
+                        x+=pen.measureText(s,i,i+1);
+                    }
+                } else if(id==1) {
+                    pen.setStyle(Paint.Style.STROKE);
+                    for(int i=0;i<3;i++) {
+                        float t=Math.max(0,(p*1.5f-i*.25f));
+                        if(t<=0 || t>1) continue;
+                        pen.setColor(colors[i]); pen.setAlpha((int)(180*(1-t)));
+                        pen.setStrokeWidth(d*3*(1-t));
+                        canvas.drawCircle(w*.88f,h*.32f,w*t,pen);
+                    }
+                } else {
+                    for(int i=0;i<32;i++) {
+                        double a=i*2.39996;
+                        float t=Math.max(0,p*1.25f-(i%5)*.0625f);
+                        if(t<=0 || t>=1) continue;
+                        float x=id==2?w*((i*.618f)%1)-t*h*.38f:w*(.65f+.44f*(float)Math.cos(a)*t);
+                        float y=id==2?h*t:h*(.48f+.6f*(float)Math.sin(a)*t+.16f*t*t);
+                        pen.setColor(colors[i%4]);pen.setAlpha((int)(240*Math.sin(Math.PI*t)));
+                        pen.setStrokeWidth(d*1.7f);
+                        float r=d*(2+i%4);
+                        canvas.drawLine(x-r,y,x+r,y,pen);
+                        canvas.drawLine(x,y-r,x,y+r,pen);
+                        if(id==2) canvas.drawLine(x,y,x+d*4,y-d*11,pen);
+                    }
+                }
+            }
+            final ArgbEvaluator evaluator=new ArgbEvaluator();
+            void play() {
+                layout(0,0,v.getWidth(),v.getHeight());
+                v.getOverlay().add(this);
+                ValueAnimator animator=ValueAnimator.ofFloat(0,1);
+                animator.setDuration(1150);
+                animator.addUpdateListener(a->{progress=(float)a.getAnimatedValue();invalidate();});
+                animator.addListener(new AnimatorListenerAdapter(){
+                    @Override public void onAnimationEnd(Animator a){
+                        v.getOverlay().remove(effectView());
+                        if(type==2) ((TextView)v).setTextColor(original);
+                    }
+                });
+                if(type==2) ((TextView)v).setTextColor(Color.TRANSPARENT);
+                animator.start();
+            }
+            final int original=type==2?((TextView)v).getCurrentTextColor():0;
+            View effectView(){return this;}
+        };
+        effect.play();
     }
 }

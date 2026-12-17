@@ -25,7 +25,9 @@
     <string name="title_tap">Au toucher du titre « Alarmes »</string>
     <string name="original_pack">Classique</string>
     <string name="no_motion">Aucune</string>
-    <string name="breakers">Déferlante</string>
-    <string name="ratchet">Déclic mécanique</string>
-    <string name="bonus_sounds">Les sonneries Déferlante (niveau 5) et Déclic mécanique (niveau 16) apparaissent dans le choix du son de chaque alarme une fois débloquées.</string>
+    <string name="reward_on">Activé</string>
+    <string name="reward_use">Activer</string>
+    <string name="reward_tip">Touche une récompense débloquée pour l’activer ou la retirer. La sonnerie choisie s’applique aux nouvelles alarmes.</string>
+    <string name="included">Inclus</string>
+    <string name="group_save">Enregistrer</string>
 </resources>

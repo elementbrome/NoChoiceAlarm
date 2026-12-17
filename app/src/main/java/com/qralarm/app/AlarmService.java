@@ -56,11 +56,46 @@ public class AlarmService extends Service {
         createChannel();
     }
 
+    // The alarm receiver consumes each occurrence before delivering it to this service.
+    // Keep pending deliveries in order, including reminder mode, across sticky restarts.
+    private android.content.SharedPreferences state() {
+        return getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE);
+    }
+
+    void enqueue(long id,boolean reminder) {
+        String queue=state().getString("pending","");
+        String entry=id+(reminder?":1":":0");
+        for(String item:queue.split(",")) if(entry.equals(item)) return;
+        state().edit().putString("pending",queue+entry+",").apply();
+    }
+
+    Intent nextAlarm() {
+        String queue=state().getString("pending","");
+        while(!queue.isEmpty()) {
+            int end=queue.indexOf(',');
+            if(end<0) break;
+            String item=queue.substring(0,end);
+            queue=queue.substring(end+1);
+            state().edit().putString("pending",queue).apply();
+            long id=Long.parseLong(item.substring(0,item.indexOf(':')));
+            if(AlarmStore.get(this,id)!=null) return new Intent(this,AlarmService.class)
+                    .setAction(ACTION_START).putExtra(AlarmScheduler.EXTRA_ALARM_ID,id)
+                    .putExtra(AlarmScheduler.EXTRA_SNOOZE,item.endsWith(":1"));
+        }
+        return null;
+    }
+
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-            stopRinging();
-            stopSelf();
-            return START_NOT_STICKY;
+            if(activeId>=0 && (intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1)!=activeId
+                    || intent.getBooleanExtra(EXTRA_TEST,false)!=activeTest)) return START_STICKY;
+            intent=nextAlarm();
+            if(intent==null) {
+                stopRinging();
+                stopSelf(startId);
+                return START_NOT_STICKY;
+            }
+            activeId=-1;
         }
 
         boolean test = intent != null && intent.getBooleanExtra(EXTRA_TEST,false);
@@ -69,12 +104,20 @@ public class AlarmService extends Service {
                 ? getSharedPreferences(ACTIVE_PREF,MODE_PRIVATE).getLong("id",-1)
                 : intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
 
+        if(activeId>=0 && !activeTest) {
+            if(!test && id>=0 && id!=activeId)
+                enqueue(id,intent!=null && intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,false));
+            AlarmReceiver.releaseWakeLock();
+            return START_STICKY;
+        }
         AlarmModel alarm = null;
         if (test && json != null && !json.isEmpty()) alarm = AlarmModel.fromJsonString(json);
         if (alarm == null && id >= 0) alarm = AlarmStore.get(this,id);
         if (alarm == null) {
             AlarmReceiver.releaseWakeLock();
-            stopSelf();
+            Intent pending=nextAlarm();
+            if(pending!=null) return onStartCommand(pending,flags,startId);
+            stopSelf(startId);
             return START_NOT_STICKY;
         }
 

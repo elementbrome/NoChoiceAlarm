@@ -25,7 +25,13 @@
     <string name="title_tap">When tapping the Alarms title</string>
     <string name="original_pack">Classic</string>
     <string name="no_motion">None</string>
-    <string name="breakers">Ocean breakers</string>
-    <string name="ratchet">Clockwork</string>
-    <string name="bonus_sounds">Ocean breakers (level 5) and Clockwork (level 16) appear in the alarm sound picker once unlocked.</string>
+    <string name="reward_on">Active</string>
+    <string name="reward_use">Activate</string>
+    <string name="reward_tip">Tap an unlocked reward to toggle it. Your selected sound applies to new alarms.</string>
+    <string name="included">Included</string>
+    <string name="group_save">Save</string>
+    <string name="lofi0">Bells Before Sunrise</string>
+    <string name="lofi1">Paper Lantern Rain</string>
+    <string name="lofi2">Moon Through Bamboo</string>
+    <string name="lofi3">Embers After Midnight</string>
 </resources>

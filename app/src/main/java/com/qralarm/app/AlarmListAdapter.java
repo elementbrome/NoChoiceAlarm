@@ -205,11 +205,18 @@ public class AlarmListAdapter extends BaseAdapter {
             if(position==0 || !group(getItem(position-1)).equals(name)) {
                 TextView heading=Ui.text(context,label,17,Ui.text(context),true);
                 heading.setPadding(Ui.dp(context,4),Ui.dp(context,8),0,Ui.dp(context,10));
+                if(!name.isEmpty() && context instanceof android.app.Activity host) {
+                    heading.setText(label+"   ✎");
+                    heading.setMinHeight(Ui.dp(context,48));
+                    heading.setGravity(Gravity.CENTER_VERTICAL);
+                    heading.setOnClickListener(v->new GlobalOptions(host,null).rename(name,()->setItems(AlarmStore.all(context))));
+                    heading.setFocusable(false);
+                }
                 wrapper.addView(heading,-1,-2);
             }
             TextView move=Ui.text(context,context.getString(R.string.move_group)+"  ›",14,Ui.accent(context),true);
             move.setContentDescription(context.getString(R.string.assign_group)+" · "+label);
-            move.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+            move.setGravity((compact?Gravity.START:Gravity.END)|Gravity.CENTER_VERTICAL);
             move.setMinHeight(Ui.dp(context,48));
             move.setOnClickListener(v->assign(a));
             move.setFocusable(false);

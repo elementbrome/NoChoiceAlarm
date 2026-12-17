@@ -3,7 +3,7 @@ package com.qralarm.app;
 import android.content.Context;
 import android.net.Uri;
 
-/** Catalog of built-in open-source alarm ringtones bundled in res/raw. */
+/** Catalog of built-in alarm ringtones bundled in res/raw. */
 public final class BuiltInSounds {
     public static final class Entry {
         public final String rawName;
@@ -26,13 +26,15 @@ public final class BuiltInSounds {
             new Entry("alarm_morning_arpeggio", R.string.sound_morning_arpeggio),
             new Entry("alarm_zen_bells", R.string.sound_zen_bells),
             new Entry("alarm_classic_ring", R.string.sound_classic_ring),
-            new Entry("alarm_breakers", R.string.breakers),
-            new Entry("alarm_ratchet", R.string.ratchet),
+            new Entry("bells_before_sunrise_lofi", R.string.lofi0),
+            new Entry("paper_lantern_rain_lofi", R.string.lofi1),
+            new Entry("moon_through_bamboo_lofi", R.string.lofi2),
+            new Entry("embers_after_midnight_lofi", R.string.lofi3),
     };
 
     static int availableCount(Context c) {
         int level=WakeRules.level(WakeStats.visibleDays(c));
-        return ALL.length-2+(level>=WakeRules.BONUS_LEVEL[0]?1:0)+(level>=WakeRules.BONUS_LEVEL[3]?1:0);
+        return 7+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0);
     }
 
     private BuiltInSounds() {}

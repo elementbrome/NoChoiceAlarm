@@ -117,6 +117,9 @@ public class EditAlarmActivity extends Activity {
             alarm = existing;
         } else {
             alarm = new AlarmModel();
+            BuiltInSounds.Entry preferred=BuiltInSounds.ALL[6+Unlocks.selected(this,3)];
+            alarm.soundUri=preferred.uriString(this);
+            alarm.soundName=getString(preferred.nameResId);
             alarm.id = System.currentTimeMillis();
             Calendar c = Calendar.getInstance();
             c.add(Calendar.MINUTE,5);
@@ -380,11 +383,6 @@ public class EditAlarmActivity extends Activity {
         LinearLayout.LayoutParams testP=new LinearLayout.LayoutParams(-1,Ui.dp(this,58));
         testP.topMargin=Ui.dp(this,32);
         root.addView(test,testP);
-
-        TextView security=Ui.text(this,getString(R.string.security_note),13,Ui.muted(this),false);
-        security.setLineSpacing(0,1.2f);
-        LinearLayout.LayoutParams secp=new LinearLayout.LayoutParams(-1,-2); secp.topMargin=Ui.dp(this,24);
-        root.addView(security,secp);
 
         LinearLayout saveBar = new LinearLayout(this);
         saveBar.setPadding(Ui.dp(this,20),Ui.dp(this,10),Ui.dp(this,20),Ui.dp(this,14));

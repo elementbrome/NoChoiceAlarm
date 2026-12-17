@@ -101,10 +101,6 @@ public class SettingsActivity extends Activity {
         trp.topMargin = Ui.dp(this, 12);
         themeCard.addView(themeRow, trp);
         addCard(root, themeCard);
-        section(root, getString(R.string.palette_title));
-        LinearLayout colors = card();
-        WakeStats.paletteOptions(this, colors);
-        addCard(root, colors);
         updateThemeStyles();
 
         section(root,getString(R.string.protections));

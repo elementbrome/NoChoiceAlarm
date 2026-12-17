@@ -64,18 +64,19 @@ public class MainActivity extends Activity {
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
         currentPack=Unlocks.selected(this,0);
         currentTap=Unlocks.selected(this,2);
-        if(currentTap!=0) title.setOnClickListener(v->Unlocks.animate(v,2));
+        animatedTitle=title;
         title.setMaxLines(1);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 
         ImageButton stats = new ImageButton(this);
-        stats.setImageResource(Unlocks.icon(this,0));
+        stats.setImageResource(R.drawable.ic_stats);
         stats.setContentDescription(getString(R.string.stats_title));
         stats.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
         stats.setColorFilter(Ui.accent(this));
         stats.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)));
+        Unlocks.decorate(stats,0);
         header.addView(stats, new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48)));
 
         currentTitle=WakeStats.title(this);
@@ -83,8 +84,9 @@ public class MainActivity extends Activity {
         String description=getString(R.string.rewards_title);
         if(currentTitle<0) {
             ImageButton icon=new ImageButton(this);
-            icon.setImageResource(Unlocks.icon(this,1));
+            icon.setImageResource(R.drawable.ic_trophy);
             icon.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
+            Unlocks.decorate(icon,1);
             trophy=icon;
         } else {
             String name=getResources().getStringArray(R.array.titles)[currentTitle];
@@ -102,7 +104,7 @@ public class MainActivity extends Activity {
         header.addView(trophy, trophySize);
 
         ImageButton settingsBtn = new ImageButton(this);
-        settingsBtn.setImageResource(Unlocks.icon(this,2));
+        settingsBtn.setImageResource(R.drawable.ic_settings);
         settingsBtn.setColorFilter(Ui.text(this));
         settingsBtn.setBackground(Ui.rounded(Ui.surface2(this),14,this));
         settingsBtn.setPadding(Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8));
@@ -110,6 +112,7 @@ public class MainActivity extends Activity {
         settingsBtn.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this,48),Ui.dp(this,48));
         sp.leftMargin = Ui.dp(this,8);
+        Unlocks.decorate(settingsBtn,2);
         header.addView(settingsBtn,sp);
 
         content.addView(header, new LinearLayout.LayoutParams(-1, -2));
@@ -193,12 +196,25 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
+        if(currentTap!=0) animatedTitle.postDelayed(tick,5000);
         recoverActiveAlarm();
         refresh();
         updatePermissionWarning();
         if (getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false) && !permissionsFlowStarted) {
             if (runtimePermissionsGranted()) { AlarmStatusNotifier.update(this); maybeRequestFullScreenAccess(); }
         }
+    }
+
+    private TextView animatedTitle;
+    private final Runnable tick=new Runnable(){
+        public void run(){
+            if(animatedTitle.isShown() && hasWindowFocus()) Unlocks.animate(animatedTitle,2);
+            animatedTitle.postDelayed(this,5000);
+        }
+    };
+    @Override protected void onPause(){
+        if(animatedTitle!=null) animatedTitle.removeCallbacks(tick);
+        super.onPause();
     }
 
     private void recoverActiveAlarm() {

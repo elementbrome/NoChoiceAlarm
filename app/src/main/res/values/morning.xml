@@ -65,23 +65,28 @@
     </string-array>
     <string-array name="clocks">
         <item>Classic</item>
-        <item>Digital</item>
-        <item>Serif</item>
-        <item>Compact</item>
-        <item>Bold</item>
+        <item>Arcade</item>
+        <item>Aurora</item>
+        <item>Velocity</item>
+        <item>Pop</item>
         <item>Neon</item>
         <item>Turbo</item>
-        <item>Script</item>
+        <item>Ink</item>
         <item>Orbit</item>
         <item>Confetti</item>
     </string-array>
     <string-array name="bonuses">
-        <item>Sound · Ocean breakers</item>
-        <item>Icons · Outline</item>
-        <item>Activation · Spring</item>
-        <item>Sound · Clockwork</item>
-        <item>Icons · Pixel</item>
+        <item>♫ Paper Lantern Rain</item>
+        <item>🌿 Nature</item>
+        <item>Alarm · Supernova</item>
+        <item>♫ Embers After Midnight</item>
+        <item>🚀 Cosmos</item>
         <item>Title · Swing</item>
+        <item>♫ Moon Through Bamboo</item>
+        <item>Alarm · Ripple</item>
+        <item>Alarm · Shooting stars</item>
+        <item>Title · Wave</item>
+        <item>Title · Aurora</item>
     </string-array>
     <string-array name="states">
         <item>No data</item>

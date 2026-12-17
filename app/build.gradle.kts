@@ -13,8 +13,8 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.8.0-beta06"
+        versionCode = 22
+        versionName = "1.8.0-beta07"
     }
 
     buildFeatures { buildConfig = true }
