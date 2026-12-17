@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore: ['.github/workflows/*.yml']
   release:
     types: [ published ]
 
@@ -105,7 +106,7 @@ jobs:
           name: NoChoiceAlarm-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: ${{ github.event_name == 'release' && 14 || 1 }}
 
       - name: Attach APK to the GitHub release
         if: github.event_name == 'release'
