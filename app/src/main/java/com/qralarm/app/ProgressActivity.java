@@ -261,7 +261,7 @@ public final class ProgressActivity extends Activity {
             prize.setBackground(Ui.outlined(n==focus?Ui.surfaceActive(this):Ui.surface2(this),
                     n==focus?Ui.accent(this):Ui.stroke(this),16,this));
             prize.setMinimumHeight(dp(116));
-            cell.addView(prize,dp(136),-2);
+            cell.addView(prize,new LinearLayout.LayoutParams(dp(136),-1));
             line(prize,getString(R.string.stats_level,n),11,true).setGravity(Gravity.CENTER);
             View sample=new View(this);
             prize.addView(sample,dp(48),dp(16));
@@ -270,6 +270,7 @@ public final class ProgressActivity extends Activity {
             }
             TextView reward=line(prize,WakeStats.prize(this,n),15,true);
             reward.setGravity(Gravity.CENTER);
+            reward.setMinLines(2);
             line(prize,WakeRules.GOALS[n]+" pts",13,false).setGravity(Gravity.CENTER);
             if(n==focus) rail.post(()->{
                 rail.scrollTo(cell.getLeft()-(rail.getWidth()-cell.getWidth())/2,0);

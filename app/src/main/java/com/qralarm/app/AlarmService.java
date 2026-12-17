@@ -40,6 +40,7 @@ public class AlarmService extends Service {
     static final String RING_TIME = "ring_time";
     private final Handler volumeHandler = new Handler(Looper.getMainLooper());
     private Runnable volumeRamp;
+    private final VolumeGuard guard=new VolumeGuard(volumeHandler);
 
     public static long getActiveAlarmId(Context c) {
         return c.getSharedPreferences(ACTIVE_PREF,Context.MODE_PRIVATE).getLong("id",-1);
@@ -106,6 +107,7 @@ public class AlarmService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
+        guard.start(this);
         startSound(alarm);
         startVibration(alarm);
         if (!test) {
@@ -295,6 +297,7 @@ public class AlarmService extends Service {
     }
 
     private void stopRinging() {
+        guard.stop();
         stopPlayer();
         if (vibrator != null) vibrator.cancel();
         vibrator = null;

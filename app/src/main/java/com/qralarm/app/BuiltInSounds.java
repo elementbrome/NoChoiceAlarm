@@ -26,7 +26,14 @@ public final class BuiltInSounds {
             new Entry("alarm_morning_arpeggio", R.string.sound_morning_arpeggio),
             new Entry("alarm_zen_bells", R.string.sound_zen_bells),
             new Entry("alarm_classic_ring", R.string.sound_classic_ring),
+            new Entry("alarm_breakers", R.string.breakers),
+            new Entry("alarm_ratchet", R.string.ratchet),
     };
+
+    static int availableCount(Context c) {
+        int level=WakeRules.level(WakeStats.visibleDays(c));
+        return ALL.length-2+(level>=WakeRules.BONUS_LEVEL[0]?1:0)+(level>=WakeRules.BONUS_LEVEL[3]?1:0);
+    }
 
     private BuiltInSounds() {}
 

@@ -1,0 +1,83 @@
+package com.qralarm.app;
+
+import android.app.Activity;
+import android.graphics.*;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.Arrays;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=34, qualifiers="fr-w320dp-h640dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class LayoutTest {
+    private Activity c;
+
+    @Test public void compact() throws Exception { check(320,true); }
+    @Test @Config(qualifiers="en-w412dp-h880dp-mdpi")
+    public void wide() throws Exception { check(412,false); }
+
+    private void check(int width,boolean dark) throws Exception {
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        AppSettings.setThemeMode(c,dark?AppSettings.THEME_DARK:AppSettings.THEME_LIGHT);
+        BatteryGuard.prefs(c).edit().putBoolean("battery",true).putBoolean("grouping",true)
+                .putString("groups","[\"Travail\",\"Sport\"]").putString("group_9","Sport").apply();
+        WakeStats.prefs(c).edit().putInt("days",1000).apply();
+        LinearLayout settings=new LinearLayout(c);
+        settings.setOrientation(LinearLayout.VERTICAL);
+        settings.setPadding(36,16,36,16);
+        GlobalOptions options=new GlobalOptions(c,settings);
+        options.protections();
+        options.categories();
+        Unlocks.options(c,settings);
+        draw(settings,width,"settings");
+        AlarmModel a=new AlarmModel(), b=new AlarmModel();
+        a.id=9; a.hour=7; a.minute=30; a.label="Entraînement du matin";
+        a.snoozeMinutes=15; a.wakeModeMask=AlarmModel.STROOP|AlarmModel.MODE_QR|AlarmModel.MODE_MATH;
+        a.vibrationEnabled=true;
+        AlarmListAdapter adapter=new AlarmListAdapter(c,null);
+        adapter.setItems(Arrays.asList(b,a));
+        assertEquals(9,adapter.getItem(0).id);
+        draw(adapter.getView(0,null,new ListView(c)),width,"card");
+        for(int rank=0;rank<3;rank++) {
+            MorningGame game=new MorningGame(c,AlarmModel.STROOP,rank,()->{},ignored->{});
+            draw(game,width-56,"stroop-"+rank);
+            assertEquals(rank+3,buttons(game));
+        }
+    }
+
+    private int buttons(View v) {
+        if(v.getVisibility()!=View.VISIBLE) return 0;
+        if(v instanceof Button b) {
+            assertEquals(Gravity.CENTER,b.getGravity() & (Gravity.HORIZONTAL_GRAVITY_MASK|Gravity.VERTICAL_GRAVITY_MASK));
+            assertEquals(0,b.getLayout().getEllipsisCount(0));
+            assertTrue(b.getText().toString(),b.getPaint().measureText(b.getText().toString())<=b.getWidth()+1);
+            assertTrue(b.getHeight()>=48);
+            return 1;
+        }
+        int result=0;
+        if(v instanceof ViewGroup g)
+            for(int i=0;i<g.getChildCount();i++) result+=buttons(g.getChildAt(i));
+        return result;
+    }
+
+    private void draw(View v,int width,String name) throws IOException {
+        v.setBackgroundColor(Ui.bg(c));
+        v.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        v.layout(0,0,width,v.getMeasuredHeight());
+        assertTrue(v.getHeight()>0);
+        Bitmap bitmap=Bitmap.createBitmap(width,v.getHeight(),Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(bitmap));
+        File dir=new File("build/layouts");
+        dir.mkdirs();
+        try(FileOutputStream out=new FileOutputStream(new File(dir,name+"-"+width+".png"))) {
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,out));
+        }
+    }
+}

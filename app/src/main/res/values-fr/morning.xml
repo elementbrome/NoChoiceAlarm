@@ -4,7 +4,7 @@
     <string name="mirror">Écriture miroir</string>
     <string name="smile">Wake &amp; Smile</string>
     <string name="rotation_help">Oriente le bord indiqué vers le haut et tiens une demi-seconde.</string>
-    <string name="stroop_help">Si BLEU est écrit en rouge, touche le rond rouge.</string>
+    <string name="stroop_help">Ignore le mot. Choisis la couleur des lettres.</string>
     <string name="mirror_help">Tape le mot à l’endroit. La dernière lettre valide ta réponse.</string>
     <string name="smile_help">Caméra avant · Analyse locale sans enregistrement. Ouvre les yeux et hoche la tête. À 4 gestes, dis aussi non de la tête et ferme l’œil gauche. À 6, ajoute un clin d’œil droit puis ouvre la bouche.</string>
     <string name="alternative">Passer au Stroop · sans point</string>
@@ -75,13 +75,13 @@
         <item>Orbite</item>
         <item>Confettis</item>
     </string-array>
-    <string-array name="medals">
-        <item>🥉 Bronze</item>
-        <item>🥈 Argent</item>
-        <item>🥇 Or</item>
-        <item>🪐 Orbite</item>
-        <item>💎 Diamant</item>
-        <item>👑 Prestige</item>
+    <string-array name="bonuses">
+        <item>Son · Déferlante</item>
+        <item>Icônes · Tracé</item>
+        <item>Activation · Élan</item>
+        <item>Son · Déclic mécanique</item>
+        <item>Icônes · Pixel</item>
+        <item>Titre · Balancier</item>
     </string-array>
     <string-array name="states">
         <item>Sans données</item>
@@ -127,8 +127,8 @@
         <item>Jours différents avec Wake &amp; Smile</item>
         <item>Obtiens tous les autres titres</item>
     </string-array>
-    <string name="pick_ink">Quelle couleur d’encre ?   %1$d / %2$d</string>
-    <string name="try_ink">Encore un essai · regarde la couleur</string>
+    <string name="pick_ink">Quelle couleur vois-tu ?   %1$d / %2$d</string>
+    <string name="try_ink">Regarde la couleur des lettres</string>
     <string name="letters">Saisis %1$d lettres</string>
     <string name="selfie_short">Place ton visage dans l’ovale. Suis l’anneau doré.</string>
     <string name="closer">Rapproche-toi un peu</string>

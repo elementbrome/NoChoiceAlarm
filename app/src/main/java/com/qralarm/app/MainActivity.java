@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
     private boolean permissionsFlowStarted;
-    private int currentPalette, currentTitle;
+    private int currentPalette, currentTitle, currentPack, currentTap;
     private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
@@ -62,12 +62,16 @@ public class MainActivity extends Activity {
         header.setBackgroundColor(Ui.bg(this));
 
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
+        currentPack=Unlocks.selected(this,0);
+        currentTap=Unlocks.selected(this,2);
+        if(currentTap!=0) title.setOnClickListener(v->Unlocks.animate(v,2));
         title.setMaxLines(1);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
 
         ImageButton stats = new ImageButton(this);
-        stats.setImageResource(R.drawable.ic_stats);
+        stats.setImageResource(Unlocks.icon(this,0));
         stats.setContentDescription(getString(R.string.stats_title));
         stats.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
         stats.setColorFilter(Ui.accent(this));
@@ -79,7 +83,7 @@ public class MainActivity extends Activity {
         String description=getString(R.string.rewards_title);
         if(currentTitle<0) {
             ImageButton icon=new ImageButton(this);
-            icon.setImageResource(R.drawable.ic_trophy);
+            icon.setImageResource(Unlocks.icon(this,1));
             icon.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
             trophy=icon;
         } else {
@@ -98,7 +102,7 @@ public class MainActivity extends Activity {
         header.addView(trophy, trophySize);
 
         ImageButton settingsBtn = new ImageButton(this);
-        settingsBtn.setImageResource(R.drawable.ic_settings);
+        settingsBtn.setImageResource(Unlocks.icon(this,2));
         settingsBtn.setColorFilter(Ui.text(this));
         settingsBtn.setBackground(Ui.rounded(Ui.surface2(this),14,this));
         settingsBtn.setPadding(Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8),Ui.dp(this,8));
@@ -135,6 +139,7 @@ public class MainActivity extends Activity {
         adapter = new AlarmListAdapter(this,new AlarmListAdapter.Listener() {
             @Override public void onToggle(AlarmModel alarm, boolean enabled) {
                 alarm.enabled=enabled;
+                if(enabled) adapter.activated(alarm.id);
                 AlarmStore.save(MainActivity.this,alarm);
                 if (enabled) {
                     AlarmScheduler.schedule(MainActivity.this,alarm);
@@ -184,7 +189,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (currentTitle!=WakeStats.title(this) || Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
+        if (currentPack!=Unlocks.selected(this,0) || currentTap!=Unlocks.selected(this,2) || currentTitle!=WakeStats.title(this) || Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
             recreate();
             return;
         }
@@ -266,6 +271,7 @@ public class MainActivity extends Activity {
         // A copied alarm that uses an individual QR must remain truly individual.
         if (!copy.useGlobalQr) copy.customQrToken = QrUtils.newToken();
 
+        BatteryGuard.prefs(this).edit().putString("group_"+copy.id,GlobalOptions.group(this,source.id)).apply();
         AlarmStore.save(this,copy);
         refresh();
         Toast.makeText(this,R.string.alarm_duplicated_disabled,Toast.LENGTH_SHORT).show();

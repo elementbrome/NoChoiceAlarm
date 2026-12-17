@@ -43,6 +43,7 @@ public final class AlarmStore {
     public static synchronized void delete(Context c, long id) {
         List<AlarmModel> list = all(c);
         list.removeIf(a -> a.id == id);
+        BatteryGuard.prefs(c).edit().remove("group_"+id).apply();
         write(c, list);
     }
 
@@ -53,5 +54,6 @@ public final class AlarmStore {
         }
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply();
         AlarmStatusNotifier.update(c);
+        if(BatteryGuard.prefs(c).getBoolean("battery",false)) BatteryGuard.plan(c);
     }
 }

@@ -13,11 +13,12 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "1.8.0-beta05"
+        versionCode = 21
+        versionName = "1.8.0-beta06"
     }
 
     buildFeatures { buildConfig = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     // No encrypted dependency metadata in the APK (recommended by F-Droid).
     dependenciesInfo {
@@ -54,6 +55,8 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
     if (facePreview) {
         implementation("com.google.mlkit:face-detection:16.1.7")
     }

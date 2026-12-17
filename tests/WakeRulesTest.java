@@ -4,6 +4,22 @@ import java.util.Random;
 
 public final class WakeRulesTest {
     public static void main(String[] args) {
+        long due=8*3600000L;
+        assert WakeRules.shouldWarn(0,due,8,10,10,true,0);
+        assert WakeRules.shouldWarn(1,due,8,10,5,true,0);
+        assert !WakeRules.shouldWarn(-1,due,8,10,10,true,0);
+        assert !WakeRules.shouldWarn(0,due,8,10,11,true,0);
+        assert !WakeRules.shouldWarn(0,due,8,10,9,false,0);
+        assert !WakeRules.shouldWarn(0,due,8,10,-1,true,0);
+        assert !WakeRules.shouldWarn(0,due,8,10,9,true,due);
+        assert !WakeRules.shouldWarn(due,due,8,10,9,true,0);
+        for(int level=1;level<=WakeRules.MAX_LEVEL;level++) {
+            int hits=0;
+            for(int[] gates:new int[][]{WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL,WakeRules.BONUS_LEVEL})
+                for(int gate:gates) if(gate==level) hits++;
+            assert hits==1:level;
+        }
+        System.out.println("PASS: battery window, charging, thresholds, duplicate alerts and reward coverage");
         assert WakeRules.minutes("0") == 1;
         assert WakeRules.minutes("") == 5;
         assert WakeRules.minutes("17") == 17;

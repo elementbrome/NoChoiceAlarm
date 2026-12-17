@@ -281,7 +281,7 @@
     <string name="all_won">All levels complete!</string>
     <string name="next_reward">%1$s · %2$d points to go</string>
     <string name="reward_item">%1$s\nLevel %2$d · %3$d points</string>
-    <string name="choose_palette">Choose colors and clock style</string>
+    <string name="choose_palette">Customize the app</string>
     <string name="reward_rules">How to earn points</string>
     <string name="challenge_limit">Up to 3 challenges. Deselect one to choose another.</string>
     <string name="access_title">Permissions</string>

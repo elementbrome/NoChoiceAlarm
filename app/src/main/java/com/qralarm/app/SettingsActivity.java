@@ -107,6 +107,15 @@ public class SettingsActivity extends Activity {
         addCard(root, colors);
         updateThemeStyles();
 
+        section(root,getString(R.string.protections));
+        LinearLayout guards=card();
+        new GlobalOptions(this,guards).protections();
+        addCard(root,guards);
+        section(root,getString(R.string.organize));
+        LinearLayout groups=card();
+        new GlobalOptions(this,groups).categories();
+        addCard(root,groups);
+
         // Calendar / First day of week
         section(root, getString(R.string.calendar_section));
         LinearLayout calCard = card();

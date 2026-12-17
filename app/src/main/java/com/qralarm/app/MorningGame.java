@@ -119,11 +119,14 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
         Ui.pop(prompt);
         TextView instruction=Ui.text(host,host.getString(R.string.pick_ink,count+1,total),15,Ui.text(host),true);
         instruction.setGravity(Gravity.CENTER);
-        area.addView(instruction,-1,Ui.dp(host,44));
+        instruction.setMinHeight(Ui.dp(host,44));
+        area.addView(instruction,-1,-2);
         int offset=rng.nextInt(n);
         LinearLayout row=null;
+        int columns=n==4 || getResources().getConfiguration().screenWidthDp<360
+                || getResources().getConfiguration().fontScale>1.15f ? 2 : 3;
         for(int i=0;i<n;i++) {
-            if(i==0 || i==(n==4?2:3)) {
+            if(i%columns==0) {
                 row=new LinearLayout(host);
                 row.setGravity(Gravity.CENTER);
                 area.addView(row,-1,-2);
@@ -142,10 +145,18 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
             });
             android.graphics.drawable.GradientDrawable ball=Ui.rounded(colors[id],26,host);
             ball.setSize(Ui.dp(host,46),Ui.dp(host,46));
-            b.setCompoundDrawables(null,ball,null,null);
+            b.setCompoundDrawablesWithIntrinsicBounds(null,ball,null,null);
+            b.setGravity(Gravity.CENTER);
+            b.setTextAlignment(TEXT_ALIGNMENT_CENTER);
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setIncludeFontPadding(false);
+            b.setMaxLines(1);
+            b.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            b.setMinHeight(Ui.dp(host,102));
             b.setCompoundDrawablePadding(Ui.dp(host,7));
-            b.setPadding(0,Ui.dp(host,12),0,Ui.dp(host,10));
-            b.setTextSize(14);
+            b.setPadding(Ui.dp(host,4),Ui.dp(host,10),Ui.dp(host,4),Ui.dp(host,10));
+
             LayoutParams lp=new LayoutParams(0,-2,1);
             int gap=Ui.dp(host,4);
             lp.setMargins(gap,gap,gap,gap);

@@ -125,8 +125,8 @@ final class WakeStats {
     }
 
     static String prize(Context c,int level) {
-        int[][] gates={WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL,WakeRules.BADGE_LEVEL};
-        int[] names={R.array.palette_names,R.array.clocks,R.array.medals};
+        int[][] gates={WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL,WakeRules.BONUS_LEVEL};
+        int[] names={R.array.palette_names,R.array.clocks,R.array.bonuses};
         for(int k=0;k<gates.length;k++) for(int i=0;i<gates[k].length;i++)
             if(gates[k][i]==level) return c.getResources().getStringArray(names[k])[i];
         throw new IllegalArgumentException("Missing reward "+level);
@@ -185,6 +185,7 @@ final class WakeStats {
         h.setPadding(0,Ui.dp(c,18),0,Ui.dp(c,10));
         root.addView(h);
         picker(c,root,false);
+        Unlocks.options(c,root);
     }
 
     private static void picker(Activity c,LinearLayout root,boolean colors) {

@@ -905,7 +905,7 @@ public class EditAlarmActivity extends Activity {
 
     private void chooseSound() {
         stopVolumePreview();
-        int builtInCount = BuiltInSounds.ALL.length;
+        int builtInCount = BuiltInSounds.availableCount(this);
         String[] choices = new String[builtInCount + 2];
         choices[0] = getString(R.string.default_phone_alarm);
         for (int i = 0; i < builtInCount; i++) {
@@ -915,7 +915,7 @@ public class EditAlarmActivity extends Activity {
 
         int currentIndex = 0;
         int builtInIdx = BuiltInSounds.indexOfUri(this, soundUri);
-        if (builtInIdx >= 0) currentIndex = builtInIdx + 1;
+        if (builtInIdx >= 0 && builtInIdx<builtInCount) currentIndex = builtInIdx + 1;
         else if (soundUri != null && !soundUri.isEmpty()) currentIndex = builtInCount + 1;
 
         final int[] selectedIndex = {currentIndex};

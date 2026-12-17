@@ -3,6 +3,11 @@ package com.qralarm.app;
 import java.util.Random;
 
 final class WakeRules {
+    static boolean shouldWarn(long now,long due,int hours,int threshold,int percent,boolean discharging,long warned) {
+        return discharging && percent>=0 && percent<=threshold && due>now
+                && due-now<=hours*3600000L && warned!=due;
+    }
+
     static final int MAX_CHALLENGES = 3;
 
     static boolean validModes(int mask) {
@@ -17,7 +22,7 @@ final class WakeRules {
     static final int[] GOALS={0,5,10,20,30,45,60,75,100,125,150,175,200,250,300,365,450,500,600,750,1000};
     static final int[] PALETTE_LEVEL={0,1,2,4,7,8,11,13,15,18,20};
     static final int[] CLOCK_LEVEL={0,3,6,9,12,0,0,0,0,0};
-    static final int[] BADGE_LEVEL={5,10,14,16,17,19};
+    static final int[] BONUS_LEVEL={5,10,14,16,17,19};
     static final int[] TARGETS={1,7,30,100,100,50,1,1,1,20,1,7,1,100,10,365,1};
     static final int MAX_LEVEL=GOALS.length-1;
     static final int LUX = 100;

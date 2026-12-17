@@ -1,0 +1,31 @@
+<resources>
+    <string name="protections">Global protections</string>
+    <string name="lock_volume">Lock alarm volume</string>
+    <string name="lock_help">Keeps the system alarm volume at or above its starting level while ringing and restores it afterwards. Make sure alarm volume is audible.</string>
+    <string name="battery_guard">Battery protection</string>
+    <string name="battery_help">One audible notification if the battery runs low while discharging before the next alarm. The alarm stays scheduled. Checked about every 10 minutes, subject to Android restrictions.</string>
+    <string name="battery_limit">Battery threshold · %1$d %%</string>
+    <string name="battery_window">Monitor for %1$d h before the alarm</string>
+    <string name="battery_low">Low battery · %1$d %%</string>
+    <string name="battery_detail">Plug in your phone so you don’t miss your %1$s alarm.</string>
+    <string name="need_notices">Enable notifications to receive battery warnings.</string>
+    <string name="organize">Organization</string>
+    <string name="categories">Alarm categories</string>
+    <string name="groups_help">Create categories here, then assign alarms on the home screen. Tap a category to edit it.</string>
+    <string name="new_group">＋ New category</string>
+    <string name="group_name">Category name</string>
+    <string name="invalid_group">Enter a unique, nonempty name.</string>
+    <string name="remove_group">Delete</string>
+    <string name="keep_alarms">Delete this category? Its alarms will be kept as uncategorized.</string>
+    <string name="other_group">Uncategorized</string>
+    <string name="assign_group">Choose category</string>
+    <string name="move_group">Move to category</string>
+    <string name="icons">Home screen icons</string>
+    <string name="activation">When enabling an alarm</string>
+    <string name="title_tap">When tapping the Alarms title</string>
+    <string name="original_pack">Classic</string>
+    <string name="no_motion">None</string>
+    <string name="breakers">Ocean breakers</string>
+    <string name="ratchet">Clockwork</string>
+    <string name="bonus_sounds">Ocean breakers (level 5) and Clockwork (level 16) appear in the alarm sound picker once unlocked.</string>
+</resources>

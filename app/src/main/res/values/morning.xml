@@ -4,7 +4,7 @@
     <string name="mirror">Mirror writing</string>
     <string name="smile">Wake &amp; Smile</string>
     <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
-    <string name="stroop_help">If BLUE is written in red, tap the red circle.</string>
+    <string name="stroop_help">Ignore the word. Choose the color of the letters.</string>
     <string name="mirror_help">Type the mirrored word normally. The last letter checks your answer.</string>
     <string name="smile_help">Front camera · Local processing, no recording. Open your eyes and nod. At 4 gestures, add a head shake and a left wink. At 6, add a right wink and open your mouth.</string>
     <string name="alternative">Switch to Stroop · no point</string>
@@ -75,13 +75,13 @@
         <item>Orbit</item>
         <item>Confetti</item>
     </string-array>
-    <string-array name="medals">
-        <item>🥉 Bronze</item>
-        <item>🥈 Silver</item>
-        <item>🥇 Gold</item>
-        <item>🪐 Orbit</item>
-        <item>💎 Diamond</item>
-        <item>👑 Prestige</item>
+    <string-array name="bonuses">
+        <item>Sound · Ocean breakers</item>
+        <item>Icons · Outline</item>
+        <item>Activation · Spring</item>
+        <item>Sound · Clockwork</item>
+        <item>Icons · Pixel</item>
+        <item>Title · Swing</item>
     </string-array>
     <string-array name="states">
         <item>No data</item>
@@ -127,8 +127,8 @@
         <item>Different days with Wake &amp; Smile</item>
         <item>Collect every other title</item>
     </string-array>
-    <string name="pick_ink">Which ink?   %1$d / %2$d</string>
-    <string name="try_ink">Try again · match the color</string>
+    <string name="pick_ink">What color do you see?   %1$d / %2$d</string>
+    <string name="try_ink">Look at the color of the letters</string>
     <string name="letters">Enter %1$d letters</string>
     <string name="selfie_short">Fit your face inside the oval. Follow the gold ring.</string>
     <string name="closer">Move a little closer</string>

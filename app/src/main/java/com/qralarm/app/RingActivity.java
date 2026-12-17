@@ -286,6 +286,7 @@ public class RingActivity extends Activity {
                     : pendingGame()!=0 ? AlarmModel.TITLES[Integer.numberOfTrailingZeros(pendingGame()/32)] : R.string.mode_swipe;
             kicker.append("  ·  " + getString(title) + (total > 1 ? "  " + step + "/" + total : ""));
         }
+        if(BatteryGuard.prefs(this).getBoolean("volume",false)) kicker.append("  🔒");
         kicker.setGravity(Gravity.CENTER);
         kicker.setLetterSpacing(.08f);
         root.addView(kicker);

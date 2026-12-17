@@ -284,7 +284,7 @@
     <string name="all_won">Tous les niveaux terminés !</string>
     <string name="next_reward">%1$s · Encore %2$d points</string>
     <string name="reward_item">%1$s\nNiveau %2$d · %3$d points</string>
-    <string name="choose_palette">Choisir les couleurs et l’horloge</string>
+    <string name="choose_palette">Personnaliser l’application</string>
     <string name="reward_rules">Comment gagner des points</string>
     <string name="challenge_limit">3 défis maximum. Désélectionnez un défi pour en choisir un autre.</string>
     <string name="access_title">Autorisations</string>

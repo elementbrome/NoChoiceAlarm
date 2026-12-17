@@ -50,6 +50,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (!snooze && !recovery) {
             AlarmScheduler.cancelSnooze(context, id);
             AlarmScheduler.onRegularFired(context,a);
+            BatteryGuard.plan(context);
         }
         Intent s = new Intent(context, AlarmService.class)
                 .setAction(AlarmService.ACTION_START)

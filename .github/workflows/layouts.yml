@@ -1,0 +1,33 @@
+name: Android layout checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/src/**', '.github/workflows/layouts.yml']
+permissions:
+  contents: read
+jobs:
+  layouts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Render Android views and test layouts
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          bash ./gradlew :app:testDebugUnitTest --max-workers=2
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layout-checks
+          path: |
+            app/build/layouts
+            app/build/reports/tests
+          retention-days: 7

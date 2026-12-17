@@ -31,8 +31,36 @@ public class AlarmListAdapter extends BaseAdapter {
     }
 
     public void setItems(List<AlarmModel> a) {
-        items = a;
+        items = new ArrayList<>(a);
+        grouped=BatteryGuard.prefs(context).getBoolean("grouping",false);
+        if(grouped) {
+            groups=GlobalOptions.names(context);
+            groups.add("");
+            items.sort(java.util.Comparator.comparingInt(alarm->groups.indexOf(group(alarm))));
+        }
         notifyDataSetChanged();
+    }
+
+    private long activatedId=-1;
+    void activated(long id) {
+        if(Unlocks.selected(context,1)!=0) activatedId=id;
+    }
+
+    private boolean grouped;
+    private List<String> groups;
+    private String group(AlarmModel a) {
+        String name=GlobalOptions.group(context,a.id);
+        return groups.contains(name)?name:"";
+    }
+    private void assign(AlarmModel a) {
+        String[] names=groups.toArray(new String[0]);
+        names[names.length-1]=context.getString(R.string.other_group);
+        Ui.dialogBuilder(context).setTitle(R.string.assign_group)
+                .setSingleChoiceItems(names,groups.indexOf(group(a)),(d,i)->{
+                    BatteryGuard.prefs(context).edit().putString("group_"+a.id,groups.get(i)).apply();
+                    d.dismiss();
+                    setItems(AlarmStore.all(context));
+                }).setNegativeButton(android.R.string.cancel,null).show();
     }
 
     @Override public int getCount() { return items.size(); }
@@ -65,8 +93,11 @@ public class AlarmListAdapter extends BaseAdapter {
 
         TextView time = Ui.displayText(context, a.timeText(), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
         WakeStats.clock(time.getContext(),time);
+        time.setSingleLine();
+        time.setAutoSizeTextTypeUniformWithConfiguration(15,34,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams timeP = new LinearLayout.LayoutParams(-2,-2);
         timeP.topMargin = a.enabled ? Ui.dp(context,2) : 0;
+        timeP.width=-1;
         identity.addView(time,timeP);
 
         if (a.label != null && !a.label.trim().isEmpty()) {
@@ -94,7 +125,11 @@ public class AlarmListAdapter extends BaseAdapter {
         copy.setOnClickListener(v -> listener.onDuplicate(a));
         LinearLayout.LayoutParams cpButton = new LinearLayout.LayoutParams(Ui.dp(context,44),Ui.dp(context,44));
         cpButton.rightMargin = Ui.dp(context,8);
-        top.addView(copy,cpButton);
+        boolean compact=context.getResources().getConfiguration().screenWidthDp<360 ||
+                context.getResources().getConfiguration().fontScale>1.2f;
+        LinearLayout actions=new LinearLayout(context);
+        actions.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);
+        actions.addView(copy,cpButton);
 
         ImageButton trash = new ImageButton(context);
         trash.setImageResource(R.drawable.ic_delete);
@@ -105,7 +140,8 @@ public class AlarmListAdapter extends BaseAdapter {
         trash.setOnClickListener(v -> listener.onDelete(a));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(context,44),Ui.dp(context,44));
         tp.rightMargin = Ui.dp(context,8);
-        top.addView(trash,tp);
+        actions.addView(trash,tp);
+        if(!compact) top.addView(actions,-2,-2);
 
         Switch sw = new Switch(context);
         sw.setChecked(a.enabled);
@@ -115,6 +151,7 @@ public class AlarmListAdapter extends BaseAdapter {
         top.addView(sw,new LinearLayout.LayoutParams(-2,-2));
 
         card.addView(top,new LinearLayout.LayoutParams(-1,-2));
+        if(compact) card.addView(actions,-1,-2);
 
         LinearLayout chips = new LinearLayout(context);
         chips.setOrientation(LinearLayout.HORIZONTAL);
@@ -161,8 +198,34 @@ public class AlarmListAdapter extends BaseAdapter {
         }
 
         LinearLayout wrapper = new LinearLayout(context);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        if(grouped) {
+            String name=group(a);
+            String label=name.isEmpty()?context.getString(R.string.other_group):name;
+            if(position==0 || !group(getItem(position-1)).equals(name)) {
+                TextView heading=Ui.text(context,label,17,Ui.text(context),true);
+                heading.setPadding(Ui.dp(context,4),Ui.dp(context,8),0,Ui.dp(context,10));
+                wrapper.addView(heading,-1,-2);
+            }
+            TextView move=Ui.text(context,context.getString(R.string.move_group)+"  ›",14,Ui.accent(context),true);
+            move.setContentDescription(context.getString(R.string.assign_group)+" · "+label);
+            move.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+            move.setMinHeight(Ui.dp(context,48));
+            move.setOnClickListener(v->assign(a));
+            move.setFocusable(false);
+            if(compact) actions.addView(move,0,new LinearLayout.LayoutParams(0,-2,1));
+            else card.addView(move,-1,-2);
+        }
         wrapper.setPadding(Ui.dp(context,16),Ui.dp(context,7),Ui.dp(context,16),Ui.dp(context,7));
         wrapper.addView(card,new LinearLayout.LayoutParams(-1,-2));
+        if(a.enabled && activatedId==a.id) {
+            card.post(()->{
+                if(card.isAttachedToWindow() && activatedId==a.id) {
+                    activatedId=-1;
+                    Unlocks.animate(card,1);
+                }
+            });
+        }
         return wrapper;
     }
 }
