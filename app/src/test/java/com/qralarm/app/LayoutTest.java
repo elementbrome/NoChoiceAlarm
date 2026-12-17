@@ -18,6 +18,25 @@ import static org.junit.Assert.*;
 public class LayoutTest {
     private Activity c;
 
+    @Test public void volumeFloorAndRestore() {
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        android.media.AudioManager audio=c.getSystemService(android.media.AudioManager.class);
+        int stream=android.media.AudioManager.STREAM_ALARM;
+        audio.setStreamVolume(stream,4,0);
+        BatteryGuard.prefs(c).edit().putBoolean("volume",true).apply();
+        VolumeGuard guard=new VolumeGuard(new android.os.Handler(android.os.Looper.getMainLooper()));
+        guard.start(c);
+        audio.setStreamVolume(stream,1,0);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(350));
+        assertEquals(4,audio.getStreamVolume(stream));
+        audio.setStreamVolume(stream,5,0);
+        guard.stop();
+        assertEquals(4,audio.getStreamVolume(stream));
+        audio.setStreamVolume(stream,1,0);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(350));
+        assertEquals(1,audio.getStreamVolume(stream));
+    }
+
     @Test public void compact() throws Exception { check(320,true); }
     @Test @Config(qualifiers="en-w412dp-h880dp-mdpi")
     public void wide() throws Exception { check(412,false); }
