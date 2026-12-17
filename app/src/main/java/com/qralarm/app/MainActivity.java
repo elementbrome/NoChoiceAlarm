@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
     private boolean permissionsFlowStarted;
-    private int currentPalette, currentTitle, currentPack, currentTap;
+    private int currentPalette, currentTitle, currentTap;
     private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
         header.setBackgroundColor(Ui.bg(this));
 
         TextView title = Ui.displayText(this,getString(R.string.alarms_title),34,Ui.text(this));
-        currentPack=Unlocks.selected(this,0);
         currentTap=Unlocks.selected(this,2);
         animatedTitle=title;
         title.setMaxLines(1);
@@ -76,7 +75,6 @@ public class MainActivity extends Activity {
         stats.setBackground(Ui.rounded(Ui.surface2(this), 14, this));
         stats.setColorFilter(Ui.accent(this));
         stats.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)));
-        Unlocks.decorate(stats,0);
         header.addView(stats, new LinearLayout.LayoutParams(Ui.dp(this,48), Ui.dp(this,48)));
 
         currentTitle=WakeStats.title(this);
@@ -86,7 +84,6 @@ public class MainActivity extends Activity {
             ImageButton icon=new ImageButton(this);
             icon.setImageResource(R.drawable.ic_trophy);
             icon.setColorFilter(Ui.isDark(this) ? 0xFFFFC45E : 0xFF995600);
-            Unlocks.decorate(icon,1);
             trophy=icon;
         } else {
             String name=getResources().getStringArray(R.array.titles)[currentTitle];
@@ -112,7 +109,6 @@ public class MainActivity extends Activity {
         settingsBtn.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Ui.dp(this,48),Ui.dp(this,48));
         sp.leftMargin = Ui.dp(this,8);
-        Unlocks.decorate(settingsBtn,2);
         header.addView(settingsBtn,sp);
 
         content.addView(header, new LinearLayout.LayoutParams(-1, -2));
@@ -192,7 +188,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (currentPack!=Unlocks.selected(this,0) || currentTap!=Unlocks.selected(this,2) || currentTitle!=WakeStats.title(this) || Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
+        if (currentTap!=Unlocks.selected(this,2) || currentTitle!=WakeStats.title(this) || Ui.isDark(this) != currentDarkTheme || currentPalette != WakeStats.palette(this)) {
             recreate();
             return;
         }

@@ -26,8 +26,13 @@
     <string name="original_pack">Classique</string>
     <string name="no_motion">Aucune</string>
     <string name="reward_on">Activé</string>
-    <string name="reward_use">Activer</string>
-    <string name="reward_tip">Touche une récompense débloquée pour l’activer ou la retirer. La sonnerie choisie s’applique aux nouvelles alarmes.</string>
     <string name="included">Inclus</string>
     <string name="group_save">Enregistrer</string>
+    <string name="reward_use">Choisir</string>
+    <string name="reward_tip">Sons disponibles dans la fiche de chaque alarme. Touche une autre carte pour voir les options de sa catégorie.</string>
+    <string name="reward_sound">Disponible</string>
+    <string name="banner_title">Animation du titre « Alarmes »</string>
+    <string name="picker_close">Fermer</string>
+    <string name="reward_off">Désactiver</string>
+    <string name="reward_unlocked">Débloqué</string>
 </resources>

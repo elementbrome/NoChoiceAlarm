@@ -19,7 +19,7 @@ final class WakeStats {
             {0xFF126146,0xFF269873}, {0xFF263653,0xFF49558E},
             {0xFF922153,0xFFD33A86}, {0xFF4139AD,0xFF207DB0},
             {0xFF903810,0xFFBB791D}, {0xFF126272,0xFF6971D5},
-            {0xFF643386,0xFFBB4566}
+            {0xFF643386,0xFFBB4566}, {0xFF00745F,0xFF478418}, {0xFF4843BA,0xFFB32F88}
     };
 
     static SharedPreferences prefs(Context c) {

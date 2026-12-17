@@ -269,6 +269,8 @@
         <item>Amber</item>
         <item>Aurora</item>
         <item>Phoenix</item>
+        <item>Meadow</item>
+        <item>Nova</item>
     </string-array>
     <string name="memory_give_up">Give up</string>
     <string name="memory_start">Memory · %1$d steps\n\nTap anywhere to start</string>

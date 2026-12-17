@@ -42,7 +42,7 @@ public class LayoutTest {
         assertEquals(7,BuiltInSounds.availableCount(c));
         WakeStats.prefs(c).edit().putInt("days",1000).apply();
         assertEquals(10,BuiltInSounds.availableCount(c));
-        for(int type=0;type<Unlocks.KEYS.length;type++) {
+        for(int type:new int[]{1,2,4,5}) {
             Unlocks.toggle(c,type,1);
             assertEquals(1,Unlocks.selected(c,type));
             Unlocks.toggle(c,type,2);
@@ -53,8 +53,23 @@ public class LayoutTest {
         ProgressActivity activity=Robolectric.buildActivity(ProgressActivity.class,
             new android.content.Intent(c,ProgressActivity.class).putExtra(ProgressActivity.REWARDS,true)).setup().get();
         LinearLayout row=new LinearLayout(activity);
-        for(int t=0;t<6;t++) row.addView(activity.rewardCell(Unlocks.LEVELS[t][2],t,2,true),160,-2);
-        draw(row,960,"rewards");
+        for(int t=1;t<6;t++) row.addView(activity.rewardCell(Unlocks.LEVELS[t][2],t,2,true),160,-2);
+        draw(row,800,"rewards");
+        WakeStats.prefs(c).edit().putInt("days",45).apply();
+        for(int t:new int[]{1,2,4,5}) {
+            LinearLayout options=activity.optionRows(t,1,new android.app.Dialog(activity));
+            assertEquals(Unlocks.LEVELS[t].length,options.getChildCount());
+            for(int i=0;i<options.getChildCount();i++) {
+                View option=options.getChildAt(i);
+                assertEquals(Unlocks.LEVELS[t][(Integer)option.getTag()]<=5,option.isEnabled());
+            }
+            draw(options,260,"picker-"+t);
+        }
+        for(int level=0;level<=20;level++) {
+            WakeStats.prefs(c).edit().putInt("days",WakeRules.GOALS[level]).apply();
+            assertEquals(7+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0),BuiltInSounds.availableCount(c));
+            assertNotNull(WakeStats.prize(c,level));
+        }
     }
 
     @Test public void volumeFloorAndRestore() {

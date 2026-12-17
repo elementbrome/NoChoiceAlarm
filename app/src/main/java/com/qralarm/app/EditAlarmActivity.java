@@ -117,7 +117,7 @@ public class EditAlarmActivity extends Activity {
             alarm = existing;
         } else {
             alarm = new AlarmModel();
-            BuiltInSounds.Entry preferred=BuiltInSounds.ALL[6+Unlocks.selected(this,3)];
+            BuiltInSounds.Entry preferred=BuiltInSounds.ALL[6];
             alarm.soundUri=preferred.uriString(this);
             alarm.soundName=getString(preferred.nameResId);
             alarm.id = System.currentTimeMillis();

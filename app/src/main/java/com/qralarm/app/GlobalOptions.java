@@ -117,7 +117,7 @@ final class GlobalOptions {
     private void render(LinearLayout panel) {
         panel.removeAllViews();
         for(String name:names(c)) {
-            TextView edit=action(name+"   ✎",()->edit(panel,name));
+            TextView edit=action(name,()->edit(panel,name));
             edit.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,-2);
             size.bottomMargin=dp(6);

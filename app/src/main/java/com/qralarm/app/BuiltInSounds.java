@@ -34,7 +34,9 @@ public final class BuiltInSounds {
 
     static int availableCount(Context c) {
         int level=WakeRules.level(WakeStats.visibleDays(c));
-        return 7+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0);
+        int count=6;
+        for(int gate:Unlocks.LEVELS[3]) if(level>=gate) count++;
+        return count;
     }
 
     private BuiltInSounds() {}

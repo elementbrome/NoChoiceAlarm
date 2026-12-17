@@ -206,7 +206,6 @@ public class AlarmListAdapter extends BaseAdapter {
                 TextView heading=Ui.text(context,label,17,Ui.text(context),true);
                 heading.setPadding(Ui.dp(context,4),Ui.dp(context,8),0,Ui.dp(context,10));
                 if(!name.isEmpty() && context instanceof android.app.Activity host) {
-                    heading.setText(label+"   ✎");
                     heading.setMinHeight(Ui.dp(context,48));
                     heading.setGravity(Gravity.CENTER_VERTICAL);
                     heading.setOnClickListener(v->new GlobalOptions(host,null).rename(name,()->setItems(AlarmStore.all(context))));

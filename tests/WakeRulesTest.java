@@ -72,7 +72,7 @@ public final class WakeRulesTest {
             int level=WakeRules.level(points);
             assert day>=WakeRules.GOALS[level];
             assert level==20 || day<WakeRules.GOALS[level+1];
-            for (int id = 0; id <= 10; id++) {
+            for (int id = 0; id < WakeRules.PALETTE_LEVEL.length; id++) {
                 assert WakeRules.available(id, points) == (level >= WakeRules.PALETTE_LEVEL[id]);
             }
         }

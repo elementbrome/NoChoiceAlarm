@@ -244,7 +244,7 @@ public final class ProgressActivity extends Activity {
         int focus=getIntent().getIntExtra("focus",Math.min(level+1,WakeRules.MAX_LEVEL));
         int targetType=getIntent().getIntExtra("focus_type",-1);
         for(int n=0;n<=WakeRules.MAX_LEVEL;n++) {
-            for(int type=0;type<Unlocks.LEVELS.length;type++) {
+            for(int type=1;type<Unlocks.LEVELS.length;type++) {
                 for(int id=type==3?0:1;id<Unlocks.LEVELS[type].length;id++) {
                     if(Unlocks.LEVELS[type][id]!=n) continue;
                     LinearLayout cell=rewardCell(n,type,id,n<=level);
@@ -261,7 +261,7 @@ public final class ProgressActivity extends Activity {
     LinearLayout rewardCell(int n,int type,int id,boolean won) {
         LinearLayout cell=column();
         cell.setGravity(Gravity.CENTER_HORIZONTAL);
-        boolean active=won && Unlocks.selected(this,type)==id;
+        boolean active=won && type!=3 && Unlocks.selected(this,type)==id;
         android.widget.FrameLayout node=new android.widget.FrameLayout(this);
         View connector=new View(this);
         connector.setBackgroundColor(won?Ui.accent(this):Ui.stroke(this));
@@ -279,7 +279,6 @@ public final class ProgressActivity extends Activity {
         cell.addView(prize,new LinearLayout.LayoutParams(dp(152),-2));
         line(prize,n==0?getString(R.string.included):getString(R.string.stats_level,n),12,true).setGravity(Gravity.CENTER);
         String sample=switch(type) {
-            case 0 -> Unlocks.emoji(id,0)+" "+Unlocks.emoji(id,1)+" "+Unlocks.emoji(id,2);
             case 1 -> new String[]{"","◎","☄","✴"}[id];
             case 2 -> getString(R.string.alarms_title);
             case 3 -> "♫";
@@ -297,19 +296,106 @@ public final class ProgressActivity extends Activity {
         TextView reward=line(prize,Unlocks.name(this,type,id),15,true);
         reward.setGravity(Gravity.CENTER);
         reward.setMinLines(3);
-        TextView state=line(prize,won?getString(active?R.string.reward_on:R.string.reward_use):"🔒 "+WakeRules.GOALS[n]+" pts",13,true);
+        TextView state=line(prize,won?getString(type==3?R.string.reward_sound:active?R.string.reward_on:R.string.reward_use):"🔒 "+WakeRules.GOALS[n]+" pts",13,true);
         state.setGravity(Gravity.CENTER);
         state.setMinHeight(dp(40));
         state.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
         state.setTextColor(active?Color.WHITE:Ui.text(this));
         state.setBackground(active?Ui.gradient(12,this):Ui.rounded(Ui.surface(this),12,this));
         prize.setSelected(active);
-        if(won && !(id==0 && active)) prize.setOnClickListener(v->{
-            Unlocks.toggle(this,type,id);
-            getIntent().putExtra("focus",n).putExtra("focus_type",type);
-            recreate();
-        });
+        if(type!=3) prize.setOnClickListener(v->showOptions(type,id));
         return cell;
+    }
+
+    private void showOptions(int type,int origin) {
+        android.app.Dialog dialog=new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout body=column();
+        body.setPadding(dp(16),dp(14),dp(16),dp(12));
+        int title=switch(type) {
+            case 1 -> R.string.activation;
+            case 2 -> R.string.banner_title;
+            case 4 -> R.string.palette_title;
+            default -> R.string.clock_style;
+        };
+        line(body,getString(title),20,true).setGravity(Gravity.CENTER);
+        ScrollView list=new ScrollView(this);
+        LinearLayout rows=optionRows(type,origin,dialog);
+        list.addView(rows,-1,-2);
+        LinearLayout.LayoutParams area=new LinearLayout.LayoutParams(-1,-2,1);
+        area.setMargins(0,dp(12),0,dp(8));
+        body.addView(list,area);
+        TextView close=line(body,getString(R.string.picker_close),16,true);
+        close.setGravity(Gravity.CENTER);
+        close.setMinHeight(dp(48));
+        close.setBackground(Ui.rounded(Ui.surface2(this),16,this));
+        close.setOnClickListener(v->dialog.dismiss());
+        dialog.setContentView(body);
+        android.view.Window window=dialog.getWindow();
+        window.setBackgroundDrawable(Ui.rounded(Ui.surface(this),24,this));
+        window.setDimAmount(.62f);
+        int width=Math.min(dp(420),getResources().getDisplayMetrics().widthPixels-dp(28));
+        body.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        window.setLayout(width,Math.min(body.getMeasuredHeight(),(int)(getResources().getDisplayMetrics().heightPixels*.8f)));
+        dialog.show();
+        list.post(()->{
+            View target=rows.findViewWithTag(origin);
+            if(target!=null) list.scrollTo(0,target.getTop()-(list.getHeight()-target.getHeight())/2);
+        });
+    }
+
+    LinearLayout optionRows(int type,int origin,android.app.Dialog dialog) {
+        LinearLayout rows=column();
+        int current=Unlocks.selected(this,type);
+        int level=WakeRules.level(WakeStats.visibleDays(this));
+        int[] gates=Unlocks.LEVELS[type];
+        for(int n=0;n<=WakeRules.MAX_LEVEL;n++) for(int i=0;i<gates.length;i++) {
+            if(gates[i]!=n) continue;
+            int id=i,gate=n;
+            boolean active=current==id, unlocked=level>=gate;
+            LinearLayout row=new LinearLayout(this);
+            row.setTag(id);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(12),dp(10),dp(10),dp(10));
+            row.setMinimumHeight(dp(68));
+            row.setBackground(Ui.outlined(active?Ui.surfaceActive(this):Ui.surface2(this),
+                    active?Ui.accent(this):Ui.stroke(this),16,this));
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(-1,-2);
+            size.bottomMargin=dp(6);
+            rows.addView(row,size);
+            if(type==4) {
+                View chip=new View(this);
+                chip.setBackground(WakeStats.swatch(this,id));
+                row.addView(chip,dp(40),dp(32));
+            }
+            LinearLayout labels=column();
+            labels.setPadding(type==4?dp(10):0,0,dp(6),0);
+            row.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
+            String name=Unlocks.name(this,type,id);
+            if(type<=2 && name.contains(" · ")) name=name.substring(name.indexOf(" · ")+3);
+            line(labels,name,15,true);
+            if(type==5) WakeStats.styleTime(this,line(labels,"07:30",19,true),id);
+            String requirement=gate==0?getString(R.string.included):getString(R.string.stats_level,gate);
+            line(labels,requirement+(unlocked?"":"  ·  "+WakeRules.GOALS[gate]+" pts"),12,false);
+            TextView status=Ui.text(this,!unlocked?"🔒":active?"✓":"○",20,
+                    active?Ui.accent(this):Ui.muted(this),true);
+            status.setGravity(Gravity.CENTER);
+            status.setContentDescription(!unlocked?getString(R.string.palette_locked,gate):
+                    getString(active?R.string.reward_on:R.string.reward_unlocked));
+            row.addView(status,dp(30),-2);
+            row.setSelected(active);
+            row.setEnabled(unlocked);
+            if(active && id!=0) line(labels,getString(R.string.reward_off),13,true).setTextColor(Ui.accent(this));
+            if(unlocked) row.setOnClickListener(v->{
+                dialog.dismiss();
+                if(active && id==0) return;
+                Unlocks.toggle(this,type,id);
+                getIntent().putExtra("focus",gates[origin]).putExtra("focus_type",type);
+                recreate();
+            });
+        }
+        return rows;
     }
 
     private void metric(LinearLayout parent, int key, int value) {

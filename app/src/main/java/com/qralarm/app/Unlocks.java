@@ -7,40 +7,25 @@ import android.view.*;
 import android.widget.*;
 
 final class Unlocks {
-    static final String[] KEYS={"emoji","effects","banner","lofi","palette","clock"};
-    static final int[][] LEVELS={{0,10,17},{0,2,8,14},{0,4,12,19},{0,5,11,16},
+    static final String[] KEYS={null,"effects","banner",null,"palette","clock"};
+    static final int[][] LEVELS={{},{0,2,8,14},{0,4,12,19},{0,5,11,16},
             WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL};
-    private static final int[][] BONUS={{-1,1,4},{-1,7,8,2},{-1,9,10,5},{-1,0,6,3}};
+    private static final int[][] BONUS={{},{-1,5,6,1},{-1,7,8,3},{-1,0,4,2}};
     static int selected(Context c,int type) {
+        if(KEYS[type]==null) return 0;
         int id=WakeStats.prefs(c).getInt(WakeStats.key(c,KEYS[type]),0);
         return id>0 && id<LEVELS[type].length && LEVELS[type][id]<=WakeRules.level(WakeStats.visibleDays(c))?id:0;
     }
     static String name(Context c,int type,int id) {
-        if(type==3 && id==0) return c.getString(R.string.lofi0);
+        if(type==3) return c.getString(BuiltInSounds.ALL[6+id].nameResId);
+        if(type<3 && id==0) return c.getString(R.string.no_motion);
         if(type>=4) return c.getResources().getStringArray(type==4?R.array.palette_names:R.array.clocks)[id];
         return c.getResources().getStringArray(R.array.bonuses)[BONUS[type][id]];
     }
     static void toggle(Context c,int type,int id) {
-        if(LEVELS[type][id]>WakeRules.level(WakeStats.visibleDays(c))) return;
+        if(KEYS[type]==null || LEVELS[type][id]>WakeRules.level(WakeStats.visibleDays(c))) return;
         WakeStats.prefs(c).edit().putInt(WakeStats.key(c,KEYS[type]),selected(c,type)==id?0:id).apply();
     }
-    static String emoji(int pack,int slot) {
-        return (pack==1?new String[]{"🌱","🌻","🍃"}:new String[]{"🪐","🌟","🚀"})[slot];
-    }
-    static void decorate(ImageButton button,int slot) {
-        Context c=button.getContext();
-        int pack=selected(c,0);
-        if(pack==0) return;
-        int size=Ui.dp(c,28);
-        Bitmap image=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
-        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(size*.78f);
-        new Canvas(image).drawText(emoji(pack,slot),size/2f,(size-paint.ascent()-paint.descent())/2,paint);
-        button.clearColorFilter();
-        button.setImageBitmap(image);
-    }
-
     static void animate(View v,int type) {
         int id=selected(v.getContext(),type);
         if(id==0 || !ValueAnimator.areAnimatorsEnabled()) return;

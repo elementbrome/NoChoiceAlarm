@@ -272,6 +272,8 @@
         <item>Ambre</item>
         <item>Aurore</item>
         <item>Phénix</item>
+        <item>Prairie</item>
+        <item>Nova</item>
     </string-array>
     <string name="memory_give_up">Abandonner</string>
     <string name="memory_start">Mémoire · %1$d cases\n\nTouchez l’écran pour commencer</string>

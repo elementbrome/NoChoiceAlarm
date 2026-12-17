@@ -26,12 +26,17 @@
     <string name="original_pack">Classic</string>
     <string name="no_motion">None</string>
     <string name="reward_on">Active</string>
-    <string name="reward_use">Activate</string>
-    <string name="reward_tip">Tap an unlocked reward to toggle it. Your selected sound applies to new alarms.</string>
     <string name="included">Included</string>
     <string name="group_save">Save</string>
     <string name="lofi0">Bells Before Sunrise</string>
     <string name="lofi1">Paper Lantern Rain</string>
     <string name="lofi2">Moon Through Bamboo</string>
     <string name="lofi3">Embers After Midnight</string>
+    <string name="reward_use">Choose</string>
+    <string name="reward_tip">Sounds are available in the alarm editor. Tap another card to browse its category.</string>
+    <string name="reward_sound">Available</string>
+    <string name="banner_title">Alarms title animation</string>
+    <string name="picker_close">Close</string>
+    <string name="reward_off">Turn off</string>
+    <string name="reward_unlocked">Unlocked</string>
 </resources>
