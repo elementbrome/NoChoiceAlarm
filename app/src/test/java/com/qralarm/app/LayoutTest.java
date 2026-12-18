@@ -149,6 +149,25 @@ public class LayoutTest {
         assertNull(a.math.sample());
     }
 
+    @Test public void checkSteps(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        Options ui=new Options(c);
+        LinearLayout root=ui.col();
+        AlarmModel a=new AlarmModel();
+        ui.checkOptions(root,a);
+        root.getChildAt(0).performClick();
+        assertEquals(20,a.checkSeconds);
+        LinearLayout row=(LinearLayout)((LinearLayout)root.getChildAt(1)).getChildAt(0);
+        row.getChildAt(2).performClick();
+        assertEquals(25,a.checkSeconds);
+        for(int i=0;i<25;i++)row.getChildAt(2).performClick();
+        assertEquals(120,a.checkSeconds);
+        for(int i=0;i<25;i++)row.getChildAt(0).performClick();
+        assertEquals(5,a.checkSeconds);
+        root.getChildAt(0).performClick();
+        assertEquals(0,a.checkSeconds);
+    }
+
     @Test public void checkLifecycle(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AlarmModel a=new AlarmModel();
@@ -159,6 +178,13 @@ public class LayoutTest {
         long deadline=AlarmScheduler.due(c,a.id);
         assertTrue(deadline>=now+80000);
         AlarmReceiver receiver=new AlarmReceiver();
+        receiver.onReceive(c,new android.content.Intent(AlarmScheduler.CHECK)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline));
+        android.app.Notification n=Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
+                .filter(item->("check"+a.id).equals(item.getTag())).findFirst().orElseThrow().getNotification();
+        assertNotNull(n);
+        assertNotNull(n.fullScreenIntent);
+        assertEquals(c.getString(R.string.awake),n.actions[0].title.toString());
         android.content.Intent i=new android.content.Intent(AlarmScheduler.CANCEL)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline-1);
         receiver.onReceive(c,i);
@@ -195,6 +221,10 @@ public class LayoutTest {
         order.render();
         extras.addView(order);
         controls.checkOptions(extras,sample);
+        LinearLayout maths=controls.col();
+        controls.mathControls(maths,sample);
+        draw(maths,width-72,"math");
+        assertEquals("custom",sample.mathDifficulty);
         Options.clockSettings(c,extras);
         draw(extras,width-56,"beta");
         ((LinearLayout)order.getChildAt(1)).getChildAt(2).performClick();

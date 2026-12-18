@@ -82,13 +82,10 @@ public class EditAlarmActivity extends Activity {
             AppSettings.QR_SIZE_MEDIUM_MM,
             AppSettings.QR_SIZE_LARGE_MM
     };
-    private final TextView[] difficultyButtons = new TextView[5];
-    private final String[] mathLevels={"easy","normal","hard","brutal","custom"};
     private SequenceView sequence;
     private Runnable refreshPeriod;
     private final TextView[] drawLevelButtons = new TextView[3];
     private final int[] drawLevelValues = {1, 3, 5};
-    private TextView difficultyDescription;
     private ImageView qrImage;
     private Button qrSaveButton;
     private Button qrPrintButton;
@@ -531,7 +528,8 @@ public class EditAlarmActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(Ui.rounded(Ui.surface(this),24,this));
             int maxWidth=getResources().getDisplayMetrics().widthPixels-Ui.dp(this,32);
             dialog.getWindow().setLayout(Math.min(Ui.dp(this,380),maxWidth),ViewGroup.LayoutParams.WRAP_CONTENT);
-            dialog.getWindow().setDimAmount(0.68f);
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            dialog.getWindow().setDimAmount(0.76f);
         }
     }
 
@@ -580,21 +578,7 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void buildMathSection(LinearLayout parent) {
-        Options ui=new Options(this);
-        int[] names={R.string.difficulty_easy,R.string.normal_level,R.string.difficulty_hard,R.string.difficulty_brutal,R.string.custom_level};
-        LinearLayout row=null;
-        for(int i=0;i<5;i++){
-            if(i%2==0) row=ui.row(parent);
-            int index=i;
-            difficultyButtons[i]=ui.button(getString(names[i])+(i==4?"  ›":""),()->{
-                if(index==4) ui.customMath(alarm,this::updateDifficultyStyles);
-                else {alarm.mathDifficulty=mathLevels[index];updateDifficultyStyles();}
-            });
-            ui.cell(row,difficultyButtons[i]);
-        }
-        difficultyDescription=ui.button("",this::updateDifficultyStyles);
-        parent.addView(difficultyDescription,-1,-2);
-        Ui.margin(difficultyDescription,0,Ui.dp(this,8),0,0);
+        new Options(this).mathControls(parent,alarm);
     }
 
     private void buildQrSection(LinearLayout parent) {
@@ -845,7 +829,6 @@ public class EditAlarmActivity extends Activity {
             title.setText(!alarm.shuffle && Integer.bitCount(alarm.wakeModeMask) > 1 ? (++position) + "  ·  " + name : name);
         }
         updateDrawLevelStyles();
-        updateDifficultyStyles();
         updateQrScopeStyles();
         updateQrSizeStyles();
         if(alarm.usesQr()) refreshQr();
@@ -893,16 +876,7 @@ public class EditAlarmActivity extends Activity {
         }
     }
 
-    private void updateDifficultyStyles() {
-        if(difficultyButtons[0]==null) return;
-        Options ui=new Options(this);
-        for(int i=0;i<5;i++)ui.style(difficultyButtons[i],mathLevels[i].equals(alarm.mathDifficulty));
-        boolean custom="custom".equals(alarm.mathDifficulty);
-        MathChallenge sample=custom?alarm.math.sample():MathChallenge.generate(alarm.mathDifficulty);
-        difficultyDescription.setText((sample==null?"":sample.expression+" = ?   ↻")+
-                (custom?"\n"+getString(R.string.count_math,alarm.math.count):""));
-        difficultyDescription.setContentDescription(getString(R.string.preview_math)+" "+difficultyDescription.getText());
-    }
+
 
     private void updateQrScopeStyles() {
         if(qrGlobalButton==null) return;
@@ -1192,6 +1166,11 @@ public class EditAlarmActivity extends Activity {
     }
 
     private boolean validChallenges() {
+        if(alarm.usesMath() && alarm.math.sample()==null){
+            Toast.makeText(this,R.string.impossible_math,Toast.LENGTH_LONG).show();
+            mathSection.requestRectangleOnScreen(new android.graphics.Rect(0,0,mathSection.getWidth(),mathSection.getHeight()));
+            return false;
+        }
         if(snoozeEnabled.isChecked() && (alarm.checkSeconds<0 || alarm.checkSeconds>120)){
             Toast.makeText(this,R.string.seconds_range,Toast.LENGTH_LONG).show();
             return false;

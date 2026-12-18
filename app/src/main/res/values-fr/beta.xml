@@ -2,7 +2,7 @@
     <string name="normal_level">Normal</string>
     <string name="custom_level">Personnalisé</string>
     <string name="custom_math">Maths sur mesure</string>
-    <string name="range_math">Intervalle des nombres · 0–999</string>
+    <string name="range_math">Intervalle des nombres</string>
     <string name="minimum">Minimum</string>
     <string name="maximum">Maximum</string>
     <string name="operators">Opérations</string>
@@ -27,4 +27,6 @@
     <string name="check_at">Vérification à %1$s</string>
     <string name="check_hint">Vérification dans %1$d min, puis %2$d s pour confirmer.</string>
     <string name="check_cancel">Annuler la vérification · %1$s</string>
+    <string name="example_math">Exemple de calcul  ↻</string>
+    <string name="check_preview">Aperçu · Aucun rappel ne sonnera à la fin du test.</string>
 </resources>

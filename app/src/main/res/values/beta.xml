@@ -2,7 +2,7 @@
     <string name="normal_level">Normal</string>
     <string name="custom_level">Custom</string>
     <string name="custom_math">Custom math</string>
-    <string name="range_math">Number range · 0–999</string>
+    <string name="range_math">Number range</string>
     <string name="minimum">Minimum</string>
     <string name="maximum">Maximum</string>
     <string name="operators">Operations</string>
@@ -27,4 +27,6 @@
     <string name="check_at">Wake-up check at %1$s</string>
     <string name="check_hint">Wake-up check in %1$d min, then %2$d s to confirm.</string>
     <string name="check_cancel">Cancel check · %1$s</string>
+    <string name="example_math">Example problem  ↻</string>
+    <string name="check_preview">Preview · No reminder will ring after this test.</string>
 </resources>

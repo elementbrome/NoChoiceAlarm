@@ -27,11 +27,19 @@ final class ReminderNotification {
         if(a.vibrationEnabled)ch.setVibrationPattern(AlarmService.pattern(a));
         ch.enableVibration(a.vibrationEnabled);
         nm.createNotificationChannel(ch);
-        if(!nm.areNotificationsEnabled())return;
+
         Uri token=Uri.parse("nochoice://awake/"+a.id+"/"+deadline);
         Intent open=new Intent(c,WakeCheckActivity.class).setData(token)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
+        boolean idle=AlarmService.getActiveAlarmId(c)<0;
+        // A full-screen notification alone can become a silent tray entry on an unlocked phone.
+        if(idle && c.getSystemService(android.os.PowerManager.class).isInteractive()
+                && !c.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()){
+            try { c.startActivity(open); }
+            catch(SecurityException ignored){ /* Notification below remains actionable. */ }
+        }
+        if(!nm.areNotificationsEnabled())return;
         Intent cancel=new Intent(c,AlarmReceiver.class).setData(token).setAction(AlarmScheduler.CANCEL)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline);
         PendingIntent confirm=PendingIntent.getBroadcast(c,0,cancel,PendingIntent.FLAG_IMMUTABLE);
@@ -45,10 +53,12 @@ final class ReminderNotification {
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,
                         c.getString(R.string.awake),confirm).build());
-        if(AlarmService.getActiveAlarmId(c)<0)builder.setFullScreenIntent(screen,true);
+        if(idle)builder.setFullScreenIntent(screen,true);
+        builder.setShowWhen(true).setPriority(Notification.PRIORITY_MAX);
         try{
-            nm.cancel(String.valueOf(a.id),ID);
+            if(nm.getNotificationChannel(channel).getImportance()==NotificationManager.IMPORTANCE_NONE)return;
             nm.notify("check"+a.id,ID,builder.build());
+            nm.cancel(String.valueOf(a.id),ID);
         }catch(SecurityException ignored){ /* The alarm is already scheduled. */ }
     }
 

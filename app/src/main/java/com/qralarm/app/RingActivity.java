@@ -558,6 +558,15 @@ public class RingActivity extends Activity {
 
     private void completeAlarm() {
         if (isFinishing()) return;
+        if(testMode && alarm.snoozeMinutes>0 && alarm.checkSeconds>0){
+            stopAlarmService();
+            startActivity(new Intent(this,WakeCheckActivity.class)
+                    .putExtra(AlarmService.EXTRA_TEST,true)
+                    .putExtra(AlarmService.EXTRA_ALARM_JSON,alarm.toJsonString())
+                    .putExtra(AlarmScheduler.DUE,System.currentTimeMillis()+alarm.checkSeconds*1000L));
+            finish();
+            return;
+        }
         if (!testMode && !reminder && alarm.snoozeMinutes > 0) {
             snooze();
             return;

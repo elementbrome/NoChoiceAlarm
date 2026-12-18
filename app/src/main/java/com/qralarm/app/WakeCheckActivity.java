@@ -9,11 +9,12 @@ import android.graphics.*;
 public final class WakeCheckActivity extends Activity {
     private long id,deadline;
     private int duration;
+    private boolean preview;
     private Dial dial;
     private final Runnable tick=new Runnable(){
         public void run(){
             long left=deadline-System.currentTimeMillis();
-            if(left<=0 || AlarmScheduler.due(WakeCheckActivity.this,id)!=deadline ||
+            if(left<=0 || (!preview && AlarmScheduler.due(WakeCheckActivity.this,id)!=deadline) ||
                     AlarmService.getActiveAlarmId(WakeCheckActivity.this)>=0){
                 finish();return;
             }
@@ -31,8 +32,9 @@ public final class WakeCheckActivity extends Activity {
         super.onCreate(saved);
         id=getIntent().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
         deadline=getIntent().getLongExtra(AlarmScheduler.DUE,0);
-        AlarmModel alarm=AlarmStore.get(this,id);
-        if(alarm==null || alarm.checkSeconds<=0 || AlarmScheduler.due(this,id)!=deadline ||
+        preview=getIntent().getBooleanExtra(AlarmService.EXTRA_TEST,false);
+        AlarmModel alarm=preview?AlarmModel.fromJsonString(getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON)):AlarmStore.get(this,id);
+        if(alarm==null || alarm.checkSeconds<=0 || (!preview && AlarmScheduler.due(this,id)!=deadline) ||
                 deadline<=System.currentTimeMillis()){finish();return;}
         duration=alarm.checkSeconds*1000;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
@@ -52,12 +54,12 @@ public final class WakeCheckActivity extends Activity {
         dial=new Dial();
         int size=Math.min(ui.dp(280),getResources().getDisplayMetrics().widthPixels-ui.dp(48));
         root.addView(dial,size,size);
-        TextView hint=Ui.text(this,getString(R.string.rings_in),15,Ui.muted(this),false);
+        TextView hint=Ui.text(this,getString(preview?R.string.check_preview:R.string.rings_in),15,Ui.muted(this),false);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0,0,0,ui.dp(24));
         root.addView(hint);
         TextView confirm=ui.button(getString(R.string.awake),()->{
-            if(deadline>System.currentTimeMillis() && AlarmScheduler.due(this,id)==deadline)
+            if(!preview && deadline>System.currentTimeMillis() && AlarmScheduler.due(this,id)==deadline)
                 AlarmScheduler.cancelSnooze(this,id);
             finish();
         });
