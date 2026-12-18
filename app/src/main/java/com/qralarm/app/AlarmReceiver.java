@@ -29,6 +29,10 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
 
     @Override public void onReceive(Context context, Intent intent) {
+        receiveAt(context,intent,System.currentTimeMillis());
+    }
+
+    void receiveAt(Context context, Intent intent,long now) {
         long id = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
         boolean snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,false);
         if (id < 0) return;
@@ -36,10 +40,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         boolean cancel = AlarmScheduler.CANCEL.equals(intent.getAction());
         if (AlarmScheduler.CHECK.equals(intent.getAction())) {
             long deadline=AlarmScheduler.due(context,id);
-            if(deadline!=intent.getLongExtra(AlarmScheduler.DUE,-1) || deadline<=System.currentTimeMillis()) return;
+            if(deadline!=intent.getLongExtra(AlarmScheduler.DUE,-1) || deadline<=now) return;
             AlarmModel alarm=AlarmStore.get(context,id);
             if(alarm==null || alarm.checkSeconds<=0 || AlarmService.getActiveAlarmId(context)==id) return;
-            long now=System.currentTimeMillis();
             if(now<WakeRules.checkStart(deadline,alarm.checkSeconds)) AlarmScheduler.rearm(context,alarm,deadline);
             else if(WakeRules.checkOpen(now,deadline,alarm.checkSeconds)) ReminderNotification.check(context,alarm,deadline);
             return;
@@ -47,7 +50,6 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (cancel || snooze) {
             long due = AlarmScheduler.due(context, id);
             if (due == 0 || due != intent.getLongExtra(AlarmScheduler.DUE, -1)) return;
-            long now=System.currentTimeMillis();
             if (cancel && now>=due) return;
             if (snooze && now<due) {
                 AlarmModel pending=AlarmStore.get(context,id);

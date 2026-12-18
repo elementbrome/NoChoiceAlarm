@@ -191,12 +191,18 @@ public class LayoutTest {
         long now=System.currentTimeMillis();
         AlarmScheduler.scheduleSnooze(c,a);
         long deadline=AlarmScheduler.due(c,a.id);
-        assertEquals(now+60000,deadline);
-        assertEquals(now+45000,c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock().getTriggerTime());
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(45));
+        assertTrue(deadline>=now+60000 && deadline<=System.currentTimeMillis()+60000);
+        long dismissed=deadline-60000;
+        assertEquals(dismissed+45000,c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock().getTriggerTime());
+
         AlarmReceiver receiver=new AlarmReceiver();
-        receiver.onReceive(c,new android.content.Intent(AlarmScheduler.CHECK)
-                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline));
+        android.content.Intent check=new android.content.Intent(AlarmScheduler.CHECK)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline);
+        // Supply wall-clock timestamps explicitly; the scheduler also uses RTC.
+        receiver.receiveAt(c,check,dismissed+44999);
+        assertTrue(Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
+                .noneMatch(item->("check"+a.id).equals(item.getTag())));
+        receiver.receiveAt(c,check,dismissed+45000);
         android.app.Notification n=Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
                 .filter(item->("check"+a.id).equals(item.getTag())).findFirst().orElseThrow().getNotification();
         assertNotNull(n);
@@ -204,24 +210,26 @@ public class LayoutTest {
         assertEquals(c.getString(R.string.awake),n.actions[0].title.toString());
         android.content.Intent i=new android.content.Intent(AlarmScheduler.CANCEL)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline-1);
-        receiver.onReceive(c,i);
+        receiver.receiveAt(c,i,deadline-1);
         assertEquals(deadline,AlarmScheduler.due(c,a.id));
         i.putExtra(AlarmScheduler.DUE,deadline);
-        receiver.onReceive(c,i);
+        receiver.receiveAt(c,i,deadline-1);
         assertEquals(0,AlarmScheduler.due(c,a.id));
         assertNull(c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock());
+        a.snoozeMinutes=2;
+        AlarmStore.save(c,a);
+        long restarted=System.currentTimeMillis();
         AlarmScheduler.scheduleSnooze(c,a);
         long next=AlarmScheduler.due(c,a.id);
-        assertEquals(deadline+45000,next);
-        receiver.onReceive(c,i);
+        assertTrue(next>=restarted+120000 && next<=System.currentTimeMillis()+120000);
+        receiver.receiveAt(c,i,deadline-1);
         assertEquals(next,AlarmScheduler.due(c,a.id));
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(60));
-        receiver.onReceive(c,i.putExtra(AlarmScheduler.DUE,next));
+        receiver.receiveAt(c,i.putExtra(AlarmScheduler.DUE,next),next);
         assertEquals(next,AlarmScheduler.due(c,a.id));
         android.content.Intent fire=new android.content.Intent()
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,next)
                 .putExtra(AlarmScheduler.EXTRA_SNOOZE,true);
-        receiver.onReceive(c,fire);
+        receiver.receiveAt(c,fire,next);
         assertEquals(0,AlarmScheduler.due(c,a.id));
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(1));
         assertEquals(0,AlarmScheduler.due(c,a.id));
