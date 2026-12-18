@@ -16,9 +16,44 @@ final class ReminderNotification {
 
     static void hide(Context c, long id) {
         c.getSystemService(NotificationManager.class).cancel(String.valueOf(id), ID);
+        c.getSystemService(NotificationManager.class).cancel("check"+id, ID);
     }
 
-    static void show(Context c, AlarmModel a, long when) {
+    static void check(Context c,AlarmModel a,long deadline){
+        NotificationManager nm=c.getSystemService(NotificationManager.class);
+        String channel="wake_check_"+(a.vibrationEnabled?a.vibrationPattern:"quiet");
+        NotificationChannel ch=new NotificationChannel(channel,c.getString(R.string.check_wake),NotificationManager.IMPORTANCE_HIGH);
+        ch.setSound(null,null);
+        if(a.vibrationEnabled)ch.setVibrationPattern(AlarmService.pattern(a));
+        ch.enableVibration(a.vibrationEnabled);
+        nm.createNotificationChannel(ch);
+        if(!nm.areNotificationsEnabled())return;
+        Uri token=Uri.parse("nochoice://awake/"+a.id+"/"+deadline);
+        Intent open=new Intent(c,WakeCheckActivity.class).setData(token)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+        Intent cancel=new Intent(c,AlarmReceiver.class).setData(token).setAction(AlarmScheduler.CANCEL)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline);
+        PendingIntent confirm=PendingIntent.getBroadcast(c,0,cancel,PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent screen=PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder builder=new Notification.Builder(c,channel)
+                .setContentTitle(c.getString(R.string.still_awake))
+                .setContentText(c.getString(R.string.reminder_at,ClockFormat.at(c,deadline)))
+                .setSmallIcon(R.drawable.ic_alarm).setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(screen).setWhen(deadline).setUsesChronometer(true).setChronometerCountDown(true)
+                .setTimeoutAfter(Math.max(1,deadline-System.currentTimeMillis()))
+                .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true)
+                .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,
+                        c.getString(R.string.awake),confirm).build());
+        if(AlarmService.getActiveAlarmId(c)<0)builder.setFullScreenIntent(screen,true);
+        try{
+            nm.cancel(String.valueOf(a.id),ID);
+            nm.notify("check"+a.id,ID,builder.build());
+        }catch(SecurityException ignored){ /* The alarm is already scheduled. */ }
+    }
+
+    static void show(Context c, AlarmModel a, long deadline) {
+        long when=deadline-a.checkSeconds*1000L;
         NotificationManager manager = c.getSystemService(NotificationManager.class);
         NotificationChannel channel = new NotificationChannel(CHANNEL,
                 c.getString(R.string.snooze), NotificationManager.IMPORTANCE_LOW);
@@ -29,15 +64,15 @@ final class ReminderNotification {
                 manager.getNotificationChannel(CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE) return;
 
         Intent cancel = new Intent(c, AlarmReceiver.class).setAction(AlarmScheduler.CANCEL)
-                .setData(Uri.parse("nochoice://reminder/" + a.id + "/" + when))
+                .setData(Uri.parse("nochoice://reminder/" + a.id + "/" + deadline))
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id)
-                .putExtra(AlarmScheduler.DUE, when);
+                .putExtra(AlarmScheduler.DUE, deadline);
         PendingIntent action = PendingIntent.getBroadcast(c, 0, cancel, PendingIntent.FLAG_IMMUTABLE);
-        String time = DateFormat.getTimeFormat(c).format(new Date(when));
-        String label = a.label == null || a.label.trim().isEmpty() ? a.timeText() : a.label.trim();
+        String time = ClockFormat.at(c,when);
+        String label = a.label == null || a.label.trim().isEmpty() ? a.timeText(c) : a.label.trim();
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
-                .setContentTitle(c.getString(R.string.reminder_at, time))
+                .setContentTitle(c.getString(a.checkSeconds>0?R.string.check_at:R.string.reminder_at, time))
                 .setContentText(label)
                 .setWhen(when).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
                 .setOngoing(true).setOnlyAlertOnce(true)

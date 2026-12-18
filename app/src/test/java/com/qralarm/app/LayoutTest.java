@@ -111,6 +111,63 @@ public class LayoutTest {
         assertEquals(1,audio.getStreamVolume(stream));
     }
 
+    @Test public void betaSettings() throws Exception {
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        AlarmModel legacy=AlarmModel.fromJson(new org.json.JSONObject().put("mathDifficulty","easy"));
+        assertEquals("normal",legacy.mathDifficulty);
+        AlarmModel a=new AlarmModel();
+        a.wakeModeMask=7;
+        a.order="22109";
+        a.shuffle=true;
+        a.checkSeconds=20;
+        a.mathDifficulty="custom";
+        a.math.count=8;
+        a.math.signed=true;
+        AlarmModel copy=AlarmModel.fromJson(a.toJson());
+        assertEquals(Arrays.asList(4,2,1),copy.sequence());
+        assertTrue(copy.shuffle);
+        assertEquals(20,copy.checkSeconds);
+        assertEquals(8,copy.math.count);
+        assertTrue(copy.math.signed);
+        c.getSharedPreferences("clock_format",0).edit().putInt("mode",1).apply();
+        assertEquals("12:00 AM",ClockFormat.time(c,0,0));
+        assertEquals("12:00 PM",ClockFormat.time(c,12,0));
+        assertEquals("07:30 PM",ClockFormat.time(c,19,30));
+        c.getSharedPreferences("clock_format",0).edit().putInt("mode",2).apply();
+        assertEquals("19:30",ClockFormat.time(c,19,30));
+        for(int n=0;n<500;n++){
+            MathChallenge easy=MathChallenge.generate("easy");
+            assertTrue(easy.answer>=2 && easy.answer<=18);
+            assertTrue(easy.expression.matches("[1-9] [+] [1-9]"));
+            a.math.ops=1+n%15;
+            a.math.terms=2+n%4;
+            MathChallenge sample=a.math.sample();
+            assertNotNull(sample);
+            assertTrue(Math.abs(sample.answer)<=999999);
+        }
+        a.math.ops=8;a.math.min=a.math.max=0;
+        assertNull(a.math.sample());
+    }
+
+    @Test public void checkLifecycle(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        AlarmModel a=new AlarmModel();
+        a.id=932;a.snoozeMinutes=1;a.checkSeconds=20;
+        AlarmStore.save(c,a);
+        long now=System.currentTimeMillis();
+        AlarmScheduler.scheduleSnooze(c,a);
+        long deadline=AlarmScheduler.due(c,a.id);
+        assertTrue(deadline>=now+80000);
+        AlarmReceiver receiver=new AlarmReceiver();
+        android.content.Intent i=new android.content.Intent(AlarmScheduler.CANCEL)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline-1);
+        receiver.onReceive(c,i);
+        assertEquals(deadline,AlarmScheduler.due(c,a.id));
+        i.putExtra(AlarmScheduler.DUE,deadline);
+        receiver.onReceive(c,i);
+        assertEquals(0,AlarmScheduler.due(c,a.id));
+    }
+
     @Test public void compact() throws Exception { check(320,true); }
     @Test @Config(qualifiers="en-w412dp-h880dp-mdpi")
     public void wide() throws Exception { check(412,false); }
@@ -129,6 +186,19 @@ public class LayoutTest {
         options.categories();
 
         draw(settings,width,"settings");
+        Options controls=new Options(c);
+        LinearLayout extras=controls.col();
+        AlarmModel sample=new AlarmModel();
+        sample.checkSeconds=20;
+        sample.wakeModeMask=7;
+        SequenceView order=new SequenceView(c,sample,()->{});
+        order.render();
+        extras.addView(order);
+        controls.checkOptions(extras,sample);
+        Options.clockSettings(c,extras);
+        draw(extras,width-56,"beta");
+        ((LinearLayout)order.getChildAt(1)).getChildAt(2).performClick();
+        assertEquals(Arrays.asList(2,1,4),sample.sequence());
         AlarmModel a=new AlarmModel(), b=new AlarmModel();
         a.id=9; a.hour=7; a.minute=30; a.label="Entraînement du matin";
         a.snoozeMinutes=15; a.wakeModeMask=AlarmModel.STROOP|AlarmModel.MODE_QR|AlarmModel.MODE_MATH;

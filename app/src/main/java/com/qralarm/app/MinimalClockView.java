@@ -104,28 +104,30 @@ public class MinimalClockView extends View {
     private void drawHours(Canvas canvas, float cx, float cy, float radius) {
         float outerRadius = radius * 0.76f;
         float innerRadius = radius * 0.50f;
+        boolean twelve=ClockFormat.twelve(getContext());
         int index = hour % 12;
-        float selectedRadius = hour < 12 ? outerRadius : innerRadius;
+        float selectedRadius = twelve || hour < 12 ? outerRadius : innerRadius;
         double selectedRad = Math.toRadians(index * 30f - 90f);
         float sx = cx + (float) Math.cos(selectedRad) * selectedRadius;
         float sy = cy + (float) Math.sin(selectedRad) * selectedRadius;
 
         canvas.drawLine(cx, cy, sx, sy, pointerPaint);
-        canvas.drawCircle(sx, sy, Ui.dp(getContext(), hour < 12 ? 22 : 19), bubblePaint);
+        canvas.drawCircle(sx, sy, Ui.dp(getContext(), twelve || hour < 12 ? 22 : 19), bubblePaint);
         canvas.drawCircle(cx, cy, Ui.dp(getContext(), 4), centerPaint);
 
         textPaint.setTextSize(sp(17f));
         innerTextPaint.setTextSize(sp(13f));
-        selectedTextPaint.setTextSize(sp(hour < 12 ? 17f : 13f));
+        selectedTextPaint.setTextSize(sp(twelve || hour < 12 ? 17f : 13f));
 
         for (int i = 0; i < 12; i++) {
             double rad = Math.toRadians(i * 30f - 90f);
             float x = cx + (float) Math.cos(rad) * outerRadius;
             float y = cy + (float) Math.sin(rad) * outerRadius - (textPaint.ascent() + textPaint.descent()) / 2f;
-            Paint p = hour == i ? selectedTextPaint : textPaint;
-            canvas.drawText(String.format(Locale.ROOT, "%02d", i), x, y, p);
+            Paint p = (twelve?index:hour) == i ? selectedTextPaint : textPaint;
+            canvas.drawText(String.format(Locale.ROOT, "%02d", twelve && i==0 ? 12 : i), x, y, p);
         }
 
+        if(twelve) return;
         for (int i = 0; i < 12; i++) {
             int value = i + 12;
             double rad = Math.toRadians(i * 30f - 90f);
@@ -193,7 +195,7 @@ public class MinimalClockView extends View {
             int index = normalize((int) Math.round(degrees / 30d), 12);
             float radius = Math.min(getWidth(), getHeight()) / 2f - Ui.dp(getContext(), 10);
             // Inner ring = 12-23. Outer ring = 00-11.
-            hour = distance < radius * 0.63f ? index + 12 : index;
+            hour = ClockFormat.twelve(getContext()) ? index+12*(hour/12) : distance < radius * 0.63f ? index + 12 : index;
             if (release) mode = MODE_MINUTE;
         } else {
             minute = normalize((int) Math.round(degrees / 6d), 60);

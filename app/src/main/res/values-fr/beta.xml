@@ -1,0 +1,30 @@
+<resources>
+    <string name="normal_level">Normal</string>
+    <string name="custom_level">Personnalisé</string>
+    <string name="custom_math">Maths sur mesure</string>
+    <string name="range_math">Intervalle des nombres · 0–999</string>
+    <string name="minimum">Minimum</string>
+    <string name="maximum">Maximum</string>
+    <string name="operators">Opérations</string>
+    <string name="terms">Nombres par calcul</string>
+    <string name="problems">Calculs à réussir</string>
+    <string name="negatives">Accepter les résultats négatifs</string>
+    <string name="preview_math">Nouvel exemple</string>
+    <string name="impossible_math">Modifie les nombres ou les opérations</string>
+    <string name="count_math">À résoudre · %1$d</string>
+    <string name="clock_format">Format de l’heure</string>
+    <string name="sequence">Ordre des défis</string>
+    <string name="move_up">Monter %1$s</string>
+    <string name="move_down">Descendre %1$s</string>
+    <string name="drag_hint">Maintiens et glisse pour déplacer</string>
+    <string name="shuffle">Ordre aléatoire à chaque réveil</string>
+    <string name="check_wake">Vérifier si je suis réveillé</string>
+    <string name="check_help">Confirme avant la fin du décompte pour annuler le rappel. La vérification reste silencieuse et reprend le réglage du vibreur.</string>
+    <string name="seconds_range">Secondes · 1–120</string>
+    <string name="still_awake">Toujours réveillé ?</string>
+    <string name="awake">Je suis réveillé !</string>
+    <string name="rings_in">Le rappel se déclenche à la fin du décompte.</string>
+    <string name="check_at">Vérification à %1$s</string>
+    <string name="check_hint">Vérification dans %1$d min, puis %2$d s pour confirmer.</string>
+    <string name="check_cancel">Annuler la vérification · %1$s</string>
+</resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="normal_level">Normal</string>
+    <string name="custom_level">Custom</string>
+    <string name="custom_math">Custom math</string>
+    <string name="range_math">Number range · 0–999</string>
+    <string name="minimum">Minimum</string>
+    <string name="maximum">Maximum</string>
+    <string name="operators">Operations</string>
+    <string name="terms">Numbers per problem</string>
+    <string name="problems">Problems to solve</string>
+    <string name="negatives">Allow negative results</string>
+    <string name="preview_math">New example</string>
+    <string name="impossible_math">Adjust the range or operations</string>
+    <string name="count_math">To solve · %1$d</string>
+    <string name="clock_format">Time format</string>
+    <string name="sequence">Challenge order</string>
+    <string name="move_up">Move %1$s up</string>
+    <string name="move_down">Move %1$s down</string>
+    <string name="drag_hint">Hold and drag to reorder</string>
+    <string name="shuffle">Shuffle at each alarm</string>
+    <string name="check_wake">Wake-up check</string>
+    <string name="check_help">Confirm before the countdown ends to cancel the reminder. No sound during the check. Vibration follows the alarm.</string>
+    <string name="seconds_range">Seconds · 1–120</string>
+    <string name="still_awake">Still awake?</string>
+    <string name="awake">I’m awake!</string>
+    <string name="rings_in">The reminder starts when the countdown ends.</string>
+    <string name="check_at">Wake-up check at %1$s</string>
+    <string name="check_hint">Wake-up check in %1$d min, then %2$d s to confirm.</string>
+    <string name="check_cancel">Cancel check · %1$s</string>
+</resources>

@@ -60,7 +60,7 @@
     <string name="vibration">Vibration</string>
     <string name="vibrate_during_alarm">Vibrate during alarm</string>
     <string name="wake_up_mode">Wake-up mode</string>
-    <string name="wake_mode_help">Challenges · %1$d/%2$d. Complete them in the order shown. Select none to swipe.</string>
+    <string name="wake_mode_help">Challenges · %1$d/%2$d. Choose none to swipe.</string>
     <string name="wake_mode_swipe_hint">No challenge selected: the alarm will ring normally and stop with a swipe on screen.</string>
     <string name="snooze">Snooze</string>
     <string name="test_alarm">Test alarm</string>
@@ -83,7 +83,7 @@
     <string name="print_qr_a4">Print</string>
     <string name="qr_export_help">Print it and place it away from your bed. You can save the QR to your gallery or print it on A4. These actions are optional and do not prevent saving the alarm.</string>
     <string name="select_wake_mode">Select at least one wake-up mode.</string>
-    <string name="math_easy_description">Easy: addition or subtraction with two 2-digit numbers.</string>
+    <string name="math_easy_description">Single-digit addition</string>
     <string name="math_hard_description">Hard: multiplication with two 2-digit numbers.</string>
     <string name="math_brutal_description">Brutal: 5 numbers using +, −, ×, ÷ and order of operations.</string>
     <string name="qr_generation_failed">Unable to generate the QR code.</string>
@@ -132,10 +132,10 @@
     <string name="alarm_kicker">ALARM</string>
     <string name="time_to_wake">Time to wake up</string>
     <string name="qr_stage_both">Step 1 of 2 · Scan the QR code. The math problem will appear next.</string>
-    <string name="qr_stage_only">Scan the printed QR code to stop the alarm.</string>
+    <string name="qr_stage_only">Scan your printed QR code.</string>
     <string name="scan_qr_code">Scan QR code</string>
     <string name="math_stage_both">Step 2 of 2 · Solve the problem to stop the alarm.</string>
-    <string name="math_stage_only">Solve the problem to stop the alarm.</string>
+    <string name="math_stage_only">Solve the calculation.</string>
     <string name="your_answer">Your answer</string>
     <string name="validate">Validate</string>
     <string name="wrong_answer">Wrong answer. Try again.</string>

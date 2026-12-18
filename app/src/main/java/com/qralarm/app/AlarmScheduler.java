@@ -30,10 +30,10 @@ public final class AlarmScheduler {
 
     public static void scheduleSnooze(Context c, AlarmModel alarm) {
         if (alarm.snoozeMinutes <= 0) return;
-        long when = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L;
+        long when = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L + alarm.checkSeconds*1000L;
         c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().putLong(String.valueOf(alarm.id), when).apply();
         scheduleAt(c, alarm.id, when, true);
-        ReminderNotification.show(c, alarm, when);
+        prepareCheck(c,alarm,when);
     }
 
     static void restoreReminders(Context c) {
@@ -44,9 +44,27 @@ public final class AlarmScheduler {
                 cancelSnooze(c, a.id);
             } else {
                 scheduleAt(c, a.id, when, true);
-                ReminderNotification.show(c, a, when);
+                prepareCheck(c,a,when);
             }
         }
+    }
+
+    static final String CHECK="com.qralarm.app.CHECK";
+    private static Intent checkIntent(Context c,long id){
+        return new Intent(c,AlarmReceiver.class).setAction(CHECK).setData(reminderUri(id))
+                .putExtra(EXTRA_ALARM_ID,id);
+    }
+
+    private static void prepareCheck(Context c,AlarmModel a,long deadline){
+        long start=deadline-a.checkSeconds*1000L;
+        if(a.checkSeconds>0){
+            if(start<=System.currentTimeMillis()){
+                if(deadline>System.currentTimeMillis()) ReminderNotification.check(c,a,deadline);
+                return;
+            }
+            setAlarm(c,checkIntent(c,a.id).putExtra(DUE,deadline),requestCode(a.id,true),start);
+        }
+        ReminderNotification.show(c,a,deadline);
     }
 
     public static void scheduleRecovery(Context c, long alarmId) {
@@ -77,6 +95,9 @@ public final class AlarmScheduler {
     public static void cancelSnooze(Context c, long id) {
         c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().remove(String.valueOf(id)).apply();
         cancel(c,id,true);
+        PendingIntent check=PendingIntent.getBroadcast(c,requestCode(id,true),checkIntent(c,id),
+                PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);
+        if(check!=null){c.getSystemService(AlarmManager.class).cancel(check);check.cancel();}
         ReminderNotification.hide(c, id);
     }
 

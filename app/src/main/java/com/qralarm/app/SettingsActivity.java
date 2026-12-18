@@ -100,6 +100,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams trp = new LinearLayout.LayoutParams(-1, -2);
         trp.topMargin = Ui.dp(this, 12);
         themeCard.addView(themeRow, trp);
+        Options.clockSettings(this,themeCard);
         addCard(root, themeCard);
         updateThemeStyles();
 

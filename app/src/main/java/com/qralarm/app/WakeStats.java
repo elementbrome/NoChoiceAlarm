@@ -161,7 +161,7 @@ final class WakeStats {
             if(id==1 || id==4) t.setShadowLayer(1,Ui.dp(c,2),Ui.dp(c,2),id==1?0xff8764ec:0xfffe784b);
             if(id==2 || id==4) {
                 android.text.SpannableString value=new android.text.SpannableString(t.getText());
-                int split=value.length()/2;
+                int split=Math.max(0,value.toString().indexOf(':'));
                 value.setSpan(new android.text.style.ForegroundColorSpan(Ui.isDark(c)?0xff74e4ec:0xff006282),0,split,33);
                 value.setSpan(new android.text.style.ForegroundColorSpan(Ui.isDark(c)?0xffffa4cc:0xff982966),split+1,value.length(),33);
                 t.setText(value);

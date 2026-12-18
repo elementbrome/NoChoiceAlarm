@@ -65,14 +65,14 @@ public final class AlarmStatusNotifier {
             String label = a.label == null || a.label.trim().isEmpty() ? context.getString(R.string.default_alarm_label) : a.label.trim();
             long next = AlarmScheduler.nextTrigger(a, System.currentTimeMillis());
             String day = new SimpleDateFormat("EEE", AppLocale.uiLocale(context)).format(new Date(next));
-            inbox.addLine(day + " · " + a.timeText() + " · " + label);
+            inbox.addLine(day + " · " + a.timeText(context) + " · " + label);
         }
         if (enabled.size() > max) inbox.setSummaryText(context.getString(R.string.more_alarms, enabled.size() - max));
 
         AlarmModel first = enabled.get(0);
         String firstLabel = first.label == null || first.label.trim().isEmpty() ? context.getString(R.string.default_alarm_label) : first.label.trim();
         String title = enabled.size() == 1 ? context.getString(R.string.active_alarm_single) : context.getString(R.string.active_alarm_multiple, enabled.size());
-        String text = context.getString(R.string.next_alarm, first.timeText(), firstLabel);
+        String text = context.getString(R.string.next_alarm, first.timeText(context), firstLabel);
 
         Notification n = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)

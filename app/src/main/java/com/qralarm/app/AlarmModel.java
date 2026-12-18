@@ -20,6 +20,39 @@ public class AlarmModel {
     final int[] levels = new int[4];
     private static final int ALL_MODES = MODE_QR | MODE_MATH | MODE_DRAW | MODE_MEMORY | MODE_LIGHT | EXTRA;
     public int memoryLevel;
+    int checkSeconds;
+    boolean shuffle;
+    String order="";
+    MathOptions math=new MathOptions();
+
+    java.util.List<Integer> sequence() {
+        java.util.List<Integer> result=new java.util.ArrayList<>();
+        for (char digit:order.toCharArray()) {
+            if (digit<'0'||digit>'8') continue;
+            int bit=1<<(digit-'0');
+            if ((wakeModeMask&bit)!=0 && !result.contains(bit)) result.add(bit);
+        }
+        for(int bit=1;bit<=SMILE;bit<<=1)
+            if ((wakeModeMask&bit)!=0 && !result.contains(bit)) result.add(bit);
+        return result;
+    }
+
+    void setSequence(java.util.List<Integer> bits) {
+        StringBuilder out=new StringBuilder();
+        for(int bit:bits) out.append(Integer.numberOfTrailingZeros(bit));
+        order=out.toString();
+    }
+
+    static int titleFor(int bit) {
+        return switch(bit) {
+            case MODE_QR -> R.string.mode_qr;
+            case MODE_DRAW -> R.string.mode_draw;
+            case MODE_MEMORY -> R.string.mode_memory;
+            case MODE_LIGHT -> R.string.mode_light;
+            case MODE_MATH -> R.string.mode_math;
+            default -> TITLES[Integer.numberOfTrailingZeros(bit)-5];
+        };
+    }
 
     public static final String MATH_EASY = "easy";
     public static final String MATH_HARD = "hard";
@@ -53,6 +86,10 @@ public class AlarmModel {
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
         o.put("id", id);
+        o.put("mathOptions",math.json());
+        o.put("sequence",order);
+        o.put("shuffle",shuffle);
+        o.put("checkSeconds",checkSeconds);
         o.put("hour", hour);
         o.put("minute", minute);
         o.put("label", label == null ? "" : label);
@@ -94,6 +131,11 @@ public class AlarmModel {
         a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & ALL_MODES;
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);
         for (int i=0;i<a.levels.length;i++) a.levels[i] = clamp(o.optInt("level_" + (ROTATION << i), 0), 0, 2);
+        if(!o.has("mathOptions") && MATH_EASY.equals(a.mathDifficulty)) a.mathDifficulty="normal";
+        a.math=new MathOptions(o.optJSONObject("mathOptions"));
+        a.order=o.optString("sequence","");
+        a.shuffle=o.optBoolean("shuffle");
+        a.checkSeconds=clamp(o.optInt("checkSeconds"),0,120);
         a.memoryLevel = clamp(o.optInt("memoryLevel", 0), 0, 2);
         a.drawTargetCount = normalizeDrawCount(o.optInt("drawTargetCount", 1));
         a.useGlobalQr = o.optBoolean("useGlobalQr", true);
@@ -113,6 +155,8 @@ public class AlarmModel {
         try { return toJson().toString(); }
         catch (Exception e) { return ""; }
     }
+
+    public String timeText(Context c) { return ClockFormat.time(c,hour,minute); }
 
     public String timeText() {
         return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
@@ -144,26 +188,9 @@ public class AlarmModel {
     public String modeChipText(Context context) {
         if (!hasAnyChallenge()) return context.getString(R.string.mode_swipe);
         StringBuilder sb = new StringBuilder();
-        if (usesQr()) sb.append(context.getString(R.string.mode_qr));
-        if (usesMath()) {
-            if (sb.length() > 0) sb.append(" + ");
-            sb.append(context.getString(R.string.mode_math));
-        }
-        if (usesDraw()) {
-            if (sb.length() > 0) sb.append(" + ");
-            sb.append(context.getString(R.string.mode_draw));
-        }
-        if (usesMemory()) {
-            if (sb.length() > 0) sb.append(" + ");
-            sb.append(context.getString(R.string.mode_memory));
-        }
-        if (usesLight()) {
-            if (sb.length() > 0) sb.append(" + ");
-            sb.append(context.getString(R.string.mode_light));
-        }
-        for (int i=0;i<TITLES.length;i++) if ((wakeModeMask & (ROTATION << i)) != 0) {
-            if (sb.length() > 0) sb.append(" + ");
-            sb.append(context.getString(TITLES[i]));
+        for(int bit:sequence()) {
+            if(sb.length()>0) sb.append(" + ");
+            sb.append(context.getString(titleFor(bit)));
         }
         return sb.toString();
     }
@@ -185,6 +212,8 @@ public class AlarmModel {
     }
 
     public String mathDifficultyLabel(Context context) {
+        if ("normal".equals(mathDifficulty)) return context.getString(R.string.normal_level);
+        if ("custom".equals(mathDifficulty)) return context.getString(R.string.custom_level);
         if (MATH_HARD.equals(mathDifficulty)) return context.getString(R.string.difficulty_hard);
         if (MATH_BRUTAL.equals(mathDifficulty)) return context.getString(R.string.difficulty_brutal);
         return context.getString(R.string.difficulty_easy);

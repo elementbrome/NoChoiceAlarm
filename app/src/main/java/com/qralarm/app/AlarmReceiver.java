@@ -34,6 +34,13 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (id < 0) return;
         boolean recovery = AlarmScheduler.RECOVER.equals(intent.getAction());
         boolean cancel = AlarmScheduler.CANCEL.equals(intent.getAction());
+        if (AlarmScheduler.CHECK.equals(intent.getAction())) {
+            long deadline=AlarmScheduler.due(context,id);
+            if(deadline!=intent.getLongExtra(AlarmScheduler.DUE,-1) || deadline<=System.currentTimeMillis()) return;
+            AlarmModel alarm=AlarmStore.get(context,id);
+            if(alarm!=null && alarm.checkSeconds>0) ReminderNotification.check(context,alarm,deadline);
+            return;
+        }
         if (cancel || snooze) {
             long due = AlarmScheduler.due(context, id);
             if (due == 0 || due != intent.getLongExtra(AlarmScheduler.DUE, -1)) return;

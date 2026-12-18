@@ -82,7 +82,10 @@ public class EditAlarmActivity extends Activity {
             AppSettings.QR_SIZE_MEDIUM_MM,
             AppSettings.QR_SIZE_LARGE_MM
     };
-    private final TextView[] difficultyButtons = new TextView[3];
+    private final TextView[] difficultyButtons = new TextView[5];
+    private final String[] mathLevels={"easy","normal","hard","brutal","custom"};
+    private SequenceView sequence;
+    private Runnable refreshPeriod;
     private final TextView[] drawLevelButtons = new TextView[3];
     private final int[] drawLevelValues = {1, 3, 5};
     private TextView difficultyDescription;
@@ -321,6 +324,8 @@ public class EditAlarmActivity extends Activity {
         LinearLayout.LayoutParams shP = new LinearLayout.LayoutParams(-1,-2); shP.topMargin=Ui.dp(this,8);
         root.addView(swipeModeHint,shP);
 
+        sequence=new SequenceView(this,alarm,this::refreshModeUi);
+        root.addView(sequence,-1,-2);
         qrSection = challengeCard(root, R.string.mode_qr, R.drawable.ic_qr_mode);
         buildQrSection(qrSection);
         mathSection = challengeCard(root, R.string.mode_math, R.drawable.ic_math_mode);
@@ -375,6 +380,7 @@ public class EditAlarmActivity extends Activity {
         reminderMode = spinner(getResources().getStringArray(R.array.reminder_modes));
         reminderMode.setSelection(alarm.snoozeSameMode ? 0 : 1);
         reminderOptions.addView(reminderMode, new LinearLayout.LayoutParams(-1, Ui.dp(this, 52)));
+        new Options(this).checkOptions(reminderOptions,alarm);
         reminderOptions.setVisibility(snoozeEnabled.isChecked() ? View.VISIBLE : View.GONE);
         root.addView(reminderOptions, new LinearLayout.LayoutParams(-1, -2));
         snoozeEnabled.setOnCheckedChangeListener((button, checked) ->
@@ -422,7 +428,7 @@ public class EditAlarmActivity extends Activity {
         displayP.bottomMargin=Ui.dp(this,10);
         root.addView(display,displayP);
 
-        hourDisplay = Ui.displayText(this,two(selectedHour),38,Ui.text(this));
+        hourDisplay = Ui.displayText(this,two(ClockFormat.hour(this,selectedHour)),38,Ui.text(this));
         hourDisplay.setGravity(Gravity.CENTER);
         minuteDisplay = Ui.displayText(this,two(selectedMinute),38,Ui.text(this));
         minuteDisplay.setGravity(Gravity.CENTER);
@@ -434,9 +440,12 @@ public class EditAlarmActivity extends Activity {
         hourDisplay.setOnClickListener(v->showTimePickerDialog(MinimalClockView.MODE_HOUR));
         minuteDisplay.setOnClickListener(v->showTimePickerDialog(MinimalClockView.MODE_MINUTE));
 
-        display.addView(hourDisplay,new LinearLayout.LayoutParams(Ui.dp(this,88),Ui.dp(this,66)));
-        display.addView(colon,new LinearLayout.LayoutParams(Ui.dp(this,30),Ui.dp(this,66)));
-        display.addView(minuteDisplay,new LinearLayout.LayoutParams(Ui.dp(this,88),Ui.dp(this,66)));
+        hourDisplay.setAutoSizeTextTypeUniformWithConfiguration(18,36,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        display.addView(hourDisplay,new LinearLayout.LayoutParams(0,Ui.dp(this,66),1));
+        display.addView(colon,new LinearLayout.LayoutParams(Ui.dp(this,24),Ui.dp(this,66)));
+        minuteDisplay.setAutoSizeTextTypeUniformWithConfiguration(18,36,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        display.addView(minuteDisplay,new LinearLayout.LayoutParams(0,Ui.dp(this,66),1));
+        refreshPeriod=new Options(this).period(display,()->selectedHour,h->selectedHour=h);
     }
 
     private void showTimePickerDialog(int initialMode) {
@@ -458,19 +467,22 @@ public class EditAlarmActivity extends Activity {
         dp.bottomMargin=Ui.dp(this,12);
         content.addView(display,dp);
 
-        final TextView dialogHour = Ui.displayText(this,two(selectedHour),34,Ui.text(this));
+        final TextView dialogHour = Ui.displayText(this,two(ClockFormat.hour(this,selectedHour)),34,Ui.text(this));
         dialogHour.setGravity(Gravity.CENTER);
         final TextView dialogMinute = Ui.displayText(this,two(selectedMinute),34,Ui.text(this));
         dialogMinute.setGravity(Gravity.CENTER);
         TextView colon = Ui.displayText(this,":",34,Ui.muted(this));
         colon.setGravity(Gravity.CENTER);
 
-        display.addView(dialogHour,new LinearLayout.LayoutParams(Ui.dp(this,82),Ui.dp(this,60)));
+        dialogHour.setAutoSizeTextTypeUniformWithConfiguration(18,36,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        display.addView(dialogHour,new LinearLayout.LayoutParams(0,Ui.dp(this,60),1));
         display.addView(colon,new LinearLayout.LayoutParams(Ui.dp(this,28),Ui.dp(this,60)));
-        display.addView(dialogMinute,new LinearLayout.LayoutParams(Ui.dp(this,82),Ui.dp(this,60)));
+        dialogMinute.setAutoSizeTextTypeUniformWithConfiguration(18,36,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        display.addView(dialogMinute,new LinearLayout.LayoutParams(0,Ui.dp(this,60),1));
 
+        new Options(this).period(display,picker::getHour,h->picker.setTime(h,picker.getMinute()));
         picker.setListener((hour,minute,mode)-> {
-            dialogHour.setText(two(hour));
+            dialogHour.setText(two(ClockFormat.hour(this,hour)));
             dialogMinute.setText(two(minute));
             updateDialogTimeStyle(dialogHour,dialogMinute,mode);
         });
@@ -484,7 +496,8 @@ public class EditAlarmActivity extends Activity {
         final Runnable applyPickedTime = () -> {
             selectedHour=picker.getHour();
             selectedMinute=picker.getMinute();
-            hourDisplay.setText(two(selectedHour));
+            refreshPeriod.run();
+            hourDisplay.setText(two(ClockFormat.hour(this,selectedHour)));
             minuteDisplay.setText(two(selectedMinute));
         };
 
@@ -502,7 +515,9 @@ public class EditAlarmActivity extends Activity {
                 return super.dispatchTouchEvent(ev);
             }
         };
-        dialog.setView(content);
+        ScrollView clockScroll=new ScrollView(this);
+        clockScroll.addView(content);
+        dialog.setView(clockScroll);
         dialog.setButton(DialogInterface.BUTTON_NEGATIVE,getString(R.string.cancel),(d,which)->{});
         dialog.setButton(DialogInterface.BUTTON_POSITIVE,getString(R.string.ok),(d,which)->applyPickedTime.run());
         dialog.setOnShowListener(d -> {
@@ -565,24 +580,21 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void buildMathSection(LinearLayout parent) {
-        parent.addView(description(R.string.math_difficulty));
-        LinearLayout row=new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        String[] labels={getString(R.string.difficulty_easy),getString(R.string.difficulty_hard),getString(R.string.difficulty_brutal)};
-        String[] values={AlarmModel.MATH_EASY,AlarmModel.MATH_HARD,AlarmModel.MATH_BRUTAL};
-        for(int i=0;i<3;i++) {
-            final String difficulty=values[i];
-            TextView b=selectable(labels[i],()->{ alarm.mathDifficulty=difficulty; updateDifficultyStyles(); });
-            difficultyButtons[i]=b;
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1f);
-            if(i>0)p.leftMargin=Ui.dp(this,7);
-            row.addView(b,p);
+        Options ui=new Options(this);
+        int[] names={R.string.difficulty_easy,R.string.normal_level,R.string.difficulty_hard,R.string.difficulty_brutal,R.string.custom_level};
+        LinearLayout row=null;
+        for(int i=0;i<5;i++){
+            if(i%2==0) row=ui.row(parent);
+            int index=i;
+            difficultyButtons[i]=ui.button(getString(names[i])+(i==4?"  ›":""),()->{
+                if(index==4) ui.customMath(alarm,this::updateDifficultyStyles);
+                else {alarm.mathDifficulty=mathLevels[index];updateDifficultyStyles();}
+            });
+            ui.cell(row,difficultyButtons[i]);
         }
-        parent.addView(row,new LinearLayout.LayoutParams(-1,-2));
-        difficultyDescription=Ui.text(this,"",12,Ui.muted(this),false);
-        difficultyDescription.setLineSpacing(0,1.15f);
-        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2); hp.topMargin=Ui.dp(this,8);
-        parent.addView(difficultyDescription,hp);
+        difficultyDescription=ui.button("",this::updateDifficultyStyles);
+        parent.addView(difficultyDescription,-1,-2);
+        Ui.margin(difficultyDescription,0,Ui.dp(this,8),0,0);
     }
 
     private void buildQrSection(LinearLayout parent) {
@@ -770,6 +782,7 @@ public class EditAlarmActivity extends Activity {
             return;
         }
         alarm.wakeModeMask ^= bit;
+        alarm.setSequence(alarm.sequence());
         if (bit==AlarmModel.SMILE && (alarm.wakeModeMask & bit)!=0 &&
                 checkSelfPermission(android.Manifest.permission.CAMERA)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 307);
@@ -815,12 +828,21 @@ public class EditAlarmActivity extends Activity {
             panels[i].setVisibility(on?View.VISIBLE:View.GONE);
             for (int l=0;l<3;l++) styleSelectable(choices[i][l],alarm.levels[i]==l);
         }
-        int position = 0;
-        for (LinearLayout card : new LinearLayout[]{qrSection, mathSection, drawSection, memorySection, lightSection, panels[0], panels[1], panels[2], panels[3]}) {
-            if (card.getVisibility() != View.VISIBLE) continue;
+        sequence.render();
+        LinearLayout[] cards={qrSection, mathSection, drawSection, memorySection, lightSection, panels[0], panels[1], panels[2], panels[3]};
+        LinearLayout parent=(LinearLayout)sequence.getParent();
+        int start=parent.indexOfChild(sequence)+1;
+        int position=0;
+        for(int bit:alarm.sequence()){
+            LinearLayout card=cards[Integer.numberOfTrailingZeros(bit)];
+            if(parent.indexOfChild(card)!=start){
+                parent.removeView(card);
+                parent.addView(card,start);
+            }
+            start++;
             TextView title = (TextView) card.getChildAt(0);
             String name = getString((int) title.getTag());
-            title.setText(Integer.bitCount(alarm.wakeModeMask) > 1 ? (++position) + "  ·  " + name : name);
+            title.setText(!alarm.shuffle && Integer.bitCount(alarm.wakeModeMask) > 1 ? (++position) + "  ·  " + name : name);
         }
         updateDrawLevelStyles();
         updateDifficultyStyles();
@@ -873,18 +895,13 @@ public class EditAlarmActivity extends Activity {
 
     private void updateDifficultyStyles() {
         if(difficultyButtons[0]==null) return;
-        styleSelectable(difficultyButtons[0],AlarmModel.MATH_EASY.equals(alarm.mathDifficulty));
-        styleSelectable(difficultyButtons[1],AlarmModel.MATH_HARD.equals(alarm.mathDifficulty));
-        styleSelectable(difficultyButtons[2],AlarmModel.MATH_BRUTAL.equals(alarm.mathDifficulty));
-        if (difficultyDescription != null) {
-            if (AlarmModel.MATH_HARD.equals(alarm.mathDifficulty)) {
-                difficultyDescription.setText(R.string.math_hard_description);
-            } else if (AlarmModel.MATH_BRUTAL.equals(alarm.mathDifficulty)) {
-                difficultyDescription.setText(R.string.math_brutal_description);
-            } else {
-                difficultyDescription.setText(R.string.math_easy_description);
-            }
-        }
+        Options ui=new Options(this);
+        for(int i=0;i<5;i++)ui.style(difficultyButtons[i],mathLevels[i].equals(alarm.mathDifficulty));
+        boolean custom="custom".equals(alarm.mathDifficulty);
+        MathChallenge sample=custom?alarm.math.sample():MathChallenge.generate(alarm.mathDifficulty);
+        difficultyDescription.setText((sample==null?"":sample.expression+" = ?   ↻")+
+                (custom?"\n"+getString(R.string.count_math,alarm.math.count):""));
+        difficultyDescription.setContentDescription(getString(R.string.preview_math)+" "+difficultyDescription.getText());
     }
 
     private void updateQrScopeStyles() {
@@ -1163,6 +1180,7 @@ public class EditAlarmActivity extends Activity {
         alarm.soundUri=soundUri==null?"":soundUri;
         alarm.soundName=soundName==null||soundName.trim().isEmpty()?"System alarm":soundName;
         alarm.snoozeMinutes=snoozeValue();
+        if(alarm.checkSeconds<0 || alarm.checkSeconds>120) alarm.checkSeconds=0;
         alarm.snoozeSameMode = reminderMode.getSelectedItemPosition() != 1;
         alarm.vibrationPattern = Math.max(0, vibrationPattern.getSelectedItemPosition());
         alarm.volumePercent=volumeSeek.getProgress();
@@ -1174,6 +1192,10 @@ public class EditAlarmActivity extends Activity {
     }
 
     private boolean validChallenges() {
+        if(snoozeEnabled.isChecked() && (alarm.checkSeconds<0 || alarm.checkSeconds>120)){
+            Toast.makeText(this,R.string.seconds_range,Toast.LENGTH_LONG).show();
+            return false;
+        }
         if (WakeRules.validModes(alarm.wakeModeMask)) return true;
         Toast.makeText(this, R.string.challenge_limit, Toast.LENGTH_LONG).show();
         modeHelp.requestRectangleOnScreen(new android.graphics.Rect(0, 0, modeHelp.getWidth(), modeHelp.getHeight()));
@@ -1217,7 +1239,7 @@ public class EditAlarmActivity extends Activity {
         }
         collectForm(true);
         AlarmModel previous = AlarmStore.get(this, alarm.id);
-        if (previous != null && previous.snoozeMinutes != alarm.snoozeMinutes)
+        if (previous != null && (previous.snoozeMinutes != alarm.snoozeMinutes || previous.checkSeconds!=alarm.checkSeconds))
             AlarmScheduler.cancelSnooze(this, alarm.id);
         AlarmStore.save(this,alarm);
         AlarmScheduler.schedule(this,alarm);

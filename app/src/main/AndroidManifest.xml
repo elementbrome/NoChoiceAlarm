@@ -54,6 +54,9 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
 
+        <activity android:name=".WakeCheckActivity" android:exported="false"
+            android:excludeFromRecents="true" android:showWhenLocked="true"
+            android:turnScreenOn="true" android:taskAffinity="" />
         <receiver android:name=".BatteryGuard" android:exported="false" />
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">

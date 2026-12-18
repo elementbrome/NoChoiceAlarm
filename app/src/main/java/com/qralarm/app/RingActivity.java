@@ -41,8 +41,15 @@ public class RingActivity extends Activity {
     private LightChallenge light;
     private MorningGame game;
     private int finishedGames, errors;
+    private int solved;
+    private int nextBit() {
+        int done=finishedGames | (qrDone?1:0) | (mathDone?2:0) | (drawDone?4:0)
+                | (memoryDone?8:0) | (lightDone?16:0);
+        for(int bit:alarm.sequence()) if((done&bit)==0) return bit;
+        return 0;
+    }
     private int pendingGame() {
-        return Integer.lowestOneBit(alarm.wakeModeMask & AlarmModel.EXTRA & ~finishedGames);
+        return nextBit() & AlarmModel.EXTRA;
     }
     private boolean drawDone;
     private int drawCompletedCount;
@@ -60,6 +67,9 @@ public class RingActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if(!testMode && alarm!=null && alarmId==intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1)
+                && !intent.getBooleanExtra(AlarmService.EXTRA_TEST,false)
+                && getIntent().getLongExtra(AlarmService.RING_TIME,-1)==intent.getLongExtra(AlarmService.RING_TIME,-2)) return;
         setIntent(intent);
         loadAlarmAndShow(null);
     }
@@ -77,6 +87,17 @@ public class RingActivity extends Activity {
                 AlarmService.isReminder(this, alarmId));
         if (reminder) alarm.applyReminderMode();
 
+        solved=b==null?0:b.getInt("solved");
+        if(alarm.shuffle) {
+            if(b!=null) alarm.order=b.getString("order",alarm.order);
+            else {
+                java.util.List<Integer> order=alarm.sequence();
+                long seed=testMode?System.nanoTime():getSharedPreferences(AlarmService.ACTIVE_PREF,MODE_PRIVATE)
+                        .getLong(AlarmService.RING_TIME,System.currentTimeMillis());
+                java.util.Collections.shuffle(order,new java.util.Random(seed));
+                alarm.setSequence(order);
+            }
+        }
         finishedGames = b == null ? 0 : b.getInt("games");
         errors = b == null ? 0 : b.getInt("errors");
         memoryErrors = b == null ? 0 : b.getInt("memory_errors");
@@ -136,15 +157,15 @@ public class RingActivity extends Activity {
         light = null;
         if (!alarm.hasAnyChallenge()) {
             buildSwipeStage();
-        } else if (alarm.usesQr() && !qrDone) {
+        } else if (nextBit()==AlarmModel.MODE_QR) {
             buildQrStage();
-        } else if (alarm.usesMath() && !mathDone) {
+        } else if (nextBit()==AlarmModel.MODE_MATH) {
             buildMathStage();
-        } else if (alarm.usesDraw() && !drawDone) {
+        } else if (nextBit()==AlarmModel.MODE_DRAW) {
             buildDrawStage();
-        } else if (alarm.usesMemory() && !memoryDone) {
+        } else if (nextBit()==AlarmModel.MODE_MEMORY) {
             buildMemory(false);
-        } else if (alarm.usesLight() && !lightDone) {
+        } else if (nextBit()==AlarmModel.MODE_LIGHT) {
             if (fallback) buildMemory(true);
             else buildLight();
         } else if (pendingGame()!=0) {
@@ -243,6 +264,8 @@ public class RingActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putString("order",alarm.order);
+        out.putInt("solved",solved);
         out.putBoolean(STATE_QR_DONE, qrDone);
         out.putBoolean(STATE_MATH_DONE, mathDone);
         out.putInt("games",finishedGames);
@@ -278,12 +301,7 @@ public class RingActivity extends Activity {
         if (alarm.hasAnyChallenge()) {
             int total = Integer.bitCount(alarm.wakeModeMask);
             int step = 1 + (qrDone ? 1 : 0) + (mathDone ? 1 : 0) + (drawDone ? 1 : 0) + (memoryDone ? 1 : 0) + (lightDone ? 1 : 0) + Integer.bitCount(finishedGames);
-            int title = alarm.usesQr() && !qrDone ? R.string.mode_qr
-                    : alarm.usesMath() && !mathDone ? R.string.mode_math
-                    : alarm.usesDraw() && !drawDone ? R.string.mode_draw
-                    : (alarm.usesMemory() && !memoryDone) || (fallback && !lightDone) ? R.string.mode_memory
-                    : alarm.usesLight() && !lightDone ? R.string.mode_light
-                    : pendingGame()!=0 ? AlarmModel.TITLES[Integer.numberOfTrailingZeros(pendingGame()/32)] : R.string.mode_swipe;
+            int title = fallback && nextBit()==16 ? R.string.mode_memory : AlarmModel.titleFor(nextBit());
             kicker.append("  ·  " + getString(title) + (total > 1 ? "  " + step + "/" + total : ""));
         }
         if(BatteryGuard.prefs(this).getBoolean("volume",false)) kicker.append("  🔒");
@@ -293,9 +311,8 @@ public class RingActivity extends Activity {
 
         long started = getSharedPreferences(AlarmService.ACTIVE_PREF, MODE_PRIVATE)
                 .getLong(AlarmService.RING_TIME, System.currentTimeMillis());
-        String displayTime = reminder ? android.text.format.DateFormat.getTimeFormat(this)
-                .format(new java.util.Date(started)) : alarm.timeText();
-        TextView time = Ui.displayText(this, displayTime, pendingGame()!=0 ? 42 : 62, Ui.text(this));
+        String displayTime = reminder ? ClockFormat.at(this,started) : alarm.timeText(this);
+        TextView time = Ui.displayText(this, displayTime, ClockFormat.twelve(this)?36:pendingGame()!=0 ? 42 : 62, Ui.text(this));
         WakeStats.clock(time.getContext(),time);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = Ui.dp(this, 10);
@@ -316,6 +333,7 @@ public class RingActivity extends Activity {
         root.addView(infoView, ip);
         if (!testMode && alarm.snoozeMinutes > 0 && (!reminder || alarm.hasAnyChallenge())) {
             String hint = reminder ? getString(R.string.reminder_stop_hint)
+                    : alarm.checkSeconds>0 ? getString(R.string.check_hint,alarm.snoozeMinutes,alarm.checkSeconds)
                     : getString(R.string.reminder_auto_hint, alarm.snoozeMinutes);
             TextView note = Ui.text(this, hint, 13, Ui.text(this), true);
             note.setGravity(Gravity.CENTER);
@@ -338,9 +356,7 @@ public class RingActivity extends Activity {
     }
 
     private void buildQrStage() {
-        String instruction = alarm.usesMath()
-                ? getString(R.string.qr_stage_both)
-                : getString(R.string.qr_stage_only);
+        String instruction = getString(R.string.qr_stage_only);
         LinearLayout root = baseLayout(instruction);
         root.addView(new Space(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
@@ -353,16 +369,17 @@ public class RingActivity extends Activity {
 
     private void buildMathStage() {
         if (mathExpression == null || mathAnswer == Integer.MIN_VALUE) {
-            MathChallenge challenge = MathChallenge.generate(alarm.mathDifficulty);
+            MathChallenge challenge = "custom".equals(alarm.mathDifficulty)?alarm.math.sample():MathChallenge.generate(alarm.mathDifficulty);
+            if(challenge==null) challenge=MathChallenge.generate("easy");
             mathExpression = challenge.expression;
             mathAnswer = challenge.answer;
         }
 
-        LinearLayout root = baseLayout(alarm.usesQr()
-                ? getString(R.string.math_stage_both)
-                : getString(R.string.math_stage_only));
+        LinearLayout root = baseLayout(getString(R.string.math_stage_only));
 
         TextView difficulty = Ui.text(this, alarm.mathDifficultyLabel(this).toUpperCase(AppLocale.uiLocale(this)), 12, Ui.accent(this), true);
+        int target="custom".equals(alarm.mathDifficulty)?alarm.math.count:1;
+        if(target>1) difficulty.append("   "+(solved+1)+"/"+target);
         difficulty.setLetterSpacing(.12f);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);
         dp.topMargin = Ui.dp(this, 24);
@@ -383,7 +400,7 @@ public class RingActivity extends Activity {
         answer.setTextSize(22);
         answer.setGravity(Gravity.CENTER);
         answer.setSingleLine(true);
-        answer.setInputType(InputType.TYPE_CLASS_NUMBER);
+        answer.setInputType(InputType.TYPE_CLASS_NUMBER | (alarm.math.signed?InputType.TYPE_NUMBER_FLAG_SIGNED:0));
         answer.setBackground(Ui.rounded(Ui.surface2(this), 16, this));
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, Ui.dp(this, 58));
         ap.topMargin = Ui.dp(this, 14);
@@ -395,7 +412,10 @@ public class RingActivity extends Activity {
             if (raw.isEmpty()) return;
             try {
                 if (Integer.parseInt(raw) == mathAnswer) {
-                    mathDone = true;
+                    if(!validate.isAttachedToWindow()) return;
+                    mathDone = ++solved>=target;
+                    mathExpression=null;
+                    mathAnswer=Integer.MIN_VALUE;
                     showCurrentStage();
                 } else {
                     answer.setText("");

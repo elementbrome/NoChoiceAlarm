@@ -91,7 +91,7 @@ public class AlarmListAdapter extends BaseAdapter {
             identity.addView(active,new LinearLayout.LayoutParams(-2,-2));
         }
 
-        TextView time = Ui.displayText(context, a.timeText(), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
+        TextView time = Ui.displayText(context, a.timeText(context), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
         WakeStats.clock(time.getContext(),time);
         time.setSingleLine();
         time.setAutoSizeTextTypeUniformWithConfiguration(15,34,1,android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -186,8 +186,10 @@ public class AlarmListAdapter extends BaseAdapter {
 
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {
-            String reminderTime = android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(due));
-            TextView cancel = Ui.text(context, context.getString(R.string.cancel_reminder_at, reminderTime),
+            long start=due-a.checkSeconds*1000L;
+            boolean pendingCheck=a.checkSeconds>0 && start>System.currentTimeMillis();
+            String reminderTime = ClockFormat.at(context,pendingCheck?start:due);
+            TextView cancel = Ui.text(context, context.getString(pendingCheck?R.string.check_cancel:R.string.cancel_reminder_at, reminderTime),
                     14, Ui.text(context), true);
             cancel.setGravity(Gravity.CENTER);
             cancel.setMinHeight(Ui.dp(context, 48));

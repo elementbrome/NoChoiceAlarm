@@ -73,7 +73,7 @@ public final class BatteryGuard extends BroadcastReceiver {
                 new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         nm.createNotificationChannel(channel);
         if(nm.getNotificationChannel(CHANNEL).getImportance()==NotificationManager.IMPORTANCE_NONE) return false;
-        String time=android.text.format.DateFormat.getTimeFormat(c).format(new java.util.Date(due));
+        String time=ClockFormat.at(c,due);
         String message=c.getString(R.string.battery_detail,time);
         Notification alert=new Notification.Builder(c,CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm).setCategory(Notification.CATEGORY_ALARM)

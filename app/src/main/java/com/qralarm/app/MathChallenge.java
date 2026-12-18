@@ -10,7 +10,7 @@ public final class MathChallenge {
 
     private static final SecureRandom RNG = new SecureRandom();
 
-    private MathChallenge(String expression, int answer) {
+    MathChallenge(String expression, int answer) {
         this.expression = expression;
         this.answer = answer;
     }
@@ -18,11 +18,13 @@ public final class MathChallenge {
     public static MathChallenge generate(String difficulty) {
         if (AlarmModel.MATH_HARD.equals(difficulty)) return hard();
         if (AlarmModel.MATH_BRUTAL.equals(difficulty)) return brutal();
-        return easy();
+        if ("normal".equals(difficulty)) return normal();
+        int a=between(1,9), b=between(1,9);
+        return new MathChallenge(a+" + "+b,a+b);
     }
 
-    /** Easy: two 2-digit values, addition or subtraction. */
-    private static MathChallenge easy() {
+    /** Normal: two 2-digit values, addition or subtraction. */
+    private static MathChallenge normal() {
         int a = between(10, 99);
         int b = between(10, 99);
         if (RNG.nextBoolean()) return new MathChallenge(a + " + " + b, a + b);

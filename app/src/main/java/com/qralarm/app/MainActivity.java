@@ -293,7 +293,7 @@ public class MainActivity extends Activity {
         String lbl = a.label == null ? "" : a.label.trim();
         Ui.dialogBuilder(this)
                 .setTitle(R.string.delete_alarm_title)
-                .setMessage(a.timeText() + (lbl.isEmpty()?"":" · "+lbl))
+                .setMessage(a.timeText(this) + (lbl.isEmpty()?"":" · "+lbl))
                 .setNegativeButton(R.string.cancel,null)
                 .setPositiveButton(R.string.delete,(d,w)-> {
                     AlarmScheduler.cancelRegular(this,a.id);

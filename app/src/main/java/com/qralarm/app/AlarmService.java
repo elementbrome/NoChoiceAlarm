@@ -192,7 +192,7 @@ public class AlarmService extends Service {
         }
         String instruction;
         if (!a.hasAnyChallenge()) instruction = getString(R.string.ring_instruction_swipe);
-        else if (a.usesMemory() || a.usesLight() || (a.wakeModeMask & AlarmModel.EXTRA) != 0) instruction = a.modeChipText(this);
+        else if (Integer.bitCount(a.wakeModeMask)>1 || a.usesMemory() || a.usesLight() || (a.wakeModeMask & AlarmModel.EXTRA) != 0) instruction = a.modeChipText(this);
         else if (a.usesDraw()) instruction = a.usesQr() || a.usesMath()
                 ? a.modeChipText(this) : getString(R.string.ring_instruction_draw);
         else if (a.usesQr() && a.usesMath()) instruction = getString(R.string.ring_instruction_qr_math);
@@ -200,9 +200,8 @@ public class AlarmService extends Service {
         else instruction = getString(R.string.ring_instruction_math);
 
         String displayTime = open.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
-                ? android.text.format.DateFormat.getTimeFormat(this).format(
-                        new java.util.Date(open.getLongExtra(RING_TIME, System.currentTimeMillis())))
-                : a.timeText();
+                ? ClockFormat.at(this,open.getLongExtra(RING_TIME, System.currentTimeMillis()))
+                : a.timeText(this);
         Notification.Builder builder = new Notification.Builder(this,CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
                 .setContentTitle((test ? getString(R.string.test_prefix) : "") + baseTitle + " · " + displayTime)
@@ -272,6 +271,15 @@ public class AlarmService extends Service {
         volumeHandler.post(volumeRamp);
     }
 
+    static long[] pattern(AlarmModel alarm){
+        return switch (alarm.vibrationPattern) {
+                    case 1 -> new long[]{0, 160, 120, 160, 1100};
+                    case 2 -> new long[]{0, 120, 120, 120, 120, 520, 900};
+                    case 3 -> new long[]{0, 1200, 850};
+                    default -> new long[]{0, 700, 350, 700, 350};
+                };
+    }
+
     private void startVibration(AlarmModel alarm) {
         if (!alarm.vibrationEnabled) {
             if (vibrator != null) vibrator.cancel();
@@ -288,12 +296,7 @@ public class AlarmService extends Service {
             }
 
             if (vibrator != null && vibrator.hasVibrator()) {
-                long[] pattern = switch (alarm.vibrationPattern) {
-                    case 1 -> new long[]{0, 160, 120, 160, 1100};
-                    case 2 -> new long[]{0, 120, 120, 120, 120, 520, 900};
-                    case 3 -> new long[]{0, 1200, 850};
-                    default -> new long[]{0, 700, 350, 700, 350};
-                };
+                long[] pattern = pattern(alarm);
                 VibrationEffect effect = VibrationEffect.createWaveform(pattern,0);
                 AudioAttributes vibrationAttributes = new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
