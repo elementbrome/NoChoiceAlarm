@@ -42,9 +42,10 @@ public final class WakeRulesTest {
         assert WakeRules.minutes("") == 5;
         assert WakeRules.minutes("17") == 17;
         assert WakeRules.minutes("99") == 60;
-        assert WakeRules.step("2", -5) == 1;
-        assert WakeRules.step("9", 5) == 14;
-        assert WakeRules.step("59", 5) == 60;
+        for(int m=1;m<=60;m++){
+            assert WakeRules.step(""+m,-1)==Math.max(1,m-1);
+            assert WakeRules.step(""+m,1)==Math.min(60,m+1);
+        }
         WakeRules.LightHold hold = new WakeRules.LightHold();
         hold.sample(100, 1000);
         hold.sample(150, 2000);

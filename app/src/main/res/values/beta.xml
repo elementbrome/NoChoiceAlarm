@@ -19,7 +19,7 @@
     <string name="drag_hint">Hold and drag to reorder</string>
     <string name="shuffle">Shuffle at each alarm</string>
     <string name="check_wake">Wake-up check</string>
-    <string name="check_help">Confirm before the countdown ends to cancel the reminder. No sound during the check. Vibration follows the alarm.</string>
+    <string name="check_help">Confirm you’re awake before the countdown ends to cancel the reminder.</string>
     <string name="seconds_range">Seconds · 1–120</string>
     <string name="still_awake">Still awake?</string>
     <string name="awake">I’m awake!</string>
@@ -29,5 +29,4 @@
     <string name="check_cancel">Cancel check · %1$s</string>
     <string name="example_math">Example problem  ↻</string>
     <string name="check_preview">Preview · No reminder will ring after this test.</string>
-    <string name="check_timing">Check after %1$d min %2$02d s · Reminder after %3$d min\nCheck duration 5 to %4$d s</string>
 </resources>

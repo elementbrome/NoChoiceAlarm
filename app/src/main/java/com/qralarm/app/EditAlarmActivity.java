@@ -1095,10 +1095,10 @@ public class EditAlarmActivity extends Activity {
             minutesField.clearFocus();
             return false;
         });
-        row.addView(stepButton(-5));
+        row.addView(stepButton(-1));
         row.addView(minutesField, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(Ui.text(this, "min", 14, Ui.muted(this), false));
-        row.addView(stepButton(5));
+        row.addView(stepButton(1));
         return row;
     }
 

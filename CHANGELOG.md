@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 (versionCode 29)
+
+Règle le rappel à la minute près et confirme que tu es réveillé pendant le décompte pour éviter une nouvelle sonnerie. Personnalise les calculs, réorganise tes défis ou choisis un ordre aléatoire. Affiche l’heure au format système, 12 h avec AM/PM ou 24 h.
+
 ## 1.8.0 (versionCode 25)
 
 Nouveaux défis de rotation, Stroop et écriture miroir. Classez vos alarmes par catégorie, verrouillez le volume pendant la sonnerie et recevez une alerte de batterie faible avant le réveil. Découvrez les statistiques enrichies, les succès et les récompenses personnalisables. Correction du destinataire en double dans les e-mails.

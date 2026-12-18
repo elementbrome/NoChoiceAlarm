@@ -112,16 +112,10 @@ final class Options {
         TextView duration=Ui.text(c,"",21,Ui.text(c),true);
         duration.setGravity(Gravity.CENTER);
         int[] seconds={a.checkSeconds>0?Math.max(5,Math.round(a.checkSeconds/5f)*5):20};
-        TextView timing=Ui.text(c,"",14,Ui.text(c),true);
-        timing.setGravity(Gravity.CENTER);
-        timing.setPadding(0,dp(10),0,0);
-        box.addView(timing,-1,-2);
         Runnable update=()->{
             int interval=WakeRules.minutes(minutes.getText().toString());
             int max=WakeRules.maxCheck(interval);
             int selected=WakeRules.checkDuration(interval,seconds[0]);
-            int wait=interval*60-selected;
-            timing.setText(c.getString(R.string.check_timing,wait/60,wait%60,interval, max));
             box.setVisibility(sw.isChecked()?View.VISIBLE:View.GONE);
             a.checkSeconds=sw.isChecked()?selected:0;
             duration.setText(selected+" s");

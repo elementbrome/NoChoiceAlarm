@@ -19,7 +19,7 @@
     <string name="drag_hint">Maintiens et glisse pour déplacer</string>
     <string name="shuffle">Ordre aléatoire à chaque réveil</string>
     <string name="check_wake">Vérifier si je suis réveillé</string>
-    <string name="check_help">Confirme avant la fin du décompte pour annuler le rappel. La vérification reste silencieuse et reprend le réglage du vibreur.</string>
+    <string name="check_help">Confirme que tu es réveillé avant la fin du décompte pour annuler le rappel.</string>
     <string name="seconds_range">Secondes · 1–120</string>
     <string name="still_awake">Toujours réveillé ?</string>
     <string name="awake">Je suis réveillé !</string>
@@ -29,5 +29,4 @@
     <string name="check_cancel">Annuler la vérification · %1$s</string>
     <string name="example_math">Exemple de calcul  ↻</string>
     <string name="check_preview">Aperçu · Aucun rappel ne sonnera à la fin du test.</string>
-    <string name="check_timing">Décompte après %1$d min %2$02d s · Rappel après %3$d min\nVérification de 5 à %4$d s</string>
 </resources>

@@ -240,8 +240,8 @@
     <string name="light_reading">%1$d / %2$d lx</string>
     <string name="enable_reminder">Enable reminder · 1–60 min</string>
     <string name="minutes_range">Minutes, from 1 to 60</string>
-    <string name="less_minutes">Subtract five minutes</string>
-    <string name="more_minutes">Add five minutes</string>
+    <string name="less_minutes">Subtract one minute</string>
+    <string name="more_minutes">Add one minute</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_level">LEVEL %1$d</string>
     <string name="stats_rule">Dismiss a real alarm with reminders off to earn one point per day. Tests, reminders and skipped memory challenges do not count. Missing a day resets your streak but keeps your points.</string>

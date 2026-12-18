@@ -243,8 +243,8 @@
     <string name="light_reading">%1$d / %2$d lx</string>
     <string name="enable_reminder">Activer le rappel · 1 à 60 min</string>
     <string name="minutes_range">Durée en minutes, de 1 à 60</string>
-    <string name="less_minutes">Retirer cinq minutes</string>
-    <string name="more_minutes">Ajouter cinq minutes</string>
+    <string name="less_minutes">Retirer une minute</string>
+    <string name="more_minutes">Ajouter une minute</string>
     <string name="stats_title">Statistiques</string>
     <string name="stats_level">NIVEAU %1$d</string>
     <string name="stats_rule">Arrêtez une vraie alarme sans rappel activé pour gagner un point par jour. Les tests, rappels et défis Mémoire abandonnés ne comptent pas. Une journée manquée interrompt la série, mais vous gardez vos points.</string>
