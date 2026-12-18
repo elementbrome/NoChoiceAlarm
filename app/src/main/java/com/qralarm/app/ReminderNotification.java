@@ -63,7 +63,7 @@ final class ReminderNotification {
     }
 
     static void show(Context c, AlarmModel a, long deadline) {
-        long when=deadline-a.checkSeconds*1000L;
+        long when=WakeRules.checkStart(deadline,a.checkSeconds);
         NotificationManager manager = c.getSystemService(NotificationManager.class);
         NotificationChannel channel = new NotificationChannel(CHANNEL,
                 c.getString(R.string.snooze), NotificationManager.IMPORTANCE_LOW);

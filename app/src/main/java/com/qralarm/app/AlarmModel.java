@@ -135,7 +135,8 @@ public class AlarmModel {
         a.math=new MathOptions(o.optJSONObject("mathOptions"));
         a.order=o.optString("sequence","");
         a.shuffle=o.optBoolean("shuffle");
-        a.checkSeconds=clamp(o.optInt("checkSeconds"),0,120);
+        a.checkSeconds=WakeRules.checkDuration(a.snoozeMinutes>0?a.snoozeMinutes:5,
+                clamp(o.optInt("checkSeconds"),0,120));
         a.memoryLevel = clamp(o.optInt("memoryLevel", 0), 0, 2);
         a.drawTargetCount = normalizeDrawCount(o.optInt("drawTargetCount", 1));
         a.useGlobalQr = o.optBoolean("useGlobalQr", true);

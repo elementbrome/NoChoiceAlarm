@@ -186,7 +186,7 @@ public class AlarmListAdapter extends BaseAdapter {
 
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {
-            long start=due-a.checkSeconds*1000L;
+            long start=WakeRules.checkStart(due,a.checkSeconds);
             boolean pendingCheck=a.checkSeconds>0 && start>System.currentTimeMillis();
             String reminderTime = ClockFormat.at(context,pendingCheck?start:due);
             TextView cancel = Ui.text(context, context.getString(pendingCheck?R.string.check_cancel:R.string.cancel_reminder_at, reminderTime),
@@ -194,7 +194,7 @@ public class AlarmListAdapter extends BaseAdapter {
             cancel.setGravity(Gravity.CENTER);
             cancel.setMinHeight(Ui.dp(context, 48));
             cancel.setOnClickListener(v -> {
-                if (AlarmScheduler.due(context, a.id) == due) AlarmScheduler.cancelSnooze(context, a.id);
+                if (AlarmScheduler.due(context, a.id) == due && System.currentTimeMillis()<due) AlarmScheduler.cancelSnooze(context, a.id);
                 notifyDataSetChanged();
             });
             card.addView(cancel, new LinearLayout.LayoutParams(-1, -2));

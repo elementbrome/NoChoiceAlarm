@@ -377,7 +377,7 @@ public class EditAlarmActivity extends Activity {
         reminderMode = spinner(getResources().getStringArray(R.array.reminder_modes));
         reminderMode.setSelection(alarm.snoozeSameMode ? 0 : 1);
         reminderOptions.addView(reminderMode, new LinearLayout.LayoutParams(-1, Ui.dp(this, 52)));
-        new Options(this).checkOptions(reminderOptions,alarm);
+        new Options(this).checkOptions(reminderOptions,alarm,minutesField);
         reminderOptions.setVisibility(snoozeEnabled.isChecked() ? View.VISIBLE : View.GONE);
         root.addView(reminderOptions, new LinearLayout.LayoutParams(-1, -2));
         snoozeEnabled.setOnCheckedChangeListener((button, checked) ->
@@ -1154,7 +1154,7 @@ public class EditAlarmActivity extends Activity {
         alarm.soundUri=soundUri==null?"":soundUri;
         alarm.soundName=soundName==null||soundName.trim().isEmpty()?"System alarm":soundName;
         alarm.snoozeMinutes=snoozeValue();
-        if(alarm.checkSeconds<0 || alarm.checkSeconds>120) alarm.checkSeconds=0;
+        if(alarm.snoozeMinutes>0) alarm.checkSeconds=WakeRules.checkDuration(alarm.snoozeMinutes,alarm.checkSeconds);
         alarm.snoozeSameMode = reminderMode.getSelectedItemPosition() != 1;
         alarm.vibrationPattern = Math.max(0, vibrationPattern.getSelectedItemPosition());
         alarm.volumePercent=volumeSeek.getProgress();

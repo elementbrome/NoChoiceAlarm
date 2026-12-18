@@ -78,7 +78,7 @@ final class Options {
             AlarmStatusNotifier.update(a);
             for(AlarmModel alarm:AlarmStore.all(a)){
                 long deadline=AlarmScheduler.due(a,alarm.id);
-                if(deadline-alarm.checkSeconds*1000L>System.currentTimeMillis())
+                if(WakeRules.checkStart(deadline,alarm.checkSeconds)>System.currentTimeMillis())
                     ReminderNotification.show(a,alarm,deadline);
             }
         });
@@ -102,7 +102,7 @@ final class Options {
         refresh.run();
         return refresh;
     }
-    void checkOptions(LinearLayout parent,AlarmModel a){
+    void checkOptions(LinearLayout parent,AlarmModel a,EditText minutes){
         Switch sw=toggle(parent,R.string.check_wake,a.checkSeconds>0);
         sw.setTextSize(16);
         LinearLayout box=col();
@@ -112,19 +112,28 @@ final class Options {
         TextView duration=Ui.text(c,"",21,Ui.text(c),true);
         duration.setGravity(Gravity.CENTER);
         int[] seconds={a.checkSeconds>0?Math.max(5,Math.round(a.checkSeconds/5f)*5):20};
+        TextView timing=Ui.text(c,"",14,Ui.text(c),true);
+        timing.setGravity(Gravity.CENTER);
+        timing.setPadding(0,dp(10),0,0);
+        box.addView(timing,-1,-2);
         Runnable update=()->{
+            int interval=WakeRules.minutes(minutes.getText().toString());
+            int max=WakeRules.maxCheck(interval);
+            int selected=WakeRules.checkDuration(interval,seconds[0]);
+            int wait=interval*60-selected;
+            timing.setText(c.getString(R.string.check_timing,wait/60,wait%60,interval, max));
             box.setVisibility(sw.isChecked()?View.VISIBLE:View.GONE);
-            a.checkSeconds=sw.isChecked()?seconds[0]:0;
-            duration.setText(seconds[0]+" s");
+            a.checkSeconds=sw.isChecked()?selected:0;
+            duration.setText(selected+" s");
             for(int i:new int[]{0,2}){
-                boolean enabled=i==0?seconds[0]>5:seconds[0]<120;
+                boolean enabled=i==0?selected>5:selected<max;
                 r.getChildAt(i).setEnabled(enabled);
                 r.getChildAt(i).setAlpha(enabled?1f:.35f);
             }
         };
         for(int delta:new int[]{-5,5}){
             TextView b=button(delta<0?"‹":"›",()->{
-                seconds[0]=Math.max(5,Math.min(120,seconds[0]+delta));
+                seconds[0]=Math.max(5,Math.min(WakeRules.maxCheck(WakeRules.minutes(minutes.getText().toString())),a.checkSeconds+delta));
                 update.run();
             });
             b.setTextSize(30);
@@ -154,6 +163,11 @@ final class Options {
         box.addView(access,-1,-2);
         access.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{if(focused)permissions.run();});
         permissions.run();
+        minutes.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){}
+            public void afterTextChanged(android.text.Editable s){update.run();}
+        });
         sw.setOnCheckedChangeListener((v,on)->update.run());
         update.run();
     }

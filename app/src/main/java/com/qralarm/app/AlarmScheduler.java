@@ -30,10 +30,11 @@ public final class AlarmScheduler {
 
     public static void scheduleSnooze(Context c, AlarmModel alarm) {
         if (alarm.snoozeMinutes <= 0) return;
-        long when = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L + alarm.checkSeconds*1000L;
+        long when = WakeRules.reminderDue(System.currentTimeMillis(), alarm.snoozeMinutes);
+        alarm.checkSeconds=WakeRules.checkDuration(alarm.snoozeMinutes,alarm.checkSeconds);
+        if(due(c,alarm.id)!=0) cancelSnooze(c,alarm.id);
         c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().putLong(String.valueOf(alarm.id), when).apply();
-        scheduleAt(c, alarm.id, when, true);
-        prepareCheck(c,alarm,when);
+        rearm(c,alarm,when);
     }
 
     static void restoreReminders(Context c) {
@@ -43,8 +44,7 @@ public final class AlarmScheduler {
             if (a.snoozeMinutes <= 0 || when < System.currentTimeMillis() - 60_000L) {
                 cancelSnooze(c, a.id);
             } else {
-                scheduleAt(c, a.id, when, true);
-                prepareCheck(c,a,when);
+                rearm(c,a,when);
             }
         }
     }
@@ -55,8 +55,14 @@ public final class AlarmScheduler {
                 .putExtra(EXTRA_ALARM_ID,id);
     }
 
+    // Re-arm an early delivery (for example after a wall-clock correction).
+    static void rearm(Context c, AlarmModel a, long deadline) {
+        scheduleAt(c,a.id,deadline,true);
+        prepareCheck(c,a,deadline);
+    }
+
     private static void prepareCheck(Context c,AlarmModel a,long deadline){
-        long start=deadline-a.checkSeconds*1000L;
+        long start=WakeRules.checkStart(deadline,a.checkSeconds);
         if(a.checkSeconds>0){
             if(start<=System.currentTimeMillis()){
                 if(deadline>System.currentTimeMillis()) ReminderNotification.check(c,a,deadline);

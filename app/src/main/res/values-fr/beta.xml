@@ -25,8 +25,9 @@
     <string name="awake">Je suis réveillé !</string>
     <string name="rings_in">Le rappel se déclenche à la fin du décompte.</string>
     <string name="check_at">Vérification à %1$s</string>
-    <string name="check_hint">Vérification dans %1$d min, puis %2$d s pour confirmer.</string>
+    <string name="check_hint">Après arrêt, rappel dans %1$d min. Confirme pendant les %2$d dernières secondes pour l’annuler.</string>
     <string name="check_cancel">Annuler la vérification · %1$s</string>
     <string name="example_math">Exemple de calcul  ↻</string>
     <string name="check_preview">Aperçu · Aucun rappel ne sonnera à la fin du test.</string>
+    <string name="check_timing">Décompte après %1$d min %2$02d s · Rappel après %3$d min\nVérification de 5 à %4$d s</string>
 </resources>

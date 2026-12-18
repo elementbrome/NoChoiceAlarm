@@ -25,8 +25,9 @@
     <string name="awake">I’m awake!</string>
     <string name="rings_in">The reminder starts when the countdown ends.</string>
     <string name="check_at">Wake-up check at %1$s</string>
-    <string name="check_hint">Wake-up check in %1$d min, then %2$d s to confirm.</string>
+    <string name="check_hint">Reminder %1$d min after dismissal. Confirm during the last %2$d seconds to cancel.</string>
     <string name="check_cancel">Cancel check · %1$s</string>
     <string name="example_math">Example problem  ↻</string>
     <string name="check_preview">Preview · No reminder will ring after this test.</string>
+    <string name="check_timing">Check after %1$d min %2$02d s · Reminder after %3$d min\nCheck duration 5 to %4$d s</string>
 </resources>

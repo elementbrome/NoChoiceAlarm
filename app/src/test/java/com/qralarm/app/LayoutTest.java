@@ -154,7 +154,9 @@ public class LayoutTest {
         Options ui=new Options(c);
         LinearLayout root=ui.col();
         AlarmModel a=new AlarmModel();
-        ui.checkOptions(root,a);
+        EditText minutes=new EditText(c);
+        minutes.setText("3");
+        ui.checkOptions(root,a,minutes);
         root.getChildAt(0).performClick();
         assertEquals(20,a.checkSeconds);
         LinearLayout row=(LinearLayout)((LinearLayout)root.getChildAt(1)).getChildAt(0);
@@ -162,6 +164,16 @@ public class LayoutTest {
         assertEquals(25,a.checkSeconds);
         for(int i=0;i<25;i++)row.getChildAt(2).performClick();
         assertEquals(120,a.checkSeconds);
+        minutes.setText("2");
+        assertEquals(110,a.checkSeconds);
+        assertFalse(row.getChildAt(2).isEnabled());
+        minutes.setText("1");
+        assertEquals(50,a.checkSeconds);
+        assertFalse(row.getChildAt(2).isEnabled());
+        row.getChildAt(0).performClick();
+        assertEquals(45,a.checkSeconds);
+        minutes.setText("60");
+        assertEquals(45,a.checkSeconds);
         for(int i=0;i<25;i++)row.getChildAt(0).performClick();
         assertEquals(5,a.checkSeconds);
         root.getChildAt(0).performClick();
@@ -171,12 +183,17 @@ public class LayoutTest {
     @Test public void checkLifecycle(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AlarmModel a=new AlarmModel();
-        a.id=932;a.snoozeMinutes=1;a.checkSeconds=20;
+        a.id=932;a.snoozeMinutes=1;a.checkSeconds=15;
         AlarmStore.save(c,a);
+        // A minute of ringing cannot consume the reminder interval.
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(1));
+        assertEquals(0,AlarmScheduler.due(c,a.id));
         long now=System.currentTimeMillis();
         AlarmScheduler.scheduleSnooze(c,a);
         long deadline=AlarmScheduler.due(c,a.id);
-        assertTrue(deadline>=now+80000);
+        assertEquals(now+60000,deadline);
+        assertEquals(now+45000,c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock().getTriggerTime());
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(45));
         AlarmReceiver receiver=new AlarmReceiver();
         receiver.onReceive(c,new android.content.Intent(AlarmScheduler.CHECK)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline));
@@ -191,6 +208,22 @@ public class LayoutTest {
         assertEquals(deadline,AlarmScheduler.due(c,a.id));
         i.putExtra(AlarmScheduler.DUE,deadline);
         receiver.onReceive(c,i);
+        assertEquals(0,AlarmScheduler.due(c,a.id));
+        assertNull(c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock());
+        AlarmScheduler.scheduleSnooze(c,a);
+        long next=AlarmScheduler.due(c,a.id);
+        assertEquals(deadline+45000,next);
+        receiver.onReceive(c,i);
+        assertEquals(next,AlarmScheduler.due(c,a.id));
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(60));
+        receiver.onReceive(c,i.putExtra(AlarmScheduler.DUE,next));
+        assertEquals(next,AlarmScheduler.due(c,a.id));
+        android.content.Intent fire=new android.content.Intent()
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,next)
+                .putExtra(AlarmScheduler.EXTRA_SNOOZE,true);
+        receiver.onReceive(c,fire);
+        assertEquals(0,AlarmScheduler.due(c,a.id));
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(1));
         assertEquals(0,AlarmScheduler.due(c,a.id));
     }
 
@@ -220,7 +253,9 @@ public class LayoutTest {
         SequenceView order=new SequenceView(c,sample,()->{});
         order.render();
         extras.addView(order);
-        controls.checkOptions(extras,sample);
+        EditText minutes=new EditText(c);
+        minutes.setText("1");
+        controls.checkOptions(extras,sample,minutes);
         LinearLayout maths=controls.col();
         controls.mathControls(maths,sample);
         draw(maths,width-72,"math");

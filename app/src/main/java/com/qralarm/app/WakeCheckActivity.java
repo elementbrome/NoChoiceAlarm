@@ -34,7 +34,8 @@ public final class WakeCheckActivity extends Activity {
         deadline=getIntent().getLongExtra(AlarmScheduler.DUE,0);
         preview=getIntent().getBooleanExtra(AlarmService.EXTRA_TEST,false);
         AlarmModel alarm=preview?AlarmModel.fromJsonString(getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON)):AlarmStore.get(this,id);
-        if(alarm==null || alarm.checkSeconds<=0 || (!preview && AlarmScheduler.due(this,id)!=deadline) ||
+        if(alarm==null || alarm.checkSeconds<=0 || (!preview && (AlarmScheduler.due(this,id)!=deadline ||
+                !WakeRules.checkOpen(System.currentTimeMillis(),deadline,alarm.checkSeconds))) ||
                 deadline<=System.currentTimeMillis()){finish();return;}
         duration=alarm.checkSeconds*1000;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |

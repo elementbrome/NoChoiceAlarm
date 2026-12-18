@@ -4,6 +4,24 @@ import java.util.Random;
 
 public final class WakeRulesTest {
     public static void main(String[] args) {
+        assert WakeRules.maxCheck(1)==50 && WakeRules.maxCheck(2)==110 && WakeRules.maxCheck(3)==120;
+        assert WakeRules.checkStart(WakeRules.reminderDue(60000,1),15)==105000;
+        for(int minutes=1;minutes<=60;minutes++) for(int requested=0;requested<=120;requested++){
+            int seconds=WakeRules.checkDuration(minutes,requested);
+            assert seconds%5==0 && seconds<=120 && (seconds==0)==(requested==0);
+            for(long ringing:new long[]{0,60000,900000}){
+                long stopped=86400000L+ringing;
+                long deadline=WakeRules.reminderDue(stopped,minutes);
+                assert deadline-stopped==minutes*60000L;
+                long start=WakeRules.checkStart(deadline,seconds);
+                assert start-stopped>=10000;
+                assert !WakeRules.checkOpen(start-1,deadline,seconds);
+                assert WakeRules.checkOpen(start,deadline,seconds)==(seconds>0);
+                assert WakeRules.checkOpen(deadline-1,deadline,seconds)==(seconds>0);
+                assert !WakeRules.checkOpen(deadline,deadline,seconds);
+            }
+        }
+        System.out.println("PASS: 21780 reminder timing combinations");
         long due=8*3600000L;
         assert WakeRules.shouldWarn(0,due,8,10,10,true,0);
         assert WakeRules.shouldWarn(1,due,8,10,5,true,0);

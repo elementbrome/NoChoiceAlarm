@@ -46,6 +46,27 @@ final class WakeRules {
         catch (NumberFormatException e) { return 5; }
     }
 
+    static int maxCheck(int minutes) {
+        return Math.max(0, Math.min(120, minutes * 60 - 10));
+    }
+
+    static int checkDuration(int minutes, int requested) {
+        if (requested <= 0) return 0;
+        return Math.min(maxCheck(minutes), Math.max(5, Math.round(requested / 5f) * 5));
+    }
+
+    static long reminderDue(long dismissedAt, int minutes) {
+        return dismissedAt + minutes * 60_000L;
+    }
+
+    static long checkStart(long deadline, int seconds) {
+        return deadline - seconds * 1000L;
+    }
+
+    static boolean checkOpen(long now, long deadline, int seconds) {
+        return seconds > 0 && now >= checkStart(deadline, seconds) && now < deadline;
+    }
+
     static int step(String value, int delta) {
         return Math.max(1, Math.min(60, minutes(value) + delta));
     }

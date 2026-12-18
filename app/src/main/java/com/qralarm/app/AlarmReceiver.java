@@ -38,12 +38,22 @@ public class AlarmReceiver extends BroadcastReceiver {
             long deadline=AlarmScheduler.due(context,id);
             if(deadline!=intent.getLongExtra(AlarmScheduler.DUE,-1) || deadline<=System.currentTimeMillis()) return;
             AlarmModel alarm=AlarmStore.get(context,id);
-            if(alarm!=null && alarm.checkSeconds>0) ReminderNotification.check(context,alarm,deadline);
+            if(alarm==null || alarm.checkSeconds<=0 || AlarmService.getActiveAlarmId(context)==id) return;
+            long now=System.currentTimeMillis();
+            if(now<WakeRules.checkStart(deadline,alarm.checkSeconds)) AlarmScheduler.rearm(context,alarm,deadline);
+            else if(WakeRules.checkOpen(now,deadline,alarm.checkSeconds)) ReminderNotification.check(context,alarm,deadline);
             return;
         }
         if (cancel || snooze) {
             long due = AlarmScheduler.due(context, id);
             if (due == 0 || due != intent.getLongExtra(AlarmScheduler.DUE, -1)) return;
+            long now=System.currentTimeMillis();
+            if (cancel && now>=due) return;
+            if (snooze && now<due) {
+                AlarmModel pending=AlarmStore.get(context,id);
+                if(pending!=null) AlarmScheduler.rearm(context,pending,due);
+                return;
+            }
             AlarmScheduler.cancelSnooze(context, id);
             if (cancel) return;
         }
