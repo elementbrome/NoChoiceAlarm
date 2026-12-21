@@ -42,6 +42,19 @@ final class Tracker {
             faces[0].getMidPoint(mid);
             distance=faces[0].eyesDistance();
             roll=faces[0].pose(FaceDetector.Face.EULER_Z);
+            if(roll==0 && distance>12){
+                // Some platform detectors only report eye separation. Estimate the
+                // eye line by matching the strongest symmetric contrast peaks.
+                float best=0,estimated=0;
+                for(int angle=-26;angle<=26;angle+=2){
+                    roll=angle;
+                    float a=contrast(-.5f,0,.15f,.083f);
+                    float b=contrast(.5f,0,.15f,.083f);
+                    float score=Math.min(a,b)+.25f*(a+b)-.18f*Math.abs(angle);
+                    if(score>best){best=score;estimated=angle;}
+                }
+                roll=best>12?estimated:0;
+            }
         }else if(n>1 || now-seen>480 || frames<4)return null;
         if(distance<1)return null;
         float ratio=distance*2.35f/w, cx=mid.x/w,cy=(mid.y+.35f*distance)/h;

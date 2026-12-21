@@ -130,7 +130,6 @@ public final class AlarmScheduler {
     private static void cancel(Context c, long id, boolean snooze) {
         AlarmManager am = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(c, AlarmReceiver.class);
-        i.putExtra(DUE,when);
         if (snooze) i.setData(reminderUri(id));
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(id,snooze), i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) { am.cancel(pi); pi.cancel(); }

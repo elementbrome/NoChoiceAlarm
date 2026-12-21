@@ -603,6 +603,7 @@ public class RingActivity extends Activity {
         }
         WakeStats.record(this, alarm, testMode, reminder, false, abandoned, errors, finishedGames);
         if (reminder) AlarmScheduler.cancelSnooze(this, alarmId);
+        if(!abandoned) Toast.makeText(this,Checks.greeting(alarm.hour),Toast.LENGTH_SHORT).show();
         stopAlarmService();
         finish();
     }
