@@ -3,7 +3,7 @@
     <string name="lock_volume">Lock alarm volume</string>
     <string name="lock_help">Keeps the system alarm volume at or above its starting level while ringing and restores it afterwards. Make sure alarm volume is audible.</string>
     <string name="battery_guard">Battery protection</string>
-    <string name="battery_help">One audible notification if the battery runs low while discharging before the next alarm. The alarm stays scheduled. Checked about every 10 minutes, subject to Android restrictions.</string>
+    <string name="battery_help">One audible notification if the battery runs low while discharging before the next alarm. The alarm stays scheduled.</string>
     <string name="battery_limit">Battery threshold · %1$d %%</string>
     <string name="battery_window">Monitor for %1$d h before the alarm</string>
     <string name="battery_low">Low battery · %1$d %%</string>

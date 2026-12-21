@@ -82,7 +82,7 @@ jobs:
               echo "::warning::Maven Central rate limit reached. Retrying in ${delay}s."
               sleep "$delay"
             fi
-            if bash ./gradlew :app:assembleRelease -PbetaAdmin="${{ github.event_name != 'release' }}" --max-workers=2 --stacktrace 2>&1 | tee "$log"; then
+            if bash ./gradlew :app:assembleRelease --max-workers=2 --stacktrace 2>&1 | tee "$log"; then
               exit 0
             fi
             grep -Eq 'repo[.]maven[.]apache[.]org.*status code 429' "$log" || exit 1

@@ -3,7 +3,7 @@
     <string name="lock_volume">Verrouiller le volume</string>
     <string name="lock_help">Pendant la sonnerie, empêche de baisser le volume système sous son niveau de départ et le rétablit à la fin. Vérifie que le volume des alarmes est audible.</string>
     <string name="battery_guard">Protection batterie</string>
-    <string name="battery_help">Si le téléphone se décharge avant le prochain réveil, une notification sonore te prévient une seule fois. Le réveil reste programmé. Vérification environ toutes les 10 minutes selon Android.</string>
+    <string name="battery_help">Si le téléphone se décharge avant le prochain réveil, une notification sonore te prévient une seule fois. Le réveil reste programmé.</string>
     <string name="battery_limit">Seuil de batterie · %1$d %%</string>
     <string name="battery_window">Surveiller pendant les %1$d h précédentes</string>
     <string name="battery_low">Batterie faible · %1$d %%</string>

@@ -1,0 +1,5 @@
+La vérification du réveil commence 30 secondes avant les alarmes et les rappels.
+Choisis le son pendant les défis : minimal, silence ou normal.
+Face Challenge fonctionne hors ligne.
+Partage un rapport de diagnostic depuis les paramètres.
+Affichage AM/PM et modification rapide de l’heure améliorés.

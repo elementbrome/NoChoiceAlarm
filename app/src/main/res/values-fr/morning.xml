@@ -154,6 +154,4 @@
         <item>3 gestes</item>
         <item>5 gestes</item>
     </string-array>
-    <string name="admin_on">ADMIN · Aperçu, scores en pause</string>
-    <string name="admin_off">Ta progression réelle est rétablie</string>
 </resources>

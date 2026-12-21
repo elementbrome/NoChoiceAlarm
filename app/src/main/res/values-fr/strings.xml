@@ -210,7 +210,7 @@
     <string name="no_browser">Aucun navigateur disponible</string>
     <string name="draw_start">Partez d’un point coloré</string>
     <string name="draw_progress">Traits tracés · %1$d/%2$d</string>
-    <string name="about_details">Version %1$s (%2$d)\nelementbrome · GNU GPL v3</string>
+    <string name="about_details">Version %1$s\nelementbrome · GNU GPL v3</string>
     <string name="reminder_at">Rappel à %1$s</string>
     <string name="cancel_reminder">Annuler le rappel</string>
     <string name="cancel_reminder_at">Annuler le rappel de %1$s</string>

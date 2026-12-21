@@ -159,7 +159,9 @@ public class SettingsActivity extends Activity {
         section(root,getString(R.string.diag));
         LinearLayout logPanel=card();
         logPanel.addView(Ui.text(this,getString(R.string.diag_h),13,Ui.muted(this),false));
-        logPanel.addView(ui.button(getString(R.string.view_log),()->Journal.view(this)),-1,-2);
+        LinearLayout.LayoutParams logButton=new LinearLayout.LayoutParams(-1,-2);
+        logButton.topMargin=Ui.dp(this,16);
+        logPanel.addView(ui.button(getString(R.string.view_log),()->Journal.view(this)),logButton);
         addCard(root,logPanel);
         section(root, getString(R.string.feedback_section));
         Button bugBtn = actionButton(getString(R.string.report_bug));
@@ -182,29 +184,10 @@ public class SettingsActivity extends Activity {
         LinearLayout about = card();
         about.addView(Ui.displayText(this, getString(R.string.app_name), 20, Ui.text(this)));
         TextView details = Ui.text(this, getString(R.string.about_details,
-                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), 14, Ui.muted(this), false);
+                BuildConfig.VERSION_NAME), 14, Ui.muted(this), false);
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
         about.addView(details);
-        if (BuildConfig.ADMIN_PREVIEW) {
-            int[] taps={0};
-            long[] last={0};
-            if (WakeStats.preview(this)) details.append("  ·  ADMIN");
-            details.setOnClickListener(v->{
-                long now=android.os.SystemClock.elapsedRealtime();
-                if(now-last[0]>1500) taps[0]=0;
-                last[0]=now;
-                Ui.pop(v);
-                if(++taps[0]==7) {
-                    taps[0]=0;
-                    boolean enable=!WakeStats.preview(this);
-                    WakeStats.prefs(this).edit().putBoolean("preview_unlock",enable).apply();
-                    android.widget.Toast.makeText(this,enable?R.string.admin_on:R.string.admin_off,
-                            android.widget.Toast.LENGTH_LONG).show();
-                    recreate();
-                }
-            });
-        }
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));
         source.setOnClickListener(v -> {

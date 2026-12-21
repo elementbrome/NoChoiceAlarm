@@ -1,0 +1,5 @@
+Wake-up Check now gives you 30 seconds before alarms and reminders.
+Choose low, silent or normal sound during challenges.
+Face Challenge works offline.
+Share a diagnostic report from Settings.
+Improved AM/PM display and quick time editing.
