@@ -58,16 +58,23 @@ final class Options {
         parent.addView(sw,-1,-2);
         return sw;
     }
+    private void styleSetting(TextView button,boolean selected){
+        button.setSelected(selected);
+        button.setTextColor(selected?android.graphics.Color.WHITE:Ui.text(c));
+        button.setBackground(selected?Ui.gradient(14,c):Ui.rounded(Ui.surface2(c),14,c));
+    }
     void group(LinearLayout parent,String[] labels,int selected,IntConsumer change){
         LinearLayout r=row(parent);
         for(int i=0;i<labels.length;i++){
             int index=i;
             TextView b=button(labels[i],()->{
-                for(int j=0;j<r.getChildCount();j++)style((TextView)r.getChildAt(j),j==index);
+                for(int j=0;j<r.getChildCount();j++)styleSetting((TextView)r.getChildAt(j),j==index);
                 change.accept(index);
             });
-            style(b,i==selected);
-            cell(r,b);
+            styleSetting(b,i==selected);
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(0,-2,1);
+            if(i>0)slot.setMarginStart(dp(8));
+            r.addView(b,slot);
         }
     }
     static void clockSettings(Activity a,LinearLayout p){

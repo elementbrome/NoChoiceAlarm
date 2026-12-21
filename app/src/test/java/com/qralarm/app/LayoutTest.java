@@ -149,6 +149,21 @@ public class LayoutTest {
         assertNull(a.math.sample());
     }
 
+    @Test public void settingsSelection(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        LinearLayout parent=new LinearLayout(c);
+        new Options(c).group(parent,new String[]{"System","12 h","24 h"},0,i->{});
+        LinearLayout buttons=(LinearLayout)parent.getChildAt(0);
+        TextView system=(TextView)buttons.getChildAt(0),next=(TextView)buttons.getChildAt(1);
+        assertTrue(system.isSelected());
+        assertEquals(Color.WHITE,system.getCurrentTextColor());
+        next.performClick();
+        assertFalse(system.isSelected());
+        assertEquals(Ui.text(c),system.getCurrentTextColor());
+        assertTrue(next.isSelected());
+        assertEquals(Color.WHITE,next.getCurrentTextColor());
+    }
+
     @Test public void earlyCheck(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         Checks.change(c,true);
@@ -161,7 +176,7 @@ public class LayoutTest {
         long deadline=System.currentTimeMillis()+90000;
         AlarmScheduler.regularAt(c,a.id,deadline);
         android.content.Intent yes=new android.content.Intent(Checks.YES).putExtra(AlarmScheduler.DUE,deadline);
-        Checks.receive(c,a.id,yes,deadline-60001);
+        Checks.receive(c,a.id,yes,deadline-30001);
         assertTrue(AlarmStore.get(c,a.id).enabled);
         Checks.receive(c,a.id,yes,deadline-30000);
         assertFalse(AlarmStore.get(c,a.id).enabled);

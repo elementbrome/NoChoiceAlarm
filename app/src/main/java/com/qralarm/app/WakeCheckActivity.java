@@ -39,7 +39,7 @@ public final class WakeCheckActivity extends Activity {
         preview=getIntent().getBooleanExtra(AlarmService.EXTRA_TEST,false);
         AlarmModel alarm=preview?AlarmModel.fromJsonString(getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON)):AlarmStore.get(this,id);
         early=getIntent().getBooleanExtra("early",false);
-        if(early && alarm!=null)alarm.checkSeconds=60;
+        if(early && alarm!=null)alarm.checkSeconds=WakeRules.CHECK_SECONDS;
         if(alarm==null || alarm.checkSeconds<=0 || (!preview && (!valid() ||
                 !WakeRules.checkOpen(System.currentTimeMillis(),deadline,alarm.checkSeconds))) ||
                 deadline<=System.currentTimeMillis()){finish();return;}

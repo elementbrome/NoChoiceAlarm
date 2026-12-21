@@ -46,16 +46,17 @@ final class Checks {
     static void plan(Context c,long id,long at){
         prefs(c).edit().putLong("due"+id,at).apply();
         Journal.event(c,"alarm scheduled "+at,id);
-        if(!enabled(c)||at-System.currentTimeMillis()<60000)return;
+        long start=WakeRules.checkStart(at,WakeRules.CHECK_SECONDS);
+        if(!enabled(c)||start<System.currentTimeMillis())return;
         PendingIntent p=PendingIntent.getBroadcast(c,0,signal(c,id).putExtra(AlarmScheduler.DUE,at),
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        try{c.getSystemService(AlarmManager.class).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at-60000,p);}
+        try{c.getSystemService(AlarmManager.class).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,start,p);}
         catch(SecurityException e){Journal.event(c,"exact check unavailable",id);}
     }
     static void receive(Context c,long id,Intent i,long now){
         long at=i.getLongExtra(AlarmScheduler.DUE,0);
         AlarmModel a=AlarmStore.get(c,id);
-        if(!enabled(c)||a==null||!a.enabled||at!=regular(c,id)||!WakeRules.checkOpen(now,at,60))return;
+        if(!enabled(c)||a==null||!a.enabled||at!=regular(c,id)||!WakeRules.checkOpen(now,at,WakeRules.CHECK_SECONDS))return;
         if(YES.equals(i.getAction())){
             AlarmScheduler.cancelRegular(c,id);
             if(a.repeatMask==0){a.enabled=false;AlarmStore.save(c,a);}
