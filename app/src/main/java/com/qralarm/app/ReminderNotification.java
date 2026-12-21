@@ -19,6 +19,11 @@ final class ReminderNotification {
         c.getSystemService(NotificationManager.class).cancel("check"+id, ID);
     }
 
+    static void fullScreenWhenAsleep(Context c,Notification.Builder builder,PendingIntent screen){
+        if(!c.getSystemService(android.os.PowerManager.class).isInteractive()
+                && AlarmService.getActiveAlarmId(c)<0)builder.setFullScreenIntent(screen,true);
+    }
+
     static void check(Context c,AlarmModel a,long deadline){
         NotificationManager nm=c.getSystemService(NotificationManager.class);
         Journal.event(c,"reminder check",a.id);
@@ -33,13 +38,6 @@ final class ReminderNotification {
         Intent open=new Intent(c,WakeCheckActivity.class).setData(token)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
-        boolean idle=AlarmService.getActiveAlarmId(c)<0;
-        // A full-screen notification alone can become a silent tray entry on an unlocked phone.
-        if(idle && c.getSystemService(android.os.PowerManager.class).isInteractive()
-                && !c.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()){
-            try { c.startActivity(open); }
-            catch(SecurityException ignored){ /* Notification below remains actionable. */ }
-        }
         if(!nm.areNotificationsEnabled())return;
         Intent cancel=new Intent(c,AlarmReceiver.class).setData(token).setAction(AlarmScheduler.CANCEL)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline);
@@ -54,7 +52,7 @@ final class ReminderNotification {
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,
                         c.getString(R.string.awake),confirm).build());
-        if(idle)builder.setFullScreenIntent(screen,true);
+        fullScreenWhenAsleep(c,builder,screen);
         builder.setShowWhen(true).setPriority(Notification.PRIORITY_MAX);
         try{
             if(nm.getNotificationChannel(channel).getImportance()==NotificationManager.IMPORTANCE_NONE)return;

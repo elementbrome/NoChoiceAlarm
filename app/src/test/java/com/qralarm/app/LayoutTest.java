@@ -152,9 +152,10 @@ public class LayoutTest {
     @Test public void earlyCheck(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         Checks.change(c,true);
-        assertEquals(15,Checks.seconds(c,1));
+        assertEquals(0,Checks.seconds(c,0));
+        for(int m=1;m<=60;m++)assertEquals(30,Checks.seconds(c,m));
         assertEquals(30,Checks.seconds(c,2));
-        assertEquals(120,Checks.seconds(c,60));
+        assertEquals(30,Checks.seconds(c,60));
         AlarmModel a=new AlarmModel();a.id=801;a.enabled=true;a.repeatMask=0;
         AlarmStore.save(c,a);
         long deadline=System.currentTimeMillis()+90000;
@@ -174,7 +175,7 @@ public class LayoutTest {
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AlarmModel a=new AlarmModel();
         Checks.change(c,true);
-        a.id=932;a.snoozeMinutes=1;a.checkSeconds=15;
+        a.id=932;a.snoozeMinutes=1;a.checkSeconds=30;
         AlarmStore.save(c,a);
         // A minute of ringing cannot consume the reminder interval.
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(1));
@@ -184,20 +185,25 @@ public class LayoutTest {
         long deadline=AlarmScheduler.due(c,a.id);
         assertTrue(deadline>=now+60000 && deadline<=System.currentTimeMillis()+60000);
         long dismissed=deadline-60000;
-        assertEquals(dismissed+45000,c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock().getTriggerTime());
+        assertEquals(dismissed+30000,c.getSystemService(android.app.AlarmManager.class).getNextAlarmClock().getTriggerTime());
 
         AlarmReceiver receiver=new AlarmReceiver();
         android.content.Intent check=new android.content.Intent(AlarmScheduler.CHECK)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline);
         // Supply wall-clock timestamps explicitly; the scheduler also uses RTC.
-        receiver.receiveAt(c,check,dismissed+44999);
+        receiver.receiveAt(c,check,dismissed+29999);
         assertTrue(Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
                 .noneMatch(item->("check"+a.id).equals(item.getTag())));
-        receiver.receiveAt(c,check,dismissed+45000);
+        Shadows.shadowOf(c.getSystemService(android.os.PowerManager.class)).setIsInteractive(true);
+        receiver.receiveAt(c,check,dismissed+30000);
         android.app.Notification n=Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
                 .filter(item->("check"+a.id).equals(item.getTag())).findFirst().orElseThrow().getNotification();
         assertNotNull(n);
-        assertNotNull(n.fullScreenIntent);
+        assertNull(n.fullScreenIntent);
+        Shadows.shadowOf(c.getSystemService(android.os.PowerManager.class)).setIsInteractive(false);
+        receiver.receiveAt(c,check,dismissed+31000);
+        assertNotNull(Arrays.stream(c.getSystemService(android.app.NotificationManager.class).getActiveNotifications())
+                .filter(item->("check"+a.id).equals(item.getTag())).findFirst().orElseThrow().getNotification().fullScreenIntent);
         assertEquals(c.getString(R.string.awake),n.actions[0].title.toString());
         android.content.Intent i=new android.content.Intent(AlarmScheduler.CANCEL)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id).putExtra(AlarmScheduler.DUE,deadline-1);

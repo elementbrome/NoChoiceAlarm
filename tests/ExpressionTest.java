@@ -1,6 +1,17 @@
 package com.qralarm.app;
 public class ExpressionTest {
     public static void main(String[] args){
+        float open=Expression.aperture(new float[]{110,110,45,40,39,42,110,110});
+        float shut=Expression.aperture(new float[]{90,90,90,30,30,90,90,90});
+        float closed=Expression.openness(shut,open,1.05f);
+        assert closed<.79f;
+        for(int eye:new int[]{Expression.LEFT,Expression.RIGHT}){
+            Expression w=new Expression();
+            for(int i=0;i<6;i++)assert !w.sample(eye,i*90,1,1,0,0,0);
+            for(int i=6;i<11;i++)assert !w.sample(eye,i*90,closed,closed,0,0,0);
+            for(int i=11;i<16;i++)assert !w.sample(eye,i*90,eye==4?1:closed,eye==4?closed:1,0,0,0);
+            for(int i=16;i<=18;i++)assert w.sample(eye,i*90,eye==4?closed:1,eye==4?1:closed,0,0,0)==(i==18);
+        }
         for(int i=0;i<300;i++){
             int[] tasks=Expression.sequence(i%3);
             assert tasks.length==new int[]{2,3,5}[i%3];
@@ -10,9 +21,10 @@ public class ExpressionTest {
             Expression e=new Expression();
             for(int i=0;i<6;i++)assert !e.sample(t,i*100,1,1,0,0,0);
             assert e.ready();
-            for(int i=6;i<=9;i++){
+            int end=t==4||t==5?8:9;
+            for(int i=6;i<=end;i++){
                 boolean ok=e.sample(t,i*100,t==4?0:1,t==5?0:1,t==2?-18:t==3?18:0,t==0?-.2f:t==1?.2f:0,t==6?.3f:0);
-                assert ok==(i==9);
+                assert ok==(i==end);
             }
             assert !e.ready();
         }

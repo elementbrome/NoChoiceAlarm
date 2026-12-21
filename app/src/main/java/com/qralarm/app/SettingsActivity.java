@@ -28,11 +28,8 @@ import android.widget.Toast;
 /** App-wide settings screen: theme, first day of week, and feedback email actions. */
 public class SettingsActivity extends Activity {
     private LinearLayout permissions;
-    private final TextView[] themeButtons = new TextView[3];
     private final String[] themeValues = {
-            AppSettings.THEME_DARK,
-            AppSettings.THEME_LIGHT,
-            AppSettings.THEME_SYSTEM
+        AppSettings.THEME_SYSTEM,AppSettings.THEME_DARK,AppSettings.THEME_LIGHT
     };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -72,37 +69,18 @@ public class SettingsActivity extends Activity {
         // Appearance / Theme
         section(root, getString(R.string.theme_section));
         LinearLayout themeCard = card();
-        themeCard.addView(Ui.text(this, getString(R.string.theme_label), 16, Ui.text(this), true),
-                new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout themeRow = new LinearLayout(this);
-        themeRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] themeLabels = {
-                getString(R.string.theme_dark),
-                getString(R.string.theme_light),
-                getString(R.string.theme_system)
-        };
-        for (int i = 0; i < 3; i++) {
-            final String mode = themeValues[i];
-            TextView b = Ui.text(this, themeLabels[i], 14, Ui.text(this), true);
-            b.setGravity(Gravity.CENTER);
-            b.setOnClickListener(v -> {
-                if (!mode.equals(AppSettings.getThemeMode(this))) {
-                    AppSettings.setThemeMode(this, mode);
-                    recreate();
-                }
-            });
-            themeButtons[i] = b;
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, Ui.dp(this, 46), 1f);
-            if (i > 0) bp.leftMargin = Ui.dp(this, 8);
-            themeRow.addView(b, bp);
-        }
-        LinearLayout.LayoutParams trp = new LinearLayout.LayoutParams(-1, -2);
-        trp.topMargin = Ui.dp(this, 12);
-        themeCard.addView(themeRow, trp);
+        Options theme=new Options(this);
+        theme.label(themeCard,R.string.theme_label);
+        theme.group(themeCard,new String[]{getString(R.string.theme_system),getString(R.string.theme_dark),
+                getString(R.string.theme_light)},java.util.Arrays.asList(themeValues).indexOf(AppSettings.getThemeMode(this)),i->{
+            if(!themeValues[i].equals(AppSettings.getThemeMode(this))){
+                AppSettings.setThemeMode(this,themeValues[i]);
+                recreate();
+            }
+        });
         Options.clockSettings(this,themeCard);
         addCard(root, themeCard);
-        updateThemeStyles();
+
 
         section(root,getString(R.string.wake_section));
         LinearLayout guards=card();
@@ -323,15 +301,6 @@ public class SettingsActivity extends Activity {
                     }
                 })
                 .show();
-    }
-
-    private void updateThemeStyles() {
-        String current = AppSettings.getThemeMode(this);
-        for (int i = 0; i < 3; i++) {
-            boolean selected = current.equals(themeValues[i]);
-            themeButtons[i].setTextColor(selected ? Color.WHITE : Ui.text(this));
-            themeButtons[i].setBackground(selected ? Ui.gradient(14, this) : Ui.rounded(Ui.surface2(this), 14, this));
-        }
     }
 
     private void sendFeedbackEmail(String subject) {

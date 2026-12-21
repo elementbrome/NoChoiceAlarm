@@ -46,7 +46,7 @@ final class WakeRules {
         catch (NumberFormatException e) { return 5; }
     }
 
-    static int quarter(int minutes){return Math.max(0,Math.min(120,minutes*15));}
+    static int reminderSeconds(int minutes){return minutes>0?30:0;}
 
     static int maxCheck(int minutes) {
         return Math.max(0, Math.min(120, minutes * 60 - 10));

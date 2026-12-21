@@ -1,6 +1,8 @@
 <resources>
     <string name="wake_global">Wake-up check</string>
-    <string name="global_help">Confirm 1 minute before the alarm or during the final quarter of a reminder (up to 2 minutes) to skip the ring.</string>
+    <string name="global_help">Confirm 1 minute before the alarm or 30 seconds before a reminder to skip it.</string>
+    <string name="quick_time">Save the new time?</string>
+    <string name="discard_time">Discard</string>
     <string name="during">During challenges</string>
     <string name="soft">Low</string>
     <string name="mute">Silent</string>

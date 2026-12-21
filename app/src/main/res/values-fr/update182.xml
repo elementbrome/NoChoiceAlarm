@@ -1,6 +1,8 @@
 <resources>
     <string name="wake_global">Vérification du réveil</string>
-    <string name="global_help">Confirme 1 min avant l’alarme ou pendant le dernier quart du rappel (2 min maximum) pour éviter la sonnerie.</string>
+    <string name="global_help">Confirme 1 min avant l’alarme ou 30 s avant le rappel pour éviter la sonnerie.</string>
+    <string name="quick_time">Enregistrer la nouvelle heure ?</string>
+    <string name="discard_time">Ignorer</string>
     <string name="during">Pendant les défis</string>
     <string name="soft">Minimal</string>
     <string name="mute">Silence</string>

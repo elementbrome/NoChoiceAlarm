@@ -94,10 +94,12 @@ final class Options {
         };
         for(int i=0;i<2;i++){
             int offset=12*i;
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(-1,-2);
+            if(i==1)slot.topMargin=dp(8);
             container.addView(button(i==0?"AM":"PM",()->{
                 change.accept(hour.getAsInt()%12+offset);
                 refresh.run();
-            }),-1,-2);
+            }),slot);
         }
         refresh.run();
         return refresh;

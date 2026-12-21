@@ -42,6 +42,25 @@ public class EditAlarmActivity extends Activity {
 
     private AlarmModel alarm;
     private boolean isNew;
+    private boolean quickEligible=true, timeConfirmed;
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event){
+        if(event.getActionMasked()==MotionEvent.ACTION_DOWN && isOver(sheet,event)
+                && !isOver(hourDisplay,event) && !isOver(minuteDisplay,event))quickEligible=false;
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void tapOutsideSheet(){
+        if(isNew || !quickEligible || !timeConfirmed || sheet.isExpanded()
+                || (selectedHour==alarm.hour && selectedMinute==alarm.minute)){
+            sheet.dismissSheet();
+            return;
+        }
+        Ui.dialogBuilder(this).setTitle(R.string.quick_time)
+                .setMessage(alarm.timeText(this)+"  \u2192  "+ClockFormat.time(this,selectedHour,selectedMinute))
+                .setPositiveButton(R.string.save,(d,w)->saveAlarm())
+                .setNegativeButton(R.string.discard_time,(d,w)->closeWithoutSaving()).show();
+    }
 
     private int selectedHour;
     private int selectedMinute;
@@ -402,14 +421,14 @@ public class EditAlarmActivity extends Activity {
 
         sheet.setCallback(new SwipeSheetLayout.Callback() {
             @Override public void onExpandedChanged(boolean expanded) {
-                // Editing is allowed whether the sheet is expanded or not.
+                if(expanded)quickEligible=false;
             }
             @Override public void onDismissed() {
                 closeWithoutSaving();
             }
         });
 
-        scrim.setOnClickListener(v -> sheet.dismissSheet());
+        scrim.setOnClickListener(v -> tapOutsideSheet());
         refreshModeUi();
         setContentView(screen);
         Ui.applySystemBarInsets(screen,0,0,0,0);
@@ -446,6 +465,7 @@ public class EditAlarmActivity extends Activity {
     }
 
     private void showTimePickerDialog(int initialMode) {
+        timeConfirmed=false;
         final MinimalClockView picker = new MinimalClockView(this);
         picker.setTime(selectedHour,selectedMinute);
 
@@ -516,7 +536,7 @@ public class EditAlarmActivity extends Activity {
         clockScroll.addView(content);
         dialog.setView(clockScroll);
         dialog.setButton(DialogInterface.BUTTON_NEGATIVE,getString(R.string.cancel),(d,which)->{});
-        dialog.setButton(DialogInterface.BUTTON_POSITIVE,getString(R.string.ok),(d,which)->applyPickedTime.run());
+        dialog.setButton(DialogInterface.BUTTON_POSITIVE,getString(R.string.ok),(d,which)->{applyPickedTime.run();timeConfirmed=true;});
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Ui.accent(this));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Ui.accent(this));

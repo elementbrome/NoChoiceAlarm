@@ -10,6 +10,20 @@ final class Expression {
         for(int i=0;i<tasks.length;i++)tasks[i]=choices.get(i);
         return tasks;
     }
+    // Equivalent width of the dark band through the eye, in sampled rows.
+    // Relative darkness cancels uniform changes in screen illumination.
+    static float aperture(float[] rows){
+        float low=255,high=0;
+        for(float v:rows){low=Math.min(low,v);high=Math.max(high,v);}
+        if(high-low<7)return 0;
+        float width=0;
+        for(float v:rows)width+=Math.max(0,(high-v)/(high-low)-.32f);
+        return width;
+    }
+    static float openness(float band,float base,float contrast){
+        if(band<=0 || base<1.6f)return contrast;
+        return Math.min(contrast,.82f*band/base+.18f*contrast);
+    }
     private long since=-1,last=-1;
     private float progress;
     private boolean ready;
@@ -31,13 +45,14 @@ final class Expression {
             case TURN_R->yaw>.13f && Math.abs(roll)<15;
             case TILT_L->roll< -13;
             case TILT_R->roll>13;
-            case LEFT->centered && left<.64f && right>.79f;
-            case RIGHT->centered && right<.64f && left>.79f;
+            case LEFT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && left<.79f && right>.79f && right-left>.21f;
+            case RIGHT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && right<.79f && left>.79f && left-right>.21f;
             default->centered && mouth>.11f;
         };
         if(!matches){since=-1;progress=0;return false;}
         if(since<0)since=now;
-        progress=Math.min(1,(now-since)/(ready?240f:350f));
+        float hold=task==LEFT||task==RIGHT?165f:240f;
+        progress=Math.min(1,(now-since)/(ready?hold:350f));
         if(progress<1)return false;
         if(!ready){ready=true;since=-1;progress=0;return false;}
         reset();return true;

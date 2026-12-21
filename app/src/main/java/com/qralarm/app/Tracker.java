@@ -13,6 +13,23 @@ final class Tracker {
     private final PointF mid=new PointF();
     private float distance,roll,baseL,baseR,baseM,baseX;
     private int frames;
+    private float baseBandL,baseBandR;
+    private final float[] rows=new float[17];
+    private float eyeBand(float side){
+        double rad=Math.toRadians(roll);
+        float dx=(float)Math.cos(rad)*distance,dy=(float)Math.sin(rad)*distance;
+        for(int r=-8;r<=8;r++){
+            float sum=0;
+            for(int col=-6;col<=6;col++){
+                float x=side+col*.018f,y=r*.016f;
+                int u=Math.round(mid.x+x*dx-y*dy),v=Math.round(mid.y+x*dy+y*dx);
+                if(u<0||u>=w||v<0||v>=h)return 0;
+                sum+=pixels[v*w+u]&255;
+            }
+            rows[r+8]=sum/13f;
+        }
+        return Expression.aperture(rows);
+    }
     private long seen;
     Tracker(int width,int height,int rotation){
         this.width=width;this.height=height;this.rotation=rotation;
@@ -68,12 +85,15 @@ final class Tracker {
             mass+=v;moment+=x*v;
         }
         float center=moment/Math.max(1,mass);
+        float bandL=eyeBand(.5f),bandR=eyeBand(-.5f);
         if(frames<5){
             float rate=1f/(++frames);
+            baseBandL+=(bandL-baseBandL)*rate;baseBandR+=(bandR-baseBandR)*rate;
             baseL+=(left-baseL)*rate;baseR+=(right-baseR)*rate;
             baseM+=(mouth-baseM)*rate;baseX+=(center-baseX)*rate;
         }
-        return new float[]{ratio,cx,cy,left/Math.max(2,baseL),right/Math.max(2,baseR),
+        return new float[]{ratio,cx,cy,Expression.openness(bandL,baseBandL,left/Math.max(2,baseL)),
+            Expression.openness(bandR,baseBandR,right/Math.max(2,baseR)),
             -roll,baseX-center,(mouth-baseM)/Math.max(40,baseM*2)};
     }
     private float contrast(float x,float y,float rx,float ry){

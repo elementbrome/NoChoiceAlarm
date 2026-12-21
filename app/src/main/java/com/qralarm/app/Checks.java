@@ -9,7 +9,7 @@ final class Checks {
     static final String EARLY="com.qralarm.app.EARLY", YES="com.qralarm.app.YES";
     static SharedPreferences prefs(Context c){return c.getSharedPreferences("checks182",0);}
     static boolean enabled(Context c){return prefs(c).getBoolean("enabled",false);}
-    static int seconds(Context c,int minutes){return enabled(c)?WakeRules.quarter(minutes):0;}
+    static int seconds(Context c,int minutes){return enabled(c)?WakeRules.reminderSeconds(minutes):0;}
     static int sound(Context c){return prefs(c).getInt("audio",0);}
     static void migrate(Context c){
         if(prefs(c).contains("enabled"))return;
@@ -68,18 +68,20 @@ final class Checks {
             return;
         }
         NotificationManager nm=c.getSystemService(NotificationManager.class);
-        NotificationChannel ch=new NotificationChannel("early182",c.getString(R.string.early_title),NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel ch=new NotificationChannel("early182b",c.getString(R.string.early_title),NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);
         Uri uri=Uri.parse("nca://confirm/"+id+"/"+at);
         PendingIntent yes=PendingIntent.getBroadcast(c,0,new Intent(i).setAction(YES).setData(uri),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,WakeCheckActivity.class).setData(uri)
                 .putExtra("early",true).putExtra(AlarmScheduler.EXTRA_ALARM_ID,id).putExtra(AlarmScheduler.DUE,at),PendingIntent.FLAG_IMMUTABLE);
         try{
-            nm.notify("early"+id,182,new Notification.Builder(c,ch.getId()).setSmallIcon(R.drawable.ic_alarm)
+            Notification.Builder builder=new Notification.Builder(c,ch.getId()).setCategory(Notification.CATEGORY_ALARM).setSmallIcon(R.drawable.ic_alarm)
                 .setContentTitle(c.getString(R.string.early_title)).setContentText(a.timeText(c))
                 .setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
                 .setTimeoutAfter(at-now).setContentIntent(open).setOnlyAlertOnce(true)
-                .addAction(new Notification.Action.Builder(android.R.drawable.checkbox_on_background,c.getString(R.string.awake),yes).build()).build());
+                .addAction(new Notification.Action.Builder(android.R.drawable.checkbox_on_background,c.getString(R.string.awake),yes).build());
+            ReminderNotification.fullScreenWhenAsleep(c,builder,open);
+            nm.notify("early"+id,182,builder.build());
             Journal.event(c,"early notification",id);
         }catch(SecurityException ex){Journal.event(c,"notification denied",id);}
     }
