@@ -9,6 +9,7 @@ public class BootReceiver extends BroadcastReceiver {
         String a = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
                 || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
+            Journal.event(context,"system "+a,0);
             AlarmScheduler.rescheduleAll(context);
             AlarmScheduler.restoreReminders(context);
             BatteryGuard.plan(context);

@@ -96,6 +96,15 @@ public class QrScannerActivity extends Activity implements SurfaceHolder.Callbac
         overlay.setBackground(Ui.rounded(0xDD161921,16,this));
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         p.topMargin = Ui.dp(this,48);
+        long alarmId=getIntent().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
+        if(alarmId>=0 && Checks.sound(this)!=2){
+            FrameLayout.LayoutParams bar=new FrameLayout.LayoutParams(-1,Ui.dp(this,32),Gravity.TOP);
+            bar.setMargins(Ui.dp(this,20),Ui.dp(this,40),Ui.dp(this,20),0);
+            ChallengeStrip strip=new ChallengeStrip(this,alarmId);
+            strip.setBackgroundColor(Ui.surface(this));
+            root.addView(strip,bar);
+            p.topMargin=Ui.dp(this,82);
+        }
         root.addView(overlay,p);
 
         flashButton = Ui.text(this,getString(R.string.flash),20,Color.WHITE,true);
@@ -237,6 +246,7 @@ public class QrScannerActivity extends Activity implements SurfaceHolder.Callbac
     }
 
     @Override protected void onPause() {
+        if(!isFinishing()&&!isChangingConfigurations())AlarmService.leave(getIntent().getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1));
         releaseCamera();
         super.onPause();
     }

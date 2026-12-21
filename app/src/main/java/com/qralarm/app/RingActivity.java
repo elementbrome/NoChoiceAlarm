@@ -122,8 +122,22 @@ public class RingActivity extends Activity {
             mathExpression = null;
             mathAnswer = Integer.MIN_VALUE;
         }
-        showCurrentStage();
+        stage=b==null?0:b.getInt("stage");
+        scanning=false;
+        if(stage==0 && alarm.hasAnyChallenge() && nextBit()!=AlarmModel.MODE_MEMORY
+                && nextBit()!=AlarmModel.MODE_QR && nextBit()!=AlarmModel.SMILE){
+            LinearLayout root=baseLayout(getString(AlarmModel.titleFor(nextBit())));
+            Button start=primaryButton(getString(R.string.begin_game));
+            start.setOnClickListener(v->showCurrentStage());
+            root.addView(start,-1,Ui.dp(this,64));
+            addSecondaryActions(root);
+            setContentView(wrapScroll(root));
+        }else showCurrentStage();
     }
+
+    private int stage;
+    private boolean scanning;
+    void beginFocus(){AlarmService.focus(alarmId,stage,testMode);}
 
     private void pauseChallenges() {
         if (board != null) board.pause();
@@ -132,6 +146,7 @@ public class RingActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        if(!scanning&&!isChangingConfigurations()&&!isFinishing())AlarmService.leave(alarmId);
         resumed = false;
         pauseChallenges();
         super.onPause();
@@ -150,6 +165,13 @@ public class RingActivity extends Activity {
 
     private void showCurrentStage() {
         pauseChallenges();
+        int bitNow=nextBit();
+        if(stage!=bitNow){
+            if(stage!=0)Journal.event(this,"stage ended "+stage,alarmId);
+            stage=bitNow;
+            if(stage!=0 && stage!=AlarmModel.MODE_MEMORY && stage!=AlarmModel.MODE_QR && stage!=AlarmModel.SMILE)
+                beginFocus();
+        }
         game = null;
         board = null;
         memoryStart = null;
@@ -224,6 +246,7 @@ public class RingActivity extends Activity {
             if (v != memoryStart || !resumed) return;
             v.setVisibility(android.view.View.GONE);
             memoryContent.setVisibility(android.view.View.VISIBLE);
+            beginFocus();
             board.play();
         });
         screen.addView(memoryStart, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -264,6 +287,7 @@ public class RingActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putInt("stage",stage);
         out.putString("order",alarm.order);
         out.putInt("solved",solved);
         out.putBoolean(STATE_QR_DONE, qrDone);
@@ -307,6 +331,7 @@ public class RingActivity extends Activity {
         if(BatteryGuard.prefs(this).getBoolean("volume",false)) kicker.append("  🔒");
         kicker.setGravity(Gravity.CENTER);
         kicker.setLetterSpacing(.08f);
+        if(stage!=0)ChallengeStrip.add(this,root,alarm,stage);
         root.addView(kicker);
 
         long started = getSharedPreferences(AlarmService.ACTIVE_PREF, MODE_PRIVATE)
@@ -535,6 +560,8 @@ public class RingActivity extends Activity {
     }
 
     private void startScanner() {
+        scanning=true;
+        beginFocus();
         String token = QrUtils.tokenFor(this, alarm);
         Intent i = new Intent(this, QrScannerActivity.class)
                 .putExtra(AlarmScheduler.EXTRA_ALARM_ID, alarmId)
@@ -545,6 +572,8 @@ public class RingActivity extends Activity {
     private void snooze() {
         if (isFinishing()) return;
         AlarmScheduler.scheduleSnooze(this, alarm);
+        if(!reminder&&!abandoned&&!testMode)
+            Checks.prefs(this).edit().putLong("credit"+alarm.id,AlarmScheduler.due(this,alarm.id)).apply();
         WakeStats.record(this, alarm, testMode, reminder, true, abandoned, errors, finishedGames);
         Toast.makeText(this, getString(R.string.snooze_scheduled, alarm.snoozeMinutes), Toast.LENGTH_SHORT).show();
         stopAlarmService();
@@ -558,6 +587,7 @@ public class RingActivity extends Activity {
 
     private void completeAlarm() {
         if (isFinishing()) return;
+        Journal.event(this,"alarm completed",alarmId);
         if(testMode && alarm.snoozeMinutes>0 && alarm.checkSeconds>0){
             stopAlarmService();
             startActivity(new Intent(this,WakeCheckActivity.class)
@@ -590,6 +620,7 @@ public class RingActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if(req==REQ_SCAN)scanning=false;
         if (req == REQ_SCAN && result == RESULT_OK) {
             qrDone = true;
             showCurrentStage();

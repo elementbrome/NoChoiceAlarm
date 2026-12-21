@@ -26,20 +26,28 @@ final class WakeStats {
         return c.getSharedPreferences("wake_stats", Context.MODE_PRIVATE);
     }
 
+    static boolean preview(Context c) {
+        return BuildConfig.ADMIN_PREVIEW && prefs(c).getBoolean("preview_unlock",false);
+    }
+
     static int visibleDays(Context c) {
-        return prefs(c).getInt("days",0);
+        return preview(c) ? WakeRules.GOALS[WakeRules.MAX_LEVEL] : prefs(c).getInt("days",0);
+    }
+
+    static String key(Context c,String name) {
+        return preview(c) ? "preview_"+name : name;
     }
 
     static int title(Context c) {
         SharedPreferences p=prefs(c);
-        int id=p.getInt("title",-1);
+        int id=p.getInt(key(c,"title"),-1);
         return id>=0 && id<WakeRules.TARGETS.length &&
-                (achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
+                (preview(c) || achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
     }
 
     static int palette(Context c) {
         SharedPreferences p = prefs(c);
-        int id = p.getInt("palette", 0);
+        int id = p.getInt(key(c,"palette"), 0);
         return WakeRules.available(id,visibleDays(c)) ? id : 0;
     }
 
@@ -48,7 +56,7 @@ final class WakeStats {
     }
 
     static void record(Activity c, AlarmModel alarm, boolean test, boolean reminder, boolean scheduled, boolean abandoned, int errors, int finishedGames) {
-        if (test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
+        if (preview(c) || test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
         SharedPreferences p = prefs(c);
         SharedPreferences.Editor edit = p.edit();
         if (!reminder) edit.putInt("total", p.getInt("total", 0) + 1);
@@ -93,17 +101,7 @@ final class WakeStats {
             }
         }
         if (!abandoned && !scheduled && WakeRules.earnsPoint(test, reminder, alarm.snoozeMinutes, day, last)) {
-            int days = p.getInt("days", 0) + 1;
-            int streak = last == day - 1 ? p.getInt("streak", 0) + 1 : 1;
-            edit.putInt("days", days).putLong("last", day).putInt("streak", streak)
-                    .putInt("best", Math.max(streak, p.getInt("best", 0)));
-            int mask = WakeRules.weekMask(p.getInt("week", 0), day - last);
-            edit.putInt("week", (mask | 1) & 127);
-            int level = WakeRules.level(days);
-            String message = level > WakeRules.level(days - 1)
-                    ? c.getString(R.string.palette_unlocked, level, prize(c,level))
-                    : c.getString(R.string.point_earned, days);
-            Toast.makeText(c, message, Toast.LENGTH_LONG).show();
+            award(c,p,edit,day,last);
         }
         int[] before = achievements(p);
         edit.apply();
@@ -129,6 +127,30 @@ final class WakeStats {
         throw new IllegalArgumentException("Missing reward "+level);
     }
 
+
+    static void verified(Context c){
+        if(preview(c))return;
+        SharedPreferences p=prefs(c);
+        long day=LocalDate.now().toEpochDay(),last=p.getLong("last",-1);
+        if(day<=last)return;
+        SharedPreferences.Editor edit=p.edit().putInt("day"+day,3);
+        award(c,p,edit,day,last);
+        edit.apply();
+    }
+    private static void award(Context c,SharedPreferences p,SharedPreferences.Editor edit,long day,long last){
+            int days = p.getInt("days", 0) + 1;
+            int streak = last == day - 1 ? p.getInt("streak", 0) + 1 : 1;
+            edit.putInt("days", days).putLong("last", day).putInt("streak", streak)
+                    .putInt("best", Math.max(streak, p.getInt("best", 0)));
+            int mask = WakeRules.weekMask(p.getInt("week", 0), day - last);
+            edit.putInt("week", (mask | 1) & 127);
+            int level = WakeRules.level(days);
+            String message = level > WakeRules.level(days - 1)
+                    ? c.getString(R.string.palette_unlocked, level, prize(c,level))
+                    : c.getString(R.string.point_earned, days);
+            Toast.makeText(c, message, Toast.LENGTH_LONG).show();
+    }
+
     static int[] achievements(SharedPreferences p) {
         int best=p.getInt("best",0), smiles=p.getInt("mode256",0);
         int[] values={p.getInt("days",0),best,best,p.getInt("mode2",0),p.getInt("mode4",0),
@@ -140,7 +162,7 @@ final class WakeStats {
     }
 
     static void clock(Context c,TextView text) {
-        int id=prefs(c).getInt("clock",0);
+        int id=prefs(c).getInt(key(c,"clock"),0);
         if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(visibleDays(c))) return;
         styleTime(c,text,id);
     }

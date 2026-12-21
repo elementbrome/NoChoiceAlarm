@@ -134,6 +134,9 @@ public class AlarmService extends Service {
         android.content.SharedPreferences state = getSharedPreferences(ACTIVE_PREF, MODE_PRIVATE);
         long ringTime = reminder && isReminder(this, id)
                 ? state.getLong(RING_TIME, System.currentTimeMillis()) : System.currentTimeMillis();
+        resetFocus();
+        running=this;ringing=alarm;
+        Journal.event(this,"ring volume "+alarm.volumePercent,alarm.id);
         activeId = alarm.id;
         activeTest = test;
         if (!test) {
@@ -309,6 +312,61 @@ public class AlarmService extends Service {
         }
     }
 
+    private static AlarmService running;
+    private AlarmModel ringing;
+    private int used;
+    private long until;
+    private final Runnable expire=()->restoreAudio(true);
+    private void resetFocus(){
+        volumeHandler.removeCallbacks(expire);
+        used=0;until=0;
+    }
+    static long remaining(long id){
+        return running!=null && running.activeId==id?Math.max(0,running.until-android.os.SystemClock.elapsedRealtime()):0;
+    }
+    static void leave(long id){
+        if(running!=null && running.activeId==id)running.restoreAudio(false);
+    }
+    static void focus(long id,int bit,boolean test){
+        AlarmService s=running;
+        if(s==null || s.activeId!=id || s.activeTest!=test || bit==0 || (s.used&bit)!=0)return;
+        s.used|=bit;
+        s.volumeHandler.removeCallbacks(s.expire);
+        int mode=Checks.sound(s);
+        if(s.vibrator!=null)s.vibrator.cancel();
+        if(mode!=2 || s.ringing.volumePercent==0){
+            s.stopRamp();
+            s.gain(mode==0?Math.min(.03f,s.ringing.volumePercent/100f):0);
+            s.until=android.os.SystemClock.elapsedRealtime()+30000;
+            s.volumeHandler.postDelayed(s.expire,30000);
+        }else s.until=Long.MAX_VALUE;
+        Journal.event(s,"challenge "+bit+" audio mode "+mode,id);
+    }
+    private void gain(float value){
+        try{if(player!=null)player.setVolume(value,value);}
+        catch(IllegalStateException e){Journal.event(this,"player unavailable",activeId);}
+    }
+    private void restoreAudio(boolean fade){
+        if(until==0)return;
+        boolean normal=until==Long.MAX_VALUE;
+        until=0;
+        volumeHandler.removeCallbacks(expire);
+        Journal.event(this,"audio restored",activeId);
+        startVibration(ringing);
+        if(normal)return;
+        stopRamp();
+        float target=ringing.volumePercent/100f;
+        if(!fade){gain(target);return;}
+        long start=android.os.SystemClock.elapsedRealtime();
+        float from=Checks.sound(this)==0?Math.min(.03f,target):0;
+        volumeRamp=new Runnable(){public void run(){
+            float f=Math.min(1f,(android.os.SystemClock.elapsedRealtime()-start)/2000f);
+            gain(from+(target-from)*f);
+            if(f<1)volumeHandler.postDelayed(this,60);
+        }};
+        volumeHandler.post(volumeRamp);
+    }
+
     private void stopRamp() {
         if (volumeRamp != null) volumeHandler.removeCallbacks(volumeRamp);
         volumeRamp=null;
@@ -343,6 +401,9 @@ public class AlarmService extends Service {
     }
 
     private void stopRinging() {
+        Journal.event(this,"ring stopped",activeId);
+        resetFocus();
+        if(running==this)running=null;
         guard.stop();
         stopPlayer();
         if (vibrator != null) vibrator.cancel();

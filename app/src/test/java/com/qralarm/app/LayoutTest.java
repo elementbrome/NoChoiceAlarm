@@ -149,40 +149,31 @@ public class LayoutTest {
         assertNull(a.math.sample());
     }
 
-    @Test public void checkSteps(){
+    @Test public void earlyCheck(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
-        Options ui=new Options(c);
-        LinearLayout root=ui.col();
-        AlarmModel a=new AlarmModel();
-        EditText minutes=new EditText(c);
-        minutes.setText("3");
-        ui.checkOptions(root,a,minutes);
-        root.getChildAt(0).performClick();
-        assertEquals(20,a.checkSeconds);
-        LinearLayout row=(LinearLayout)((LinearLayout)root.getChildAt(1)).getChildAt(0);
-        row.getChildAt(2).performClick();
-        assertEquals(25,a.checkSeconds);
-        for(int i=0;i<25;i++)row.getChildAt(2).performClick();
-        assertEquals(120,a.checkSeconds);
-        minutes.setText("2");
-        assertEquals(110,a.checkSeconds);
-        assertFalse(row.getChildAt(2).isEnabled());
-        minutes.setText("1");
-        assertEquals(50,a.checkSeconds);
-        assertFalse(row.getChildAt(2).isEnabled());
-        row.getChildAt(0).performClick();
-        assertEquals(45,a.checkSeconds);
-        minutes.setText("60");
-        assertEquals(45,a.checkSeconds);
-        for(int i=0;i<25;i++)row.getChildAt(0).performClick();
-        assertEquals(5,a.checkSeconds);
-        root.getChildAt(0).performClick();
-        assertEquals(0,a.checkSeconds);
+        Checks.change(c,true);
+        assertEquals(15,Checks.seconds(c,1));
+        assertEquals(30,Checks.seconds(c,2));
+        assertEquals(120,Checks.seconds(c,60));
+        AlarmModel a=new AlarmModel();a.id=801;a.enabled=true;a.repeatMask=0;
+        AlarmStore.save(c,a);
+        long deadline=System.currentTimeMillis()+90000;
+        AlarmScheduler.regularAt(c,a.id,deadline);
+        android.content.Intent yes=new android.content.Intent(Checks.YES).putExtra(AlarmScheduler.DUE,deadline);
+        Checks.receive(c,a.id,yes,deadline-60001);
+        assertTrue(AlarmStore.get(c,a.id).enabled);
+        Checks.receive(c,a.id,yes,deadline-30000);
+        assertFalse(AlarmStore.get(c,a.id).enabled);
+        assertEquals(1,WakeStats.visibleDays(c));
+        Checks.receive(c,a.id,yes,deadline-10000);
+        assertEquals(1,WakeStats.visibleDays(c));
+        assertEquals(0,AlarmScheduler.due(c,a.id));
     }
 
     @Test public void checkLifecycle(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AlarmModel a=new AlarmModel();
+        Checks.change(c,true);
         a.id=932;a.snoozeMinutes=1;a.checkSeconds=15;
         AlarmStore.save(c,a);
         // A minute of ringing cannot consume the reminder interval.
@@ -263,7 +254,7 @@ public class LayoutTest {
         extras.addView(order);
         EditText minutes=new EditText(c);
         minutes.setText("1");
-        controls.checkOptions(extras,sample,minutes);
+        controls.toggle(extras,R.string.wake_global,true);
         LinearLayout maths=controls.col();
         controls.mathControls(maths,sample);
         draw(maths,width-72,"math");
@@ -279,6 +270,7 @@ public class LayoutTest {
         AlarmListAdapter adapter=new AlarmListAdapter(c,null);
         adapter.setItems(Arrays.asList(b,a));
         assertEquals(9,adapter.getItem(0).id);
+        c.getSharedPreferences("clock_format",0).edit().putInt("mode",1).apply();
         draw(adapter.getView(0,null,new ListView(c)),width,"card");
         WakeStats.prefs(c).edit().putInt("palette",dark?1:6).apply();
         draw(adapter.getView(0,null,new ListView(c)),width,"palette");

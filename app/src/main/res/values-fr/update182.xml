@@ -1,0 +1,27 @@
+<resources>
+    <string name="wake_global">Vérification du réveil</string>
+    <string name="global_help">Confirme 1 min avant l’alarme ou pendant le dernier quart du rappel (2 min maximum) pour éviter la sonnerie.</string>
+    <string name="during">Pendant les défis</string>
+    <string name="soft">Minimal</string>
+    <string name="mute">Silence</string>
+    <string name="normal_sound">Normal</string>
+    <string name="soft_h">Son au minimum pendant 30 s par défi, sans vibration.</string>
+    <string name="mute_h">Son et vibration en pause pendant 30 s par défi.</string>
+    <string name="normal_h">Volume habituel sans vibration pendant le défi.</string>
+    <string name="begin_game">Commencer</string>
+    <string name="early_title">Déjà réveillé ?</string>
+    <string name="early_hint">L’alarme sonnera à la fin du décompte.</string>
+    <string name="day_hi">Bonne journée !</string>
+    <string name="pm_hi">Bon après-midi !</string>
+    <string name="eve_hi">Bonne soirée !</string>
+    <string name="night_hi">Bon réveil !</string>
+    <string name="diag">Diagnostic</string>
+    <string name="diag_h">Journal local pendant 7 jours maximum (1 Mo). Tu choisis ce que tu partages.</string>
+    <string name="view_log">Consulter le journal</string>
+    <string name="send_log">Partager le rapport</string>
+    <string name="wipe_log">Effacer le journal</string>
+    <string name="wipe_q">Effacer toutes les entrées du journal ?</string>
+    <string name="neutral_face">Regarde droit devant toi</string>
+    <string name="wake_section">Réveil</string>
+    <string name="during_h">Pendant les défis</string>
+</resources>

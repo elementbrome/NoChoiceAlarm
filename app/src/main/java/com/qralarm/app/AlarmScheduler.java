@@ -17,7 +17,11 @@ public final class AlarmScheduler {
         cancelRegular(c, a.id);
         if (!a.enabled) return;
         long trigger = nextTrigger(a, System.currentTimeMillis());
-        scheduleAt(c, a.id, trigger, false);
+        regularAt(c,a.id,trigger);
+    }
+    static void regularAt(Context c,long id,long trigger){
+        scheduleAt(c,id,trigger,false);
+        Checks.plan(c,id,trigger);
     }
 
     static final String DUE = "reminder_due";
@@ -31,7 +35,8 @@ public final class AlarmScheduler {
     public static void scheduleSnooze(Context c, AlarmModel alarm) {
         if (alarm.snoozeMinutes <= 0) return;
         long when = WakeRules.reminderDue(System.currentTimeMillis(), alarm.snoozeMinutes);
-        alarm.checkSeconds=WakeRules.checkDuration(alarm.snoozeMinutes,alarm.checkSeconds);
+        alarm.checkSeconds=Checks.seconds(c,alarm.snoozeMinutes);
+        Journal.event(c,"reminder scheduled "+when,alarm.id);
         if(due(c,alarm.id)!=0) cancelSnooze(c,alarm.id);
         c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().putLong(String.valueOf(alarm.id), when).apply();
         rearm(c,alarm,when);
@@ -81,6 +86,7 @@ public final class AlarmScheduler {
 
     private static void scheduleAt(Context c, long id, long when, boolean snooze) {
         Intent i = new Intent(c, AlarmReceiver.class).putExtra(EXTRA_ALARM_ID,id).putExtra(EXTRA_SNOOZE,snooze);
+        i.putExtra(DUE,when);
         if (snooze) i.setData(reminderUri(id)).putExtra(DUE, when);
         setAlarm(c, i, requestCode(id, snooze), when);
     }
@@ -97,10 +103,20 @@ public final class AlarmScheduler {
         }
     }
 
-    public static void cancelRegular(Context c, long id) { cancel(c,id,false); }
+    public static void cancelRegular(Context c, long id) {
+        cancel(c,id,false);
+        Checks.clear(c,id);
+        Checks.prefs(c).edit().remove("due"+id).apply();
+        Journal.event(c,"regular cleared",id);
+    }
     public static void cancelSnooze(Context c, long id) {
         c.getSharedPreferences(DUE, Context.MODE_PRIVATE).edit().remove(String.valueOf(id)).apply();
         cancel(c,id,true);
+        clearCheck(c,id);
+        Checks.prefs(c).edit().remove("credit"+id).apply();
+        Journal.event(c,"reminder cleared",id);
+    }
+    static void clearCheck(Context c,long id){
         PendingIntent check=PendingIntent.getBroadcast(c,requestCode(id,true),checkIntent(c,id),
                 PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);
         if(check!=null){c.getSystemService(AlarmManager.class).cancel(check);check.cancel();}
@@ -114,6 +130,7 @@ public final class AlarmScheduler {
     private static void cancel(Context c, long id, boolean snooze) {
         AlarmManager am = (AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         Intent i = new Intent(c, AlarmReceiver.class);
+        i.putExtra(DUE,when);
         if (snooze) i.setData(reminderUri(id));
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(id,snooze), i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) { am.cancel(pi); pi.cancel(); }
@@ -125,7 +142,7 @@ public final class AlarmScheduler {
             AlarmStore.save(c,a);
         } else {
             long trigger = nextTrigger(a, System.currentTimeMillis() + 60_000L);
-            scheduleAt(c,a.id,trigger,false);
+            regularAt(c,a.id,trigger);
         }
     }
 

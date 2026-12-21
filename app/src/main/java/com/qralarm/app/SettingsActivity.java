@@ -104,10 +104,25 @@ public class SettingsActivity extends Activity {
         addCard(root, themeCard);
         updateThemeStyles();
 
-        section(root,getString(R.string.protections));
+        section(root,getString(R.string.wake_section));
         LinearLayout guards=card();
+        Options ui=new Options(this);
+        ui.toggle(guards,R.string.wake_global,Checks.enabled(this)).setOnCheckedChangeListener((v,on)->Checks.change(this,on));
+        guards.addView(Ui.text(this,getString(R.string.global_help),13,Ui.muted(this),false));
         new GlobalOptions(this,guards).protections();
         addCard(root,guards);
+        section(root,getString(R.string.during));
+        LinearLayout sound=card();
+        TextView hint=Ui.text(this,"",14,Ui.muted(this),false);
+        int[] help={R.string.soft_h,R.string.mute_h,R.string.normal_h};
+        int mode=Checks.sound(this);
+        ui.group(sound,new String[]{getString(R.string.soft),getString(R.string.mute),getString(R.string.normal_sound)},mode,i->{
+            Checks.prefs(this).edit().putInt("audio",i).apply();
+            hint.setText(help[i]);
+        });
+        hint.setPadding(0,Ui.dp(this,10),0,0);
+        hint.setText(help[mode]);sound.addView(hint);
+        addCard(root,sound);
         section(root,getString(R.string.organize));
         LinearLayout groups=card();
         new GlobalOptions(this,groups).categories();
@@ -163,6 +178,11 @@ public class SettingsActivity extends Activity {
         addCard(root, permissions);
 
         // Feedback
+        section(root,getString(R.string.diag));
+        LinearLayout logPanel=card();
+        logPanel.addView(Ui.text(this,getString(R.string.diag_h),13,Ui.muted(this),false));
+        logPanel.addView(ui.button(getString(R.string.view_log),()->Journal.view(this)),-1,-2);
+        addCard(root,logPanel);
         section(root, getString(R.string.feedback_section));
         Button bugBtn = actionButton(getString(R.string.report_bug));
         bugBtn.setOnClickListener(v -> sendFeedbackEmail("Bug No Choice Alarm"));
@@ -188,6 +208,25 @@ public class SettingsActivity extends Activity {
         details.setLineSpacing(Ui.dp(this, 4), 1f);
         details.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
         about.addView(details);
+        if (BuildConfig.ADMIN_PREVIEW) {
+            int[] taps={0};
+            long[] last={0};
+            if (WakeStats.preview(this)) details.append("  ·  ADMIN");
+            details.setOnClickListener(v->{
+                long now=android.os.SystemClock.elapsedRealtime();
+                if(now-last[0]>1500) taps[0]=0;
+                last[0]=now;
+                Ui.pop(v);
+                if(++taps[0]==7) {
+                    taps[0]=0;
+                    boolean enable=!WakeStats.preview(this);
+                    WakeStats.prefs(this).edit().putBoolean("preview_unlock",enable).apply();
+                    android.widget.Toast.makeText(this,enable?R.string.admin_on:R.string.admin_off,
+                            android.widget.Toast.LENGTH_LONG).show();
+                    recreate();
+                }
+            });
+        }
         Button source = actionButton(getString(R.string.about_source));
         source.setMinHeight(Ui.dp(this, 48));
         source.setOnClickListener(v -> {

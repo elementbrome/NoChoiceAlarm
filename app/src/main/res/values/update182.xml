@@ -1,0 +1,27 @@
+<resources>
+    <string name="wake_global">Wake-up check</string>
+    <string name="global_help">Confirm 1 minute before the alarm or during the final quarter of a reminder (up to 2 minutes) to skip the ring.</string>
+    <string name="during">During challenges</string>
+    <string name="soft">Low</string>
+    <string name="mute">Silent</string>
+    <string name="normal_sound">Normal</string>
+    <string name="soft_h">Low sound for 30 s per challenge, without vibration.</string>
+    <string name="mute_h">Sound and vibration pause for 30 s per challenge.</string>
+    <string name="normal_h">Regular volume without vibration during the challenge.</string>
+    <string name="begin_game">Start</string>
+    <string name="early_title">Already awake?</string>
+    <string name="early_hint">The alarm rings when the countdown ends.</string>
+    <string name="day_hi">Have a great day!</string>
+    <string name="pm_hi">Enjoy your afternoon!</string>
+    <string name="eve_hi">Have a lovely evening!</string>
+    <string name="night_hi">Rise and shine!</string>
+    <string name="diag">Diagnostics</string>
+    <string name="diag_h">Local log for up to 7 days (1 MB). Shared only at your request.</string>
+    <string name="view_log">View log</string>
+    <string name="send_log">Share report</string>
+    <string name="wipe_log">Clear log</string>
+    <string name="wipe_q">Clear all log entries?</string>
+    <string name="neutral_face">Look straight ahead</string>
+    <string name="wake_section">Wake-up</string>
+    <string name="during_h">During challenges</string>
+</resources>

@@ -18,6 +18,7 @@ public final class AlarmStore {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) out.add(AlarmModel.fromJson(arr.getJSONObject(i)));
         } catch (Exception ignored) {}
+        for(AlarmModel a:out)a.checkSeconds=Checks.seconds(context,a.snoozeMinutes);
         return out;
     }
 
@@ -28,6 +29,7 @@ public final class AlarmStore {
 
     public static synchronized void save(Context c, AlarmModel alarm) {
         List<AlarmModel> list = all(c);
+        Journal.event(c,"alarm saved",alarm.id);
         boolean found = false;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).id == alarm.id) {
@@ -42,6 +44,7 @@ public final class AlarmStore {
 
     public static synchronized void delete(Context c, long id) {
         List<AlarmModel> list = all(c);
+        Journal.event(c,"alarm deleted",id);
         list.removeIf(a -> a.id == id);
         BatteryGuard.prefs(c).edit().remove("group_"+id).apply();
         write(c, list);

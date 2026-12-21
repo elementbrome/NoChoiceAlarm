@@ -102,69 +102,6 @@ final class Options {
         refresh.run();
         return refresh;
     }
-    void checkOptions(LinearLayout parent,AlarmModel a,EditText minutes){
-        Switch sw=toggle(parent,R.string.check_wake,a.checkSeconds>0);
-        sw.setTextSize(16);
-        LinearLayout box=col();
-        parent.addView(box,-1,-2);
-        LinearLayout r=row(box);
-        r.setBackground(Ui.rounded(Ui.surface(c),16,c));
-        TextView duration=Ui.text(c,"",21,Ui.text(c),true);
-        duration.setGravity(Gravity.CENTER);
-        int[] seconds={a.checkSeconds>0?Math.max(5,Math.round(a.checkSeconds/5f)*5):20};
-        Runnable update=()->{
-            int interval=WakeRules.minutes(minutes.getText().toString());
-            int max=WakeRules.maxCheck(interval);
-            int selected=WakeRules.checkDuration(interval,seconds[0]);
-            box.setVisibility(sw.isChecked()?View.VISIBLE:View.GONE);
-            a.checkSeconds=sw.isChecked()?selected:0;
-            duration.setText(selected+" s");
-            for(int i:new int[]{0,2}){
-                boolean enabled=i==0?selected>5:selected<max;
-                r.getChildAt(i).setEnabled(enabled);
-                r.getChildAt(i).setAlpha(enabled?1f:.35f);
-            }
-        };
-        for(int delta:new int[]{-5,5}){
-            TextView b=button(delta<0?"‹":"›",()->{
-                seconds[0]=Math.max(5,Math.min(WakeRules.maxCheck(WakeRules.minutes(minutes.getText().toString())),a.checkSeconds+delta));
-                update.run();
-            });
-            b.setTextSize(30);
-            b.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-            b.setContentDescription((delta<0?"−":"+")+"5 s");
-            r.addView(b,dp(64),-2);
-            if(delta<0)cell(r,duration);
-        }
-        TextView hint=Ui.text(c,c.getString(R.string.check_help),13,Ui.muted(c),false);
-        hint.setPadding(0,dp(8),0,dp(8));
-        box.addView(hint);
-        NotificationManager nm=c.getSystemService(NotificationManager.class);
-        TextView access=button("",()->{
-            android.content.Intent settings=new android.content.Intent(!nm.areNotificationsEnabled()
-                    ?android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
-                    :android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
-            settings.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,c.getPackageName());
-            if(nm.areNotificationsEnabled())settings.setData(android.net.Uri.parse("package:"+c.getPackageName()));
-            if(settings.resolveActivity(c.getPackageManager())!=null)c.startActivity(settings);
-        });
-        Runnable permissions=()->{
-            boolean blocked=!nm.areNotificationsEnabled();
-            boolean limited=android.os.Build.VERSION.SDK_INT>=34 && !nm.canUseFullScreenIntent();
-            access.setText(blocked?R.string.access_notifications:R.string.access_fullscreen);
-            access.setVisibility(blocked||limited?View.VISIBLE:View.GONE);
-        };
-        box.addView(access,-1,-2);
-        access.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{if(focused)permissions.run();});
-        permissions.run();
-        minutes.addTextChangedListener(new android.text.TextWatcher(){
-            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){}
-            public void afterTextChanged(android.text.Editable s){update.run();}
-        });
-        sw.setOnCheckedChangeListener((v,on)->update.run());
-        update.run();
-    }
     void step(LinearLayout box,int title,int initial,int min,int max,IntConsumer change){
         label(box,title);
         LinearLayout r=row(box);

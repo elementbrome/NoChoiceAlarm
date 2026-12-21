@@ -36,6 +36,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         long id = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID,-1);
         boolean snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE,false);
         if (id < 0) return;
+        if(Checks.EARLY.equals(intent.getAction())||Checks.YES.equals(intent.getAction())){
+            Checks.receive(context,id,intent,now);return;
+        }
         boolean recovery = AlarmScheduler.RECOVER.equals(intent.getAction());
         boolean cancel = AlarmScheduler.CANCEL.equals(intent.getAction());
         if (AlarmScheduler.CHECK.equals(intent.getAction())) {
@@ -56,6 +59,12 @@ public class AlarmReceiver extends BroadcastReceiver {
                 if(pending!=null) AlarmScheduler.rearm(context,pending,due);
                 return;
             }
+            if(cancel && "awake".equals(intent.getData()==null?"":intent.getData().getHost())){
+                AlarmModel pending=AlarmStore.get(context,id);
+                if(pending==null || !WakeRules.checkOpen(now,due,pending.checkSeconds))return;
+                Checks.credit(context,id,due);
+                android.widget.Toast.makeText(context,Checks.greeting(pending.hour),0).show();
+            }
             AlarmScheduler.cancelSnooze(context, id);
             if (cancel) return;
         }
@@ -65,6 +74,12 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         AlarmModel a = AlarmStore.get(context,id);
         if (a == null) return;
+        if(!snooze&&!recovery){
+            long token=intent.getLongExtra(AlarmScheduler.DUE,0);
+            if(!a.enabled || (token!=0 && token!=Checks.regular(context,id)))return;
+            AlarmScheduler.cancelRegular(context,id);
+        }
+        Journal.event(context,snooze?"reminder fired":"alarm fired",id);
         acquireWakeLock(context);
         if (!snooze && !recovery) {
             AlarmScheduler.cancelSnooze(context, id);

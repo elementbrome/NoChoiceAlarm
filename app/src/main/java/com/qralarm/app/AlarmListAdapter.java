@@ -93,7 +93,15 @@ public class AlarmListAdapter extends BaseAdapter {
 
         TextView time = Ui.displayText(context, a.timeText(context), 34, a.enabled ? Ui.text(context) : Ui.disabledText(context));
         WakeStats.clock(time.getContext(),time);
-        time.setSingleLine();
+        if(ClockFormat.twelve(context)){
+            android.text.SpannableString stamp=new android.text.SpannableString(time.getText());
+            stamp.setSpan(new android.text.style.RelativeSizeSpan(.45f),stamp.length()-2,stamp.length(),33);
+            stamp.setSpan(new android.text.style.ForegroundColorSpan(Ui.muted(context)),stamp.length()-2,stamp.length(),33);
+            time.setText(stamp);
+        }
+        time.setPaddingRelative(0,0,Ui.dp(context,8),0);
+        time.setHorizontallyScrolling(false);
+        time.setMaxLines(1);
         time.setAutoSizeTextTypeUniformWithConfiguration(15,34,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams timeP = new LinearLayout.LayoutParams(-2,-2);
         timeP.topMargin = a.enabled ? Ui.dp(context,2) : 0;
@@ -125,7 +133,7 @@ public class AlarmListAdapter extends BaseAdapter {
         copy.setOnClickListener(v -> listener.onDuplicate(a));
         LinearLayout.LayoutParams cpButton = new LinearLayout.LayoutParams(Ui.dp(context,44),Ui.dp(context,44));
         cpButton.rightMargin = Ui.dp(context,8);
-        boolean compact=context.getResources().getConfiguration().screenWidthDp<360 ||
+        boolean compact=(ClockFormat.twelve(context) && context.getResources().getConfiguration().screenWidthDp<400) || context.getResources().getConfiguration().screenWidthDp<360 ||
                 context.getResources().getConfiguration().fontScale>1.2f;
         LinearLayout actions=new LinearLayout(context);
         actions.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);

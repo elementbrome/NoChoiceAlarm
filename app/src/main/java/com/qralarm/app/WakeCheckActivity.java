@@ -9,12 +9,16 @@ import android.graphics.*;
 public final class WakeCheckActivity extends Activity {
     private long id,deadline;
     private int duration;
-    private boolean preview;
+    private boolean preview,early,confirmed;
+    private boolean valid(){
+        return preview || Checks.enabled(this) && (early?Checks.regular(this,id):AlarmScheduler.due(this,id))==deadline;
+    }
     private Dial dial;
     private final Runnable tick=new Runnable(){
         public void run(){
+            if(confirmed)return;
             long left=deadline-System.currentTimeMillis();
-            if(left<=0 || (!preview && AlarmScheduler.due(WakeCheckActivity.this,id)!=deadline) ||
+            if(left<=0 || !valid() ||
                     AlarmService.getActiveAlarmId(WakeCheckActivity.this)>=0){
                 finish();return;
             }
@@ -34,7 +38,9 @@ public final class WakeCheckActivity extends Activity {
         deadline=getIntent().getLongExtra(AlarmScheduler.DUE,0);
         preview=getIntent().getBooleanExtra(AlarmService.EXTRA_TEST,false);
         AlarmModel alarm=preview?AlarmModel.fromJsonString(getIntent().getStringExtra(AlarmService.EXTRA_ALARM_JSON)):AlarmStore.get(this,id);
-        if(alarm==null || alarm.checkSeconds<=0 || (!preview && (AlarmScheduler.due(this,id)!=deadline ||
+        early=getIntent().getBooleanExtra("early",false);
+        if(early && alarm!=null)alarm.checkSeconds=60;
+        if(alarm==null || alarm.checkSeconds<=0 || (!preview && (!valid() ||
                 !WakeRules.checkOpen(System.currentTimeMillis(),deadline,alarm.checkSeconds))) ||
                 deadline<=System.currentTimeMillis()){finish();return;}
         duration=alarm.checkSeconds*1000;
@@ -49,20 +55,35 @@ public final class WakeCheckActivity extends Activity {
         root.setGravity(Gravity.CENTER);
         scroll.addView(root);
         Ui.applySystemBarInsets(root,20,20,20,20);
-        TextView title=Ui.displayText(this,getString(R.string.still_awake),26,Ui.text(this));
+        TextView title=Ui.displayText(this,getString(early?R.string.early_title:R.string.still_awake),26,Ui.text(this));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
         dial=new Dial();
         int size=Math.min(ui.dp(280),getResources().getDisplayMetrics().widthPixels-ui.dp(48));
         root.addView(dial,size,size);
-        TextView hint=Ui.text(this,getString(preview?R.string.check_preview:R.string.rings_in),15,Ui.muted(this),false);
+        TextView hint=Ui.text(this,getString(preview?R.string.check_preview:early?R.string.early_hint:R.string.rings_in),15,Ui.muted(this),false);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0,0,0,ui.dp(24));
         root.addView(hint);
         TextView confirm=ui.button(getString(R.string.awake),()->{
-            if(!preview && deadline>System.currentTimeMillis() && AlarmScheduler.due(this,id)==deadline)
+            long now=System.currentTimeMillis();
+            if(confirmed || now>=deadline || !valid())return;
+            confirmed=true;
+            if(early)Checks.receive(this,id,new android.content.Intent(Checks.YES).putExtra("screen",true)
+                .putExtra(AlarmScheduler.DUE,deadline),now);
+            else if(!preview){
+                Checks.credit(this,id,deadline);
                 AlarmScheduler.cancelSnooze(this,id);
-            finish();
+            }
+            root.removeAllViews();
+            TextView mark=Ui.text(this,"✓",72,Ui.accent(this),true);
+            mark.setGravity(Gravity.CENTER);
+            root.addView(mark);
+            mark.setScaleX(.3f);mark.setScaleY(.3f);
+            mark.animate().scaleX(1).scaleY(1).setDuration(320).start();
+            title.setText(Checks.greeting(alarm.hour));
+            root.addView(title);
+            root.postDelayed(this::finish,1100);
         });
         ui.style(confirm,true);
         confirm.setTextSize(20);

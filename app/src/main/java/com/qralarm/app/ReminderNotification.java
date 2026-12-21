@@ -21,6 +21,7 @@ final class ReminderNotification {
 
     static void check(Context c,AlarmModel a,long deadline){
         NotificationManager nm=c.getSystemService(NotificationManager.class);
+        Journal.event(c,"reminder check",a.id);
         String channel="wake_check_"+(a.vibrationEnabled?a.vibrationPattern:"quiet");
         NotificationChannel ch=new NotificationChannel(channel,c.getString(R.string.check_wake),NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null,null);

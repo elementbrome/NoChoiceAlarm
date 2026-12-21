@@ -2,10 +2,10 @@ plugins {
     id("com.android.application")
 }
 
-val facePreview = providers.gradleProperty("facePreview").orNull == "true"
+val preview = providers.gradleProperty("betaAdmin").orNull == "true"
 
 android {
-    sourceSets.getByName("main").java.srcDir(if (facePreview) "src/preview/java" else "src/standard/java")
+
     namespace = "com.qralarm.app"
     compileSdk = 36
 
@@ -13,8 +13,9 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.8.1"
+        versionCode = 30
+        versionName = "1.8.2-beta01"
+        buildConfigField("boolean","ADMIN_PREVIEW",(preview && versionName!!.contains("-beta")).toString())
     }
 
     buildFeatures { buildConfig = true }
@@ -57,8 +58,6 @@ android {
 dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
-    if (facePreview) {
-        implementation("com.google.mlkit:face-detection:16.1.7")
-    }
+    implementation("androidx.core:core:1.13.1")
     implementation("com.google.zxing:core:3.5.4")
 }

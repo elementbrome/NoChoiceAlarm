@@ -2,11 +2,11 @@
     <string name="rotation">Rotation</string>
     <string name="stroop">Stroop</string>
     <string name="mirror">Mirror writing</string>
-    <string name="smile">Wake &amp; Smile</string>
+    <string name="smile">Face Challenge</string>
     <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
     <string name="stroop_help">Ignore the word. Choose the color of the letters.</string>
     <string name="mirror_help">Type the mirrored word normally. The last letter checks your answer.</string>
-    <string name="smile_help">Front camera · Local processing, no recording. Open your eyes and nod. At 4 gestures, add a head shake and a left wink. At 6, add a right wink and open your mouth.</string>
+    <string name="smile_help">Follow the prompts inside the oval. Processed on your device without recording.</string>
     <string name="alternative">Switch to Stroop · no point</string>
     <string name="unavailable">Sensor unavailable</string>
     <string name="face_ready">Center your face</string>
@@ -56,12 +56,13 @@
         <item>Bottom edge up</item>
     </string-array>
     <string-array name="expressions">
-        <item>Open both eyes</item>
-        <item>Nod down and back</item>
-        <item>Turn your head and return</item>
+        <item>Turn your head left</item>
+        <item>Turn your head right</item>
+        <item>Tilt your head left</item>
+        <item>Tilt your head right</item>
         <item>Wink your left eye</item>
         <item>Wink your right eye</item>
-        <item>Open your mouth</item>
+        <item>Open your mouth wide</item>
     </string-array>
     <string-array name="clocks">
         <item>Classic</item>
@@ -122,12 +123,12 @@
         <item>Try all eight non-camera-selfie modes</item>
         <item>Complete three challenges in one alarm</item>
         <item>Challenge alarms without errors</item>
-        <item>First Wake &amp; Smile</item>
-        <item>Consecutive Wake &amp; Smile days</item>
-        <item>Complete all six gestures</item>
-        <item>Wake &amp; Smile wins</item>
-        <item>Six gestures without recorded errors</item>
-        <item>Different days with Wake &amp; Smile</item>
+        <item>First Face Challenge</item>
+        <item>Consecutive Face Challenge days</item>
+        <item>Complete all five gestures</item>
+        <item>Face Challenge wins</item>
+        <item>Five gestures without recorded errors</item>
+        <item>Different days with Face Challenge</item>
         <item>Collect every other title</item>
     </string-array>
     <string name="pick_ink">What color do you see?   %1$d / %2$d</string>
@@ -150,7 +151,9 @@
         <item>2 words</item>
         <item>3 words</item>
         <item>2 gestures</item>
-        <item>4 gestures</item>
-        <item>6 gestures</item>
+        <item>3 gestures</item>
+        <item>5 gestures</item>
     </string-array>
+    <string name="admin_on">ADMIN · Preview only, scores paused</string>
+    <string name="admin_off">Your progress is restored</string>
 </resources>
