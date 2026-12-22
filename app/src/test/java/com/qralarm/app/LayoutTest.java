@@ -203,6 +203,25 @@ public class LayoutTest {
         assertEquals(16,WakeStats.title(c));
     }
 
+    @Test public void adminIsolation(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        android.content.SharedPreferences prefs=WakeStats.prefs(c);
+        prefs.edit().putInt("days",5).putInt("palette",1).putBoolean("admin183",true).apply();
+        assertEquals(BuildConfig.ADMIN_PREVIEW,WakeStats.preview(c));
+        if(BuildConfig.ADMIN_PREVIEW){
+            assertEquals(WakeRules.MAX_LEVEL,WakeRules.level(WakeStats.visibleDays(c)));
+            Unlocks.toggle(c,4,12);
+            Unlocks.toggle(c,2,3);
+            assertEquals(12,WakeStats.palette(c));
+            assertEquals(3,Unlocks.selected(c,2));
+            WakeStats.verified(c);
+        }
+        prefs.edit().putBoolean("admin183",false).apply();
+        assertEquals(5,WakeStats.visibleDays(c));
+        assertEquals(1,WakeStats.palette(c));
+        assertEquals(0,Unlocks.selected(c,2));
+    }
+
     @Test public void earlyCheck(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         Checks.change(c,true);
