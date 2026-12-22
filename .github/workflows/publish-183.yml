@@ -1,42 +1,11 @@
-name: Publish verified 1.8.3
+name: Remove detached test artifacts
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/publish-183.yml']
 jobs:
-  publish:
-    if: github.repository == 'elementbrome/NoChoiceAlarm' && github.event.before == '41f8f04dfc98fd5e89123588ae14ae6cea0c7d56'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - name: Publish the tested signed APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          sha=41f8f04dfc98fd5e89123588ae14ae6cea0c7d56
-          for run in 51107517332 51107517288; do
-            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.head_sha + ":" + .conclusion')" = "$sha:success"
-          done
-          gh run download 51107517332 -R "$GITHUB_REPOSITORY" -n NoChoiceAlarm-release-apk
-          mv app-release.apk NoChoiceAlarm-1.8.3.apk
-          "$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)" verify --print-certs NoChoiceAlarm-1.8.3.apk
-          cat > notes.md <<'NOTES'
-          ## What's new
-          - Choose whether Wake-up Check applies to alarms and reminders or reminders only.
-          - New alarms start without a challenge.
-          - Face Challenge is experimental and its achievements are on hold.
-          - The launcher icon follows the active palette. Title animations have been redesigned.
-          - Missing permissions appear in a banner at startup.
-
-          Thanks to everyone who shared feedback and tested the update!
-          NOTES
-          printf '\nAPK SHA-256: `%s`\n' "$(sha256sum NoChoiceAlarm-1.8.3.apk | cut -d' ' -f1)" >> notes.md
-          gh release create v1.8.3 NoChoiceAlarm-1.8.3.apk --repo "$GITHUB_REPOSITORY" --target "$sha" --title "NoChoice Alarm 1.8.3" --notes-file notes.md --latest
   retire:
-    if: github.repository == 'elementbrome/NoChoiceAlarm' && github.event.before == '41f8f04dfc98fd5e89123588ae14ae6cea0c7d56'
+    if: github.repository == 'elementbrome/NoChoiceAlarm' && github.event.before == '285044da399fc3bee28fae6a31a7959433b4364c'
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -47,8 +16,10 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY/actions"
-          gh api --paginate "$api/runs?per_page=100" --jq '.workflow_runs[] | select(.id <= 51103739793 and .status == "completed") | .id' > old.txt
-          test "$(wc -l < old.txt)" -le 82
-          while read -r run; do
-            gh api --method DELETE "$api/runs/$run"
-          done < old.txt
+          for id in 17566046647 17564673548 17564479138 17564034534 17479932008 17479706267 17479486722 17455928405 17454942935 17451119701 17248881312 17248252386 17247867251 17245544499 17244384908 17244070290 17159325429 17158241581 17156457237 17155818089 17136881659 17134486587 17127652841 16850010851; do
+            gh api --method DELETE "$api/artifacts/$id" || gh api --paginate "$api/artifacts?per_page=100" --jq ".artifacts[].id" > remaining.txt
+            if test -f remaining.txt; then
+              ! grep -Fxq "$id" remaining.txt || exit 1
+              rm remaining.txt
+            fi
+          done
