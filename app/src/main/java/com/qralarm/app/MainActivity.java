@@ -27,7 +27,6 @@ public class MainActivity extends Activity {
     private static final int REQ_PERMS = 300;
     private AlarmListAdapter adapter;
     private TextView permissionWarning;
-    private boolean permissionsFlowStarted;
     private int currentPalette, currentTitle, currentTap;
     private boolean currentDarkTheme;
 
@@ -37,15 +36,6 @@ public class MainActivity extends Activity {
         PaletteIcon.sync(this);
         currentDarkTheme = Ui.isDark(this);
         buildUi();
-        if (!getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false)) {
-            getPreferences(MODE_PRIVATE).edit().putBoolean("intro_shown",true).apply();
-            Ui.dialogBuilder(this)
-                    .setTitle(R.string.permissions_needed_title)
-                    .setMessage(R.string.permissions_needed_message)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.continue_button,(d,w)->requestRuntimePermissions())
-                    .show();
-        }
     }
 
     private void buildUi() {
@@ -197,9 +187,7 @@ public class MainActivity extends Activity {
         recoverActiveAlarm();
         refresh();
         updatePermissionWarning();
-        if (getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false) && !permissionsFlowStarted) {
-            if (runtimePermissionsGranted()) { AlarmStatusNotifier.update(this); maybeRequestFullScreenAccess(); }
-        }
+        if (runtimePermissionsGranted()) AlarmStatusNotifier.update(this);
     }
 
     private TextView animatedTitle;
@@ -320,13 +308,11 @@ public class MainActivity extends Activity {
             maybeRequestFullScreenAccess();
             return;
         }
-        permissionsFlowStarted=true;
         requestPermissions(missing.toArray(new String[0]),REQ_PERMS);
     }
 
     @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(requestCode,permissions,grants);
-        permissionsFlowStarted=false;
         updatePermissionWarning();
         if (requestCode==REQ_PERMS) {
             if (runtimePermissionsGranted()) { AlarmStatusNotifier.update(this); maybeRequestFullScreenAccess(); }

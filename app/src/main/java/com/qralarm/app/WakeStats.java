@@ -26,28 +26,20 @@ final class WakeStats {
         return c.getSharedPreferences("wake_stats", Context.MODE_PRIVATE);
     }
 
-    static boolean preview(Context c){
-        return BuildConfig.ADMIN_PREVIEW && prefs(c).getBoolean("admin183",false);
-    }
-
-    static String key(Context c,String name){
-        return preview(c)?"test183_"+name:name;
-    }
-
-    static int visibleDays(Context c){
-        return preview(c)?WakeRules.GOALS[WakeRules.MAX_LEVEL]:prefs(c).getInt("days",0);
+    static int visibleDays(Context c) {
+        return prefs(c).getInt("days",0);
     }
 
     static int title(Context c) {
         SharedPreferences p=prefs(c);
-        int id=p.getInt(key(c,"title"),-1);
+        int id=p.getInt("title",-1);
         return WakeRules.activeTitle(id) &&
-                (preview(c) || achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
+                (achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
     }
 
     static int palette(Context c) {
         SharedPreferences p = prefs(c);
-        int id = p.getInt(key(c,"palette"), 0);
+        int id = p.getInt("palette", 0);
         return WakeRules.available(id,visibleDays(c)) ? id : 0;
     }
 
@@ -56,7 +48,7 @@ final class WakeStats {
     }
 
     static void record(Activity c, AlarmModel alarm, boolean test, boolean reminder, boolean scheduled, boolean abandoned, int errors, int finishedGames) {
-        if (preview(c) || test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
+        if (test || AlarmService.getActiveAlarmId(c) != alarm.id) return;
         SharedPreferences p = prefs(c);
         SharedPreferences.Editor edit = p.edit();
         if (!reminder) edit.putInt("total", p.getInt("total", 0) + 1);
@@ -120,7 +112,6 @@ final class WakeStats {
 
 
     static void verified(Context c){
-        if(preview(c))return;
         SharedPreferences p=prefs(c);
         long day=LocalDate.now().toEpochDay(),last=p.getLong("last",-1);
         if(day<=last)return;
@@ -153,7 +144,7 @@ final class WakeStats {
     }
 
     static void clock(Context c,TextView text) {
-        int id=prefs(c).getInt(key(c,"clock"),0);
+        int id=prefs(c).getInt("clock",0);
         if(id<=0 || id>=WakeRules.CLOCK_LEVEL.length || WakeRules.CLOCK_LEVEL[id]>WakeRules.level(visibleDays(c))) return;
         styleTime(c,text,id);
     }

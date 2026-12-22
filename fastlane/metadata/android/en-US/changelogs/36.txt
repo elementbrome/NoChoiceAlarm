@@ -1,0 +1,5 @@
+Choose whether Wake-up Check applies to alarms and reminders or reminders only.
+New alarms start without a challenge.
+Face Challenge is experimental and its achievements are on hold.
+The launcher icon follows the active palette. Title animations have been redesigned.
+Missing permissions appear in a banner at startup.

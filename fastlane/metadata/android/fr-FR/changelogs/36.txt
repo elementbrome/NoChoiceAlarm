@@ -1,0 +1,5 @@
+Choisis la vérification avant les alarmes et rappels ou uniquement avant les rappels.
+Les nouvelles alarmes se créent sans défi.
+Face Challenge est expérimental et ses succès sont suspendus.
+L’icône suit la palette active et les animations du titre ont été retravaillées.
+Les autorisations manquantes sont indiquées dans la bande jaune au démarrage.

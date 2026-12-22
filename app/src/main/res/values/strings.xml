@@ -2,9 +2,6 @@
 <resources>
     <string name="app_name">NoChoice Alarm</string>
 
-    <string name="permissions_needed_title">Permissions needed</string>
-    <string name="permissions_needed_message">NoChoice Alarm needs the camera for QR wake-ups, notifications to show alarms, and full-screen access to appear over the lock screen. No data is sent over the Internet.</string>
-    <string name="continue_button">Continue</string>
     <string name="alarms_title">Alarms</string>
     <string name="buy_me_a_coffee">☕  Buy me a coffee</string>
     <string name="empty_alarms">No alarms\nTap + to create your first alarm.</string>

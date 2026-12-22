@@ -12,8 +12,6 @@ permissions:
 
 jobs:
   build:
-    env:
-      ADMIN_TEST: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[admin-test]') }}
     runs-on: ubuntu-24.04
 
     steps:
@@ -84,7 +82,7 @@ jobs:
               echo "::warning::Maven Central rate limit reached. Retrying in ${delay}s."
               sleep "$delay"
             fi
-            if bash ./gradlew :app:assembleRelease -PbetaAdmin="$ADMIN_TEST" --max-workers=2 --stacktrace 2>&1 | tee "$log"; then
+            if bash ./gradlew :app:assembleRelease --max-workers=2 --stacktrace 2>&1 | tee "$log"; then
               exit 0
             fi
             grep -Eq 'repo[.]maven[.]apache[.]org.*status code 429' "$log" || exit 1
@@ -104,7 +102,7 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.ADMIN_TEST == 'true' && 'NoChoiceAlarm-admin-test' || 'NoChoiceAlarm-release-apk' }}
+          name: NoChoiceAlarm-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: ${{ github.event_name == 'release' && 14 || 1 }}

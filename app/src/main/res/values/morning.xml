@@ -154,6 +154,4 @@
         <item>3 gestures</item>
         <item>5 gestures</item>
     </string-array>
-    <string name="admin_on">ADMIN · Preview only, scores paused</string>
-    <string name="admin_off">Your progress is restored</string>
 </resources>

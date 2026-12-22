@@ -2,9 +2,6 @@
 <resources>
     <string name="app_name">NoChoice Alarm</string>
 
-    <string name="permissions_needed_title">Autorisations nécessaires</string>
-    <string name="permissions_needed_message">NoChoice Alarm a besoin de la caméra pour les réveils QR, des notifications pour afficher le réveil et de l’autorisation plein écran pour apparaître sur l’écran verrouillé. Aucune donnée n’est envoyée sur Internet.</string>
-    <string name="continue_button">Continuer</string>
     <string name="alarms_title">Alarmes</string>
     <string name="buy_me_a_coffee">☕  M’offrir un café</string>
     <string name="empty_alarms">Aucune alarme\nTouchez + pour créer votre premier réveil.</string>

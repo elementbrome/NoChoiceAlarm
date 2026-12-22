@@ -164,6 +164,13 @@ public class LayoutTest {
         assertEquals(Color.WHITE,next.getCurrentTextColor());
     }
 
+    @Test public void noStartupPermissionsDialog(){
+        MainActivity home=Robolectric.buildActivity(MainActivity.class).setup().get();
+        android.app.Dialog dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(dialog==null || !dialog.isShowing());
+        assertFalse(home.isFinishing());
+    }
+
     @Test public void remindersOnlyAndDefaultAlarm(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         AlarmModel alarm=new AlarmModel();
@@ -201,25 +208,6 @@ public class LayoutTest {
         assertEquals(1,WakeStats.achievements(prefs)[16]);
         prefs.edit().putInt("title",16).apply();
         assertEquals(16,WakeStats.title(c));
-    }
-
-    @Test public void adminIsolation(){
-        c=Robolectric.buildActivity(Activity.class).setup().get();
-        android.content.SharedPreferences prefs=WakeStats.prefs(c);
-        prefs.edit().putInt("days",5).putInt("palette",1).putBoolean("admin183",true).apply();
-        assertEquals(BuildConfig.ADMIN_PREVIEW,WakeStats.preview(c));
-        if(BuildConfig.ADMIN_PREVIEW){
-            assertEquals(WakeRules.MAX_LEVEL,WakeRules.level(WakeStats.visibleDays(c)));
-            Unlocks.toggle(c,4,12);
-            Unlocks.toggle(c,2,3);
-            assertEquals(12,WakeStats.palette(c));
-            assertEquals(3,Unlocks.selected(c,2));
-            WakeStats.verified(c);
-        }
-        prefs.edit().putBoolean("admin183",false).apply();
-        assertEquals(5,WakeStats.visibleDays(c));
-        assertEquals(1,WakeStats.palette(c));
-        assertEquals(0,Unlocks.selected(c,2));
     }
 
     @Test public void earlyCheck(){
