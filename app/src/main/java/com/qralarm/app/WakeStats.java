@@ -33,7 +33,7 @@ final class WakeStats {
     static int title(Context c) {
         SharedPreferences p=prefs(c);
         int id=p.getInt("title",-1);
-        return id>=0 && id<WakeRules.TARGETS.length &&
+        return WakeRules.activeTitle(id) &&
                 (achievements(p)[id]>=WakeRules.TARGETS[id]) ? id : -1;
     }
 
@@ -81,15 +81,6 @@ final class WakeStats {
                     edit.putInt("clean",p.getInt("clean",0)+1);
                     if (alarm.usesMemory() && alarm.memoryLevel>0) edit.putInt("memory",p.getInt("memory",0)+1);
                 }
-                if ((finishedGames & AlarmModel.SMILE)!=0 && day>p.getLong("faceLast",-1)) {
-                    int streak=p.getLong("faceLast",-1)==day-1?p.getInt("faceRun",0)+1:1;
-                    edit.putLong("faceLast",day).putInt("faceRun",streak)
-                            .putInt("faceBest",Math.max(streak,p.getInt("faceBest",0)))
-                            .putInt("faceDays",p.getInt("faceDays",0)+1);
-                    if (alarm.levels[3]==2) edit.putInt("expressions",1);
-                }
-                if (alarm.levels[3]==2 && (finishedGames & AlarmModel.SMILE)!=0 && errors==0)
-                    edit.putInt("brutal",p.getInt("brutal",0)+1);
             }
         }
         if (!abandoned && !scheduled && WakeRules.earnsPoint(test, reminder, alarm.snoozeMinutes, day, last)) {
@@ -99,7 +90,7 @@ final class WakeStats {
         edit.apply();
         int[] after = achievements(p);
         for (int i=after.length-1;i>=0;i--) {
-            if (before[i]<WakeRules.TARGETS[i] && after[i]>=WakeRules.TARGETS[i]) {
+            if (WakeRules.activeTitle(i) && before[i]<WakeRules.TARGETS[i] && after[i]>=WakeRules.TARGETS[i]) {
                 Toast.makeText(c,c.getResources().getStringArray(R.array.titles)[i],Toast.LENGTH_LONG).show();
                 break;
             }
@@ -148,7 +139,7 @@ final class WakeStats {
                 p.getInt("memory",0),p.getInt("speed",0),(p.getInt("seen",0)&255)==255?1:0,
                 p.getInt("triple",0),p.getInt("clean",0),smiles,p.getInt("faceBest",0),
                 p.getInt("expressions",0),smiles,p.getInt("brutal",0),p.getInt("faceDays",0),1};
-        for(int i=0;i<values.length-1;i++) if(values[i]<WakeRules.TARGETS[i]) values[values.length-1]=0;
+        for(int i=0;i<values.length-1;i++) if(WakeRules.activeTitle(i) && values[i]<WakeRules.TARGETS[i]) values[values.length-1]=0;
         return values;
     }
 

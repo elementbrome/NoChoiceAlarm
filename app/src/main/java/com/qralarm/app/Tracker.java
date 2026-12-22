@@ -30,7 +30,11 @@ final class Tracker {
         }
         return Expression.aperture(rows);
     }
-    private long seen;
+    private long seen,stableSince;
+    private float lastRoll;
+    private int darkFrames;
+    private void resetBase(){frames=0;stableSince=0;lastRoll=0;}
+
     Tracker(int width,int height,int rotation){
         this.width=width;this.height=height;this.rotation=rotation;
         w=240;h=height*w/width;
@@ -39,6 +43,7 @@ final class Tracker {
         detector=new FaceDetector(w,h,2);
     }
     float[] analyze(byte[] input){
+        long luminance=0;
         for(int j=0;j<h;j++)for(int i=0;i<w;i++){
             int x=i*width/w,y=j*height/h;
             int k=switch(rotation){
@@ -48,13 +53,16 @@ final class Tracker {
                 default->y*width+x;
             };
             int l=input[k]&255;
+            luminance+=l;
             pixels[j*w+i]=0xff000000|l*65793;
         }
+        darkFrames=luminance<43L*w*h?darkFrames+1:0;
+        if(darkFrames>=4){resetBase();return new float[0];}
         frame.setPixels(pixels,0,w,0,0,w,h);
         long now=android.os.SystemClock.elapsedRealtime();
         int n=detector.findFaces(frame,faces);
         if(n==1){
-            if(now-seen>900)frames=0;
+            if(now-seen>650)resetBase();
             seen=now;
             faces[0].getMidPoint(mid);
             distance=faces[0].eyesDistance();
@@ -72,7 +80,11 @@ final class Tracker {
                 }
                 roll=best>12?estimated:0;
             }
-        }else if(n>1 || now-seen>480 || frames<4)return null;
+            roll=lastRoll=frames==0?roll:.62f*roll+.38f*lastRoll;
+        }else if(n>1 || now-seen>360 || frames<5){
+            if(n>1 || now-seen>360)resetBase();
+            return null;
+        }
         if(distance<1)return null;
         float ratio=distance*2.35f/w, cx=mid.x/w,cy=(mid.y+.35f*distance)/h;
         if(Expression.position(ratio,cx,cy,true)!=0)return new float[]{ratio,cx,cy,1,1,0,0,0};
@@ -86,11 +98,17 @@ final class Tracker {
         }
         float center=moment/Math.max(1,mass);
         float bandL=eyeBand(.5f),bandR=eyeBand(-.5f);
-        if(frames<5){
+        if(stableSince==0 || frames<5 || now-stableSince<450){
+            if(n!=1 || Math.abs(roll)>10 || Expression.position(ratio,cx,cy,false)!=0){
+                resetBase();
+                return null;
+            }
+            if(stableSince==0)stableSince=now;
             float rate=1f/(++frames);
             baseBandL+=(bandL-baseBandL)*rate;baseBandR+=(bandR-baseBandR)*rate;
             baseL+=(left-baseL)*rate;baseR+=(right-baseR)*rate;
             baseM+=(mouth-baseM)*rate;baseX+=(center-baseX)*rate;
+            return new float[]{ratio,cx,cy};
         }
         return new float[]{ratio,cx,cy,Expression.openness(bandL,baseBandL,left/Math.max(2,baseL)),
             Expression.openness(bandR,baseBandR,right/Math.max(2,baseR)),

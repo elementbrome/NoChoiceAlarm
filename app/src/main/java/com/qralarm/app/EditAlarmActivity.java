@@ -146,7 +146,6 @@ public class EditAlarmActivity extends Activity {
             alarm.minute=c.get(Calendar.MINUTE);
             alarm.enabled=true;
             alarm.useGlobalQr=true;
-            alarm.wakeModeMask=AlarmModel.MODE_QR;
             alarm.volumePercent=50;
             alarm.vibrationEnabled=false;
         }
@@ -335,6 +334,11 @@ public class EditAlarmActivity extends Activity {
             if(k%3!=0) cell.setMarginStart(Ui.dp(this,8));
             modeRow.addView(modes[k],cell);
         }
+        TextView badge=Ui.text(this,getString(R.string.experimental),11,Ui.accent(this),true);
+        badge.setGravity(Gravity.CENTER);
+        badge.setSingleLine(true);
+        badge.setAutoSizeTextTypeUniformWithConfiguration(8,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        games[3].addView(badge,-1,Ui.dp(this,18));
         if (!SmileCamera.AVAILABLE && (alarm.wakeModeMask & AlarmModel.SMILE)==0) games[3].setVisibility(View.INVISIBLE);
         swipeModeHint = Ui.text(this,getString(R.string.wake_mode_swipe_hint),12,Ui.muted(this),false);
         LinearLayout.LayoutParams shP = new LinearLayout.LayoutParams(-1,-2); shP.topMargin=Ui.dp(this,8);
@@ -863,6 +867,7 @@ public class EditAlarmActivity extends Activity {
         if(tag instanceof TextView) ((TextView)tag).setTextColor(selected?Color.WHITE:Ui.text(this));
         for(int i=0;i<v.getChildCount();i++) {
             View child = v.getChildAt(i);
+            if(child instanceof TextView badge && child!=tag)badge.setTextColor(selected?Color.WHITE:Ui.accent(this));
             if(child instanceof ImageView) {
                 ((ImageView)child).setColorFilter(selected?Color.WHITE:Ui.text(this));
                 child.setAlpha(selected?1f:.76f);

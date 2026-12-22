@@ -221,7 +221,8 @@ final class MorningGame extends LinearLayout implements SensorEventListener {
     void start() {
         if (active || ended || backup) return;
         active=true;
-        if (mode==AlarmModel.ROTATION || camera!=null) postDelayed(offer,20000);
+        if (mode==AlarmModel.ROTATION) postDelayed(offer,20000);
+        if(camera!=null)rescueButton();
         if (mode==AlarmModel.ROTATION) {
             Sensor s=sensors==null?null:sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
             if (s==null || !sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI)) unavailable();

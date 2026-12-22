@@ -85,8 +85,22 @@ public class SettingsActivity extends Activity {
         section(root,getString(R.string.wake_section));
         LinearLayout guards=card();
         Options ui=new Options(this);
-        ui.toggle(guards,R.string.wake_global,Checks.enabled(this)).setOnCheckedChangeListener((v,on)->Checks.change(this,on));
-        guards.addView(Ui.text(this,getString(R.string.global_help),13,Ui.muted(this),false));
+        android.widget.Switch check=ui.toggle(guards,R.string.wake_global,Checks.enabled(this));
+        LinearLayout scope=ui.col();
+        guards.addView(scope,-1,-2);
+        scope.setVisibility(check.isChecked()?View.VISIBLE:View.GONE);
+        TextView explanation=Ui.text(this,getString(Checks.remindersOnly(this)?R.string.only_help:R.string.global_help),13,Ui.muted(this),false);
+        explanation.setPadding(0,Ui.dp(this,10),0,Ui.dp(this,8));
+        ui.group(scope,new String[]{getString(R.string.all_checks),getString(R.string.only_checks)},
+            Checks.remindersOnly(this)?1:0,i->{
+                Checks.scope(this,i==1);
+                explanation.setText(i==1?R.string.only_help:R.string.global_help);
+            });
+        scope.addView(explanation);
+        check.setOnCheckedChangeListener((v,on)->{
+            Checks.change(this,on);
+            scope.setVisibility(on?View.VISIBLE:View.GONE);
+        });
         new GlobalOptions(this,guards).protections();
         addCard(root,guards);
         section(root,getString(R.string.during));

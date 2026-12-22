@@ -23,6 +23,9 @@ final class WakeRules {
     static final int[] PALETTE_LEVEL={0,1,2,4,7,8,11,13,15,18,20,10,17};
     static final int[] CLOCK_LEVEL={0,3,6,9,12,0,0,0,0,0};
     static final int[] BONUS_LEVEL={5,14,16,19,11,2,8,4,12};
+    // Retain original title IDs so existing users keep their selections.
+    static final int[] ACTIVE_TITLES={0,1,2,3,4,5,6,7,8,9,16};
+    static boolean activeTitle(int id){return java.util.Arrays.binarySearch(ACTIVE_TITLES,id)>=0;}
     static final int[] TARGETS={1,7,30,100,100,50,1,1,1,20,1,7,1,100,10,365,1};
     static final int MAX_LEVEL=GOALS.length-1;
     static final int LUX = 100;

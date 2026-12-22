@@ -182,9 +182,9 @@ public final class ProgressActivity extends Activity {
         String[] names=getResources().getStringArray(R.array.titles);
         String[] hints=getResources().getStringArray(R.array.hints);
         int unlocked=0;
-        for(int i=0;i<scores.length;i++) if(scores[i]>=WakeRules.TARGETS[i]) unlocked++;
+        for(int i:WakeRules.ACTIVE_TITLES) if(scores[i]>=WakeRules.TARGETS[i]) unlocked++;
         LinearLayout box=card(false);
-        line(box,getString(R.string.collection)+"   "+unlocked+"/"+scores.length,18,true);
+        line(box,getString(R.string.collection)+"   "+unlocked+"/"+WakeRules.ACTIVE_TITLES.length,18,true);
         TextView hint=line(box,getString(R.string.wear),14,false);
         hint.setPadding(0,dp(6),0,dp(16));
         hint.setLineSpacing(dp(3),1);
@@ -196,11 +196,12 @@ public final class ProgressActivity extends Activity {
         name.setGravity(Gravity.CENTER);
         detail.setGravity(Gravity.CENTER);
         int[] chosen={WakeStats.title(this)};
-        TextView[] cells=new TextView[scores.length+1];
+        TextView[] cells=new TextView[WakeRules.ACTIVE_TITLES.length+1];
         int columns=getResources().getConfiguration().screenWidthDp<350?4:5;
         LinearLayout row=null;
         for(int i=0;i<cells.length;i++) {
-            int id=i-1;
+            int id=i==0?-1:WakeRules.ACTIVE_TITLES[i-1];
+            int index=i;
             boolean won=id<0 || scores[id]>=WakeRules.TARGETS[id];
             if(i%columns==0) {
                 row=new LinearLayout(this);
@@ -225,13 +226,14 @@ public final class ProgressActivity extends Activity {
                     chosen[0]=id;
                 }
                 for(int n=0;n<cells.length;n++) {
-                    cells[n].setSelected(n==chosen[0]+1);
-                    cells[n].setBackground(Ui.outlined(n==id+1?Ui.surfaceActive(this):Ui.surface2(this),
-                            n==chosen[0]+1?Ui.accent(this):Ui.stroke(this),14,this));
+                    cells[n].setSelected((n==0?-1:WakeRules.ACTIVE_TITLES[n-1])==chosen[0]);
+                    cells[n].setBackground(Ui.outlined(n==index?Ui.surfaceActive(this):Ui.surface2(this),
+                            (n==0?-1:WakeRules.ACTIVE_TITLES[n-1])==chosen[0]?Ui.accent(this):Ui.stroke(this),14,this));
                 }
             });
         }
-        cells[chosen[0]+1].performClick();
+        int current=chosen[0]<0?0:1+java.util.Arrays.binarySearch(WakeRules.ACTIVE_TITLES,chosen[0]);
+        cells[current].performClick();
         return box;
     }
 

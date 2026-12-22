@@ -25,12 +25,13 @@ final class Unlocks {
     static void toggle(Context c,int type,int id) {
         if(KEYS[type]==null || LEVELS[type][id]>WakeRules.level(WakeStats.visibleDays(c))) return;
         WakeStats.prefs(c).edit().putInt(KEYS[type],selected(c,type)==id?0:id).apply();
+        if(type==4)PaletteIcon.sync(c);
     }
     static void animate(View v,int type) {
         int id=selected(v.getContext(),type);
         if(id==0 || !ValueAnimator.areAnimatorsEnabled()) return;
-        if(type==2 && id==3) {
-            ObjectAnimator.ofFloat(v,View.ROTATION,0,-4,3,-2,1,0).setDuration(850).start();
+        if(type==2){
+            TitleMotion.play((TextView)v,id);
             return;
         }
         var effect=new android.graphics.drawable.Drawable() {
@@ -42,19 +43,7 @@ final class Unlocks {
             float progress;
             @Override public void draw(Canvas canvas) {
                 float w=v.getWidth(),h=v.getHeight(),p=progress,d=v.getResources().getDisplayMetrics().density;
-                if(type==2) {
-                    TextView label=(TextView)v;
-                    String s=label.getText().toString();
-                    pen.set(label.getPaint());
-                    float x=label.getCompoundPaddingLeft();
-                    for(int i=0;i<s.length();i++) {
-                        float phase=Math.max(0,Math.min(1,p*2-i/(float)s.length()));
-                        float wave=(float)Math.sin(Math.PI*phase);
-                        pen.setColor((int)evaluator.evaluate(wave,original,colors[id==1?0:i%4]));
-                        canvas.drawText(s,i,i+1,x,label.getBaseline()-wave*d*(id==1?4:1),pen);
-                        x+=pen.measureText(s,i,i+1);
-                    }
-                } else if(id==1) {
+                if(id==1) {
                     pen.setStyle(Paint.Style.STROKE);
                     for(int i=0;i<3;i++) {
                         float t=Math.max(0,(p*1.5f-i*.25f));
@@ -79,7 +68,6 @@ final class Unlocks {
                     }
                 }
             }
-            final ArgbEvaluator evaluator=new ArgbEvaluator();
             void play() {
                 setBounds(0,0,v.getWidth(),v.getHeight());
                 v.getOverlay().add(this);
@@ -89,13 +77,10 @@ final class Unlocks {
                 animator.addListener(new AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(Animator a){
                         v.getOverlay().remove(effectView());
-                        if(type==2) ((TextView)v).setTextColor(original);
                     }
                 });
-                if(type==2) ((TextView)v).setTextColor(Color.TRANSPARENT);
                 animator.start();
             }
-            final int original=type==2?((TextView)v).getCurrentTextColor():0;
             android.graphics.drawable.Drawable effectView(){return this;}
         };
         effect.play();

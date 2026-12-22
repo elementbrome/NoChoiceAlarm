@@ -11,7 +11,7 @@ public final class WakeCheckActivity extends Activity {
     private int duration;
     private boolean preview,early,confirmed;
     private boolean valid(){
-        return preview || Checks.enabled(this) && (early?Checks.regular(this,id):AlarmScheduler.due(this,id))==deadline;
+        return preview || (early?Checks.mainEnabled(this):Checks.enabled(this)) && (early?Checks.regular(this,id):AlarmScheduler.due(this,id))==deadline;
     }
     private Dial dial;
     private final Runnable tick=new Runnable(){

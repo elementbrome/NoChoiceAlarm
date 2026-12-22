@@ -26,4 +26,10 @@
     <string name="neutral_face">Regarde droit devant toi</string>
     <string name="wake_section">Réveil</string>
     <string name="during_h">Pendant les défis</string>
+    <string name="all_checks">Alarmes et rappels</string>
+    <string name="only_checks">Rappels seuls</string>
+    <string name="only_help">Confirme 30 s avant le rappel. L’alarme principale sonne toujours en premier.</string>
+    <string name="experimental">Expérimental</string>
+    <string name="face_calibrate">Expérimental · La détection dépend de la lumière et de la caméra. En cas de difficulté, passe au Stroop. Aucune image enregistrée.</string>
+    <string name="face_dim">Garde les yeux ouverts au centre</string>
 </resources>

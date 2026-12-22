@@ -6,7 +6,7 @@
     <string name="rotation_help">Turn the phone so the indicated edge points up. Hold for half a second. </string>
     <string name="stroop_help">Ignore the word. Choose the color of the letters.</string>
     <string name="mirror_help">Type the mirrored word normally. The last letter checks your answer.</string>
-    <string name="smile_help">Follow the prompts inside the oval. Processed on your device without recording.</string>
+    <string name="smile_help">Experimental · Detection depends on lighting and camera quality. Switch to Stroop if needed. No images are saved.</string>
     <string name="alternative">Switch to Stroop · no point</string>
     <string name="unavailable">Sensor unavailable</string>
     <string name="face_ready">Center your face</string>

@@ -10,6 +10,17 @@ final class Checks {
     static SharedPreferences prefs(Context c){return c.getSharedPreferences("checks182",0);}
     static boolean enabled(Context c){return prefs(c).getBoolean("enabled",false);}
     static int seconds(Context c,int minutes){return enabled(c)?WakeRules.reminderSeconds(minutes):0;}
+    static boolean remindersOnly(Context c){return prefs(c).getBoolean("remindersOnly",false);}
+    static boolean mainEnabled(Context c){return enabled(c)&&!remindersOnly(c);}
+    static void scope(Context c,boolean only){
+        if(remindersOnly(c)==only)return;
+        prefs(c).edit().putBoolean("remindersOnly",only).apply();
+        for(AlarmModel a:AlarmStore.all(c)){
+            long when=regular(c,a.id);
+            clear(c,a.id);
+            if(mainEnabled(c)&&a.enabled&&when>System.currentTimeMillis())plan(c,a.id,when);
+        }
+    }
     static int sound(Context c){return prefs(c).getInt("audio",0);}
     static void migrate(Context c){
         if(prefs(c).contains("enabled"))return;
@@ -47,7 +58,7 @@ final class Checks {
         prefs(c).edit().putLong("due"+id,at).apply();
         Journal.event(c,"alarm scheduled "+at,id);
         long start=WakeRules.checkStart(at,WakeRules.CHECK_SECONDS);
-        if(!enabled(c)||start<System.currentTimeMillis())return;
+        if(!mainEnabled(c)||start<System.currentTimeMillis())return;
         PendingIntent p=PendingIntent.getBroadcast(c,0,signal(c,id).putExtra(AlarmScheduler.DUE,at),
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         try{c.getSystemService(AlarmManager.class).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,start,p);}
@@ -56,7 +67,7 @@ final class Checks {
     static void receive(Context c,long id,Intent i,long now){
         long at=i.getLongExtra(AlarmScheduler.DUE,0);
         AlarmModel a=AlarmStore.get(c,id);
-        if(!enabled(c)||a==null||!a.enabled||at!=regular(c,id)||!WakeRules.checkOpen(now,at,WakeRules.CHECK_SECONDS))return;
+        if(!mainEnabled(c)||a==null||!a.enabled||at!=regular(c,id)||!WakeRules.checkOpen(now,at,WakeRules.CHECK_SECONDS))return;
         if(YES.equals(i.getAction())){
             AlarmScheduler.cancelRegular(c,id);
             if(a.repeatMask==0){a.enabled=false;AlarmStore.save(c,a);}

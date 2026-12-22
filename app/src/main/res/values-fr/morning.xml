@@ -6,7 +6,7 @@
     <string name="rotation_help">Oriente le bord indiqué vers le haut et tiens une demi-seconde.</string>
     <string name="stroop_help">Ignore le mot. Choisis la couleur des lettres.</string>
     <string name="mirror_help">Tape le mot à l’endroit. La dernière lettre valide ta réponse.</string>
-    <string name="smile_help">Suis les gestes dans l’ovale. Analyse sur ton téléphone, sans enregistrement.</string>
+    <string name="smile_help">Expérimental · La détection dépend de la lumière et de la caméra. En cas de difficulté, passe au Stroop. Aucune image enregistrée.</string>
     <string name="alternative">Passer au Stroop · sans point</string>
     <string name="unavailable">Capteur indisponible</string>
     <string name="face_ready">Centre ton visage</string>

@@ -74,7 +74,7 @@ public class AlarmModel {
     }
     public boolean enabled = true;
 
-    public int wakeModeMask = MODE_QR;
+    public int wakeModeMask = 0;
     public String mathDifficulty = MATH_EASY;
     public int drawTargetCount = 1;
     public boolean useGlobalQr = true;

@@ -171,13 +171,18 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         celebrating=false;
         checkmark.setVisibility(View.GONE);
         guide.show(true,0);
-        showTask();
+        prompt.setText(R.string.neutral_face);
     }
     private void showTask() {
         String text=(step+1)+" / "+tasks.length+"   "+labels[tasks[step]];
         if(!text.contentEquals(prompt.getText())) prompt.setText(text);
     }
     private void evaluate(float[] v){
+        if(v!=null && v.length<4){
+            check.reset();guide.show(false,0);
+            prompt.setText(v.length==0?R.string.face_dim:R.string.face_calibrate);
+            return;
+        }
         int pos=v==null?3:Expression.position(v[0],v[1],v[2],check.ready());
         if(pos!=0){
             check.reset();guide.show(false,0);

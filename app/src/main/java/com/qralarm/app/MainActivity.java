@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         currentPalette = WakeStats.palette(this);
+        PaletteIcon.sync(this);
         currentDarkTheme = Ui.isDark(this);
         buildUi();
         if (!getPreferences(MODE_PRIVATE).getBoolean("intro_shown",false)) {

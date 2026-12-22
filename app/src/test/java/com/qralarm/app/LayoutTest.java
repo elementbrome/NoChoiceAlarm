@@ -164,6 +164,45 @@ public class LayoutTest {
         assertEquals(Color.WHITE,next.getCurrentTextColor());
     }
 
+    @Test public void remindersOnlyAndDefaultAlarm(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        AlarmModel alarm=new AlarmModel();
+        assertFalse(alarm.hasAnyChallenge());
+        assertTrue(alarm.sequence().isEmpty());
+        alarm.id=903;alarm.snoozeMinutes=2;
+        AlarmStore.save(c,alarm);
+        Checks.change(c,true);
+        long deadline=System.currentTimeMillis()+180000;
+        AlarmScheduler.regularAt(c,alarm.id,deadline);
+        AlarmScheduler.scheduleSnooze(c,alarm);
+        long reminder=AlarmScheduler.due(c,alarm.id);
+        Checks.scope(c,true);
+        assertFalse(Checks.mainEnabled(c));
+        assertEquals(30,Checks.seconds(c,2));
+        assertEquals(reminder,AlarmScheduler.due(c,alarm.id));
+        assertEquals(deadline,Checks.regular(c,alarm.id));
+        Checks.receive(c,alarm.id,new android.content.Intent(Checks.YES)
+                .putExtra(AlarmScheduler.DUE,deadline),deadline-15000);
+        assertTrue(AlarmStore.get(c,alarm.id).enabled);
+        Checks.scope(c,false);
+        assertTrue(Checks.mainEnabled(c));
+        Checks.change(c,false);
+        assertEquals(0,Checks.seconds(c,2));
+    }
+
+    @Test public void experimentalTitles(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        android.content.SharedPreferences prefs=WakeStats.prefs(c);
+        prefs.edit().putInt("title",10).putInt("mode256",12).putInt("days",1)
+                .putInt("best",30).putInt("mode2",100).putInt("mode4",100)
+                .putInt("memory",50).putInt("speed",1).putInt("seen",255)
+                .putInt("triple",1).putInt("clean",20).apply();
+        assertEquals(-1,WakeStats.title(c));
+        assertEquals(1,WakeStats.achievements(prefs)[16]);
+        prefs.edit().putInt("title",16).apply();
+        assertEquals(16,WakeStats.title(c));
+    }
+
     @Test public void earlyCheck(){
         c=Robolectric.buildActivity(Activity.class).setup().get();
         Checks.change(c,true);
