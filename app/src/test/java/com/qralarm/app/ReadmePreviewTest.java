@@ -59,6 +59,7 @@ public class ReadmePreviewTest {
     }
 
     private void previews(String lang) throws IOException {
+        AppSettings.setThemeMode(org.robolectric.RuntimeEnvironment.getApplication(),AppSettings.THEME_DARK);
         EditAlarmActivity activity = Robolectric.buildActivity(EditAlarmActivity.class).setup().get();
         View content = activity.findViewById(android.R.id.content);
         TextView modes = find(content,activity.getString(R.string.wake_up_mode));
@@ -75,7 +76,36 @@ public class ReadmePreviewTest {
             row.getChildAt(i==0 ? 1 : 0).performClick();
         }
         measure(form);
-        save(form,start,Math.min(start+700,form.getHeight()),"order-"+lang);
+        save(form,start,start+566,"order-"+lang);
+        Options controls = new Options(activity);
+        android.widget.LinearLayout math = controls.col();
+        math.setPadding(20,18,20,18);
+        AlarmModel alarm = new AlarmModel();
+        controls.mathControls(math,alarm);
+        measure(math);
+        save(math,0,math.getHeight(),"math-"+lang);
+        android.widget.LinearLayout settings = controls.col();
+        settings.setPadding(20,12,20,12);
+        BatteryGuard.prefs(activity).edit().putBoolean("volume",true).apply();
+        new GlobalOptions(activity,settings).protections();
+        measure(settings);
+        save(settings,0,settings.getHeight(),"options-"+lang);
+        android.widget.LinearLayout list = controls.col();
+        AlarmListAdapter adapter = new AlarmListAdapter(activity,null);
+        AlarmModel second = new AlarmModel();
+        alarm.id=1; alarm.hour=7; alarm.minute=30; alarm.vibrationEnabled=true;
+        alarm.label=lang.equals("fr")?"Café du matin":"Morning coffee";
+        alarm.wakeModeMask=AlarmModel.MODE_QR | AlarmModel.MODE_MATH;
+        second.id=2; second.hour=8; second.minute=15;
+        second.label=lang.equals("fr")?"Entraînement":"Workout";
+        second.wakeModeMask=AlarmModel.MODE_MEMORY | AlarmModel.STROOP;
+        adapter.setItems(java.util.Arrays.asList(alarm,second));
+        for (int i=0; i<2; i++) list.addView(adapter.getView(i,null,new android.widget.ListView(activity)));
+        measure(list);
+        save(list,0,list.getHeight(),"list-"+lang);
+        MorningGame rotation = new MorningGame(activity,AlarmModel.ROTATION,0,()->{},ignored->{});
+        measure(rotation);
+        save(rotation,-12,rotation.getHeight()+12,"rotation-"+lang);
         for (int mode : new int[]{AlarmModel.MIRROR,AlarmModel.STROOP}) {
             MorningGame game = new MorningGame(activity,mode,0,()->{},ignored->{});
             measure(game);
