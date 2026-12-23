@@ -21,47 +21,62 @@
 
 <p align="center"><strong>Works offline · No ads · No trackers</strong></p>
 
-## 9 challenges. Choose up to 3 per alarm.
+## One alarm, up to three challenges
 
-Start with a time and the days you need. Pick your challenges, drag them into order or let the app shuffle them. Leave them all off for a simple swipe.
+At **7:30**, scan a QR code in the kitchen and solve a sum. At **8:15**, warm up for a workout with a memory game and a color test. Prefer a simple swipe? Leave all challenges off.
 
 <p align="center">
+  <img src="docs/images/list-en.png" width="48%" alt="Morning coffee and workout alarms with different challenges">
   <img src="docs/images/create-en.png" width="48%" alt="New alarm with time, repeat days and sound">
-  <img src="docs/images/order-en.png" width="48%" alt="All nine wake-up challenges">
 </p>
 
-## Try two right now
+## Build a sequence from 9 challenges
 
-**Stroop** · Which button matches the ink color?&emsp; **Mirror writing** · Can you read the word?
+Drag challenges into order or shuffle them every morning. For **Math**, start with single-digit addition and work your way up to longer problems.
 
 <p align="center">
-  <img src="docs/images/ink-en.png" width="48%" alt="Stroop color challenge">
-  <img src="docs/images/mirror-en.png" width="48%" alt="Mirror word and empty letter boxes">
+  <img src="docs/images/order-en.png" width="48%" alt="Nine challenges with Math, Memory and Stroop in order">
+  <img src="docs/images/math-en.png" width="48%" alt="Math settings with a sample problem">
+</p>
+
+## Try two challenges right here
+
+**Stroop** · What color is the ink? &emsp; **Mirror writing** · Can you read the reflection?
+
+<p align="center">
+  <img src="docs/images/ink-en.png" width="48%" alt="A colored word and three color choices">
+  <img src="docs/images/mirror-en.png" width="48%" alt="A four-letter word in a mirror">
 </p>
 
 <details>
-<summary>Reveal both answers</summary>
+<summary><strong>Reveal both answers</strong></summary>
 
-**Blue** · The word GREEN is printed in blue. The mirror word is **STAR**.
+**Blue**. The word GREEN is printed in blue. The mirror word is **MOON**.
+
+</details>
+
+## Get moving
+
+With **Rotation**, turn your phone until the requested edge points up. If you tend to turn the sound down in your sleep, try **Lock alarm volume** in Settings.
+
+<p align="center">
+  <img src="docs/images/rotation-en.png" width="48%" alt="Rotation challenge asking for the right edge up">
+  <img src="docs/images/options-en.png" width="48%" alt="Alarm volume lock and battery protection">
+</p>
+
+<details>
+<summary>Compare all nine challenges</summary>
+
+
 
 </details>
 
 <p align="center"><a href="https://f-droid.org/packages/com.qralarm.app/"><strong>Get NoChoice Alarm on F-Droid</strong></a> · <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest">Download the APK</a></p>
 
-## Find your wake-up routine
-
-| If you wake up best by… | Try |
-| --- | --- |
-| Getting out of bed | Scan a **QR code** or find a brighter spot with **Light**. |
-| Thinking | Set your own **Math** rules, play **Stroop** or read a **mirror word**. |
-| Moving | **Draw** a shape or **rotate** your phone to match the prompt. |
-| Paying attention | Repeat a **memory** sequence or try **Face Challenge** (experimental). |
-
 ## Already awake?
 
 **Wake-up Check** gives you 30 seconds to cancel an upcoming ring. Choose whether it appears before the main alarm and reminders, or only before reminders.
 
-For a **7:30** alarm with a **5-minute reminder**, the first check can appear at **7:29:30**. If you dismiss the ringing alarm at **7:32**, the reminder is due at **7:37**. Confirm at **7:36:30** to skip it.
 
 ## Make it yours
 

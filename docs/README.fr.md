@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../docs/images/header.svg" width="100%" alt="NoChoice Alarm">
+  <img src="images/header.svg" width="100%" alt="NoChoice Alarm">
 </p>
 
 <h1 align="center">Et si le bouton « Arrêter » était dans ta cuisine ?</h1>
@@ -21,47 +21,62 @@
 
 <p align="center"><strong>Hors ligne · Sans publicité · Sans traceurs</strong></p>
 
-## 9 défis, jusqu’à 3 par réveil
+## Une alarme, jusqu’à trois défis
 
-Choisis ton heure et tes jours de réveil. Sélectionne tes défis et fais-les glisser dans l’ordre souhaité ou laisse le hasard décider. Sans défi, un glissement suffit.
+À **7 h 30**, direction la cuisine pour scanner un QR code et résoudre un calcul. À **8 h 15**, place à la mémoire et aux couleurs. Pour un réveil tout simple, laisse les défis désélectionnés et glisse pour arrêter la sonnerie.
 
 <p align="center">
+  <img src="images/list-fr.png" width="48%" alt="Alarmes Café du matin et Entraînement avec leurs défis">
   <img src="images/create-fr.png" width="48%" alt="Création d’une alarme avec heure, jours et sonnerie">
-  <img src="images/order-fr.png" width="48%" alt="Grille des neuf défis de réveil">
 </p>
 
-## À toi de jouer
+## Compose ta séquence parmi 9 défis
 
-**Stroop** · Quel bouton correspond à la couleur de l’encre ?&emsp; **Écriture miroir** · Quel mot lis-tu ?
+Fais glisser les défis pour les réordonner ou laisse le hasard décider chaque matin. Pour les **Maths**, commence par une addition à un chiffre, puis augmente la difficulté à ton rythme.
 
 <p align="center">
-  <img src="images/ink-fr.png" width="48%" alt="Défi de couleurs Stroop">
-  <img src="images/mirror-fr.png" width="48%" alt="Mot en miroir et cases à remplir">
+  <img src="images/order-fr.png" width="48%" alt="Les neuf défis et l’ordre choisi pour Maths, Mémoire et Stroop">
+  <img src="images/math-fr.png" width="48%" alt="Réglages du calcul avec un exemple">
+</p>
+
+## Deux défis à essayer ici
+
+**Stroop** · Quelle est la couleur de l’encre ? &emsp; **Écriture miroir** · Quel mot se cache dans le reflet ?
+
+<p align="center">
+  <img src="images/ink-fr.png" width="48%" alt="Mot coloré et trois choix de couleur">
+  <img src="images/mirror-fr.png" width="48%" alt="Mot en miroir de quatre lettres">
 </p>
 
 <details>
-<summary>Découvrir les deux réponses</summary>
+<summary><strong>Voir les réponses</strong></summary>
 
-**Vert** · Le mot ROUGE est écrit en vert. Le mot en miroir est **OURS**.
+**Rouge**. Le mot VERT est écrit en rouge. Dans le miroir, on lit **LION**.
+
+</details>
+
+## Envie de bouger ?
+
+Avec **Rotation**, tourne le téléphone pour placer le bord indiqué en haut. Si tu as tendance à baisser le son à moitié endormi, active le **verrouillage du volume** dans les paramètres.
+
+<p align="center">
+  <img src="images/rotation-fr.png" width="48%" alt="Rotation du téléphone avec le bord droit vers le haut">
+  <img src="images/options-fr.png" width="48%" alt="Verrouillage du volume et protection batterie">
+</p>
+
+<details>
+<summary>Comparer les neuf défis</summary>
+
+
 
 </details>
 
 <p align="center"><a href="https://f-droid.org/packages/com.qralarm.app/"><strong>Installer NoChoice Alarm sur F-Droid</strong></a> · <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest">Télécharger l’APK</a></p>
 
-## Trouve ta routine du matin
-
-| Pour te réveiller… | Essaie ces défis |
-| --- | --- |
-| En quittant le lit | Scanne un **QR code** ou cherche un endroit plus lumineux avec **Lumière**. |
-| En réfléchissant | Choisis tes opérations de **Maths**, joue au **Stroop** ou déchiffre un mot avec **Écriture miroir**. |
-| En bougeant | Reproduis un **dessin** ou tourne ton téléphone dans le sens indiqué avec **Rotation**. |
-| En te concentrant | Rejoue une séquence de **Mémoire** ou essaie **Face Challenge** (expérimental). |
-
 ## Déjà réveillé ?
 
 La **vérification du réveil** te donne 30 secondes pour annuler une sonnerie imminente. Tu peux l’activer avant l’alarme principale et ses rappels ou uniquement avant les rappels.
 
-Pour un réveil à **7 h 30** avec un **rappel de 5 minutes**, la première vérification peut apparaître à **7 h 29 min 30 s**. Si tu arrêtes la sonnerie à **7 h 32**, le rappel est prévu à **7 h 37**. Confirme à **7 h 36 min 30 s** pour l’annuler.
 
 ## À ton rythme
 
