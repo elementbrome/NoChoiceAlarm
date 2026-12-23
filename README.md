@@ -67,7 +67,17 @@ With **Rotation**, turn your phone until the requested edge points up. If you te
 <details>
 <summary>Compare all nine challenges</summary>
 
-
+| Challenge | What you do |
+| --- | --- |
+| QR Code | Scan a code you placed away from your bed. |
+| Math | Solve problems with the numbers and operations you chose. |
+| Draw | Trace the requested shapes. |
+| Memory | Repeat the sequence of highlighted tiles. |
+| Light | Bring your phone into a brighter spot. |
+| Rotation | Turn your phone so the indicated edge faces up. |
+| Stroop | Pick the ink color, ignoring what the word says. |
+| Mirror writing | Type the word shown in the mirror. |
+| Face Challenge *(experimental)* | Follow the facial gesture prompts using the front camera. |
 
 </details>
 

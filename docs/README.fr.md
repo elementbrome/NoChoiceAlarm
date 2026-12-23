@@ -67,7 +67,17 @@ Avec **Rotation**, tourne le téléphone pour placer le bord indiqué en haut. S
 <details>
 <summary>Comparer les neuf défis</summary>
 
-
+| Défi | Ce que tu dois faire |
+| --- | --- |
+| QR Code | Scanne un code placé loin de ton lit. |
+| Maths | Résous les calculs avec les nombres et les opérations que tu as choisis. |
+| Dessin | Trace les formes demandées. |
+| Mémoire | Reproduis la séquence de cases illuminées. |
+| Lumière | Place ton téléphone dans un endroit plus lumineux. |
+| Rotation | Tourne ton téléphone pour placer le bord indiqué en haut. |
+| Stroop | Choisis la couleur de l’encre sans te fier au mot. |
+| Écriture miroir | Saisis le mot affiché en miroir. |
+| Face Challenge *(expérimental)* | Reproduis les gestes du visage devant la caméra frontale. |
 
 </details>
 
