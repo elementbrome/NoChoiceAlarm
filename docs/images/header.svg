@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="210" viewBox="0 0 1000 210">
+  <title>NoChoice Alarm</title>
+  <defs>
+    <linearGradient id="mint" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#00b09b"/><stop offset="1" stop-color="#96c93d"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1000" height="210" rx="30"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1000" height="210" fill="#0c1522"/>
+    <g fill="none" stroke="#52dbba" stroke-width="2" opacity=".22">
+      <circle cx="934" cy="210" r="220"/><circle cx="934" cy="210" r="184"/>
+      <circle cx="934" cy="210" r="148"/><circle cx="934" cy="210" r="112"/>
+    </g>
+    <circle cx="934" cy="210" r="76" fill="url(#mint)"/>
+    <path d="M56 105 H15 M56 88 H32 M56 122 H32" stroke="#43d5ae" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(49 43) scale(1.15)">
+      <rect width="108" height="108" rx="33" fill="url(#mint)"/>
+      <path d="M42,45 A19,19 0,1 1,42 69 L35,69 L35,45Z" fill="#002838" opacity=".19"/>
+      <path d="M25,48 H42 A18,18 0,1 1,42 64 H34 M29,56 H42 M50,72 L47.5,75 M69,72 L71.5,75 M60,56 L66,50 M60,56 L65,60" fill="none" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42,41 C36,34 48,26 53,35 Q47,36 42,41 Z M77,41 C83,34 71,26 66,35 Q72,36 77,41 Z M56,32 Q56,29 59,29 H61 Q64,29 64,32 L64,34 H56 Z M56.7,56 A3.3,3.3 0,1 0,63.3 56 A3.3,3.3 0,1 0,56.7 56" fill="white"/>
+    </g>
+    <text x="209" y="130" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="68" letter-spacing="-2" fill="#fff">NoChoice <tspan fill="#63e6be">Alarm</tspan></text>
+  </g>
+</svg>

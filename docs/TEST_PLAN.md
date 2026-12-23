@@ -1,8 +1,8 @@
-# NoChoice Alarm — plan de test v1.7.0
+# NoChoice Alarm — plan de test
 
 ## Build / mise à jour
 - GitHub Actions construit `app-release.apk` avec la clé Release permanente.
-- Vérifier `versionName 1.7.0` et `versionCode 15`.
+- Comparer la version et le code de version avec `app/build.gradle.kts`.
 - Installer par-dessus la précédente Release signée et vérifier que les alarmes existantes sont conservées.
 
 ## QR — galerie / impression
@@ -88,7 +88,7 @@
 4. Sur une alarme hebdomadaire, annuler le rappel depuis la notification. Vérifier la disparition du décompte et le maintien de la prochaine occurrence hebdomadaire. Refaire depuis la fiche de l’alarme.
 5. Programmer deux rappels distincts. En annuler un et vérifier que le second sonne. Redémarrer avant son échéance pour tester la restauration.
 6. Vérifier que le mode test et les alarmes sans rappel ne programment aucun rappel.
-7. Essayer les quatre vibrations avec le bouton de test. Désactiver la vibration et vérifier que sa mention disparaît de la fiche.
+7. Essayer chaque motif de vibration avec le bouton de test. Désactiver la vibration et vérifier que sa mention disparaît de la fiche.
 8. Vérifier sur petit écran, en français et en anglais, les trois défis cumulés, un nom de son long et les contrastes. Vérifier le thème système sur installation neuve et la conservation du choix après mise à jour.
 
 ## Mémoire, statistiques et récompenses
@@ -96,6 +96,13 @@
 1. Vérifier les alarmes sans nom, y compris un nom composé d’espaces. Vérifier que la sonnerie est masquée et que l’icône de vibration apparaît uniquement si le vibreur est actif.
 2. Attendre dix secondes avant de toucher le bouton de départ Mémoire. Aucune case ne doit s’allumer. Passer en arrière-plan puis revenir et vérifier que le départ attend une nouvelle pression.
 3. Rater quatre séquences. Vérifier que la relecture volontaire ne compte pas comme une erreur. À la cinquième erreur, choisir entre revoir et abandonner. Vérifier que le défi suivant reste obligatoire et qu’aucun point ne récompense un abandon.
-4. Tester les deux écrans avec grande police et en thème clair et sombre. Vérifier les sept dates, la marque du jour et les paliers de 100, 200 et 300 points.
+4. Tester les deux écrans avec grande police et en thème clair et sombre. Vérifier les sept dates, la marque du jour et les paliers affichés dans les récompenses.
 5. Vérifier que sept appuis sur la version ne débloquent aucune palette et que les points acquis restent disponibles.
 6. Faire défiler une longue liste dans les deux sens. Vérifier la séparation entre l’en-tête et la liste, en thèmes clair et sombre.
+
+## Démarrage et vérification du réveil
+
+1. Ouvrir l’application avec puis sans les autorisations. Vérifier que seule la bannière signale les accès manquants et que son appui ouvre les réglages nécessaires.
+2. Créer une alarme sans défi. Vérifier que le glissement suffit à l’arrêter.
+3. Choisir la vérification des rappels uniquement. Programmer un rappel à une minute. L’alarme principale doit sonner sans préavis. Après son arrêt, attendre 30 secondes et annuler le rappel depuis la notification.
+4. Activer aussi la vérification de l’alarme principale. Écran éteint, vérifier l’apparition du décompte 30 secondes avant l’heure prévue. Sans intervention, vérifier la sonnerie à l’heure exacte.

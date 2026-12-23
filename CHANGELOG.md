@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.3](https://github.com/elementbrome/NoChoiceAlarm/releases/tag/v1.8.3) (versionCode 36)
+
+Choisis la vérification avant les alarmes et rappels ou uniquement avant les rappels.
+Les nouvelles alarmes se créent sans défi.
+Face Challenge est expérimental et ses succès sont suspendus.
+L’icône suit la palette active et les animations du titre ont été retravaillées.
+Les autorisations manquantes sont indiquées dans la bande jaune au démarrage.
+
+## [1.8.2](https://github.com/elementbrome/NoChoiceAlarm/releases/tag/v1.8.2) (versionCode 33)
+
+La vérification du réveil commence 30 secondes avant les alarmes et les rappels.
+Choisis le son pendant les défis : minimal, silence ou normal.
+Face Challenge fonctionne hors ligne.
+Partage un rapport de diagnostic depuis les paramètres.
+Affichage AM/PM et modification rapide de l’heure améliorés.
+
 ## 1.8.1 (versionCode 29)
 
 Règle le rappel à la minute près et confirme que tu es réveillé pendant le décompte pour éviter une nouvelle sonnerie. Personnalise les calculs, réorganise tes défis ou choisis un ordre aléatoire. Affiche l’heure au format système, 12 h avec AM/PM ou 24 h.
