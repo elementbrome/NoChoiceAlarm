@@ -2,12 +2,12 @@
   <img src="../docs/images/header.svg" width="100%" alt="NoChoice Alarm">
 </p>
 
-<h1 align="center">Qu’est-ce qui te fait sortir du lit ?</h1>
+<h1 align="center">Et si le bouton « Arrêter » était dans ta cuisine ?</h1>
 
-<p align="center">Un réveil Android hors ligne. Glisse pour l’arrêter ou imprime un QR code pour obliger tes pieds à sortir du lit.</p>
+<p align="center">Imprime un QR code et colle-le près de la machine à café. Demain, il faudra te lever pour le scanner.<br>Tu préfères rester sous la couette ? Résous plutôt un défi.</p>
 
 <p align="center">
-  <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest"><img alt="Télécharger l’APK" src="https://img.shields.io/github/v/release/elementbrome/NoChoiceAlarm?style=for-the-badge&amp;label=APK&amp;color=63e6be&amp;labelColor=162334"></a>
+  <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest"><img alt="Télécharger l’APK" src="https://img.shields.io/github/v/release/elementbrome/NoChoiceAlarm?style=for-the-badge&amp;label=T%C3%A9l%C3%A9charger%20APK&amp;color=63e6be&amp;labelColor=162334"></a>
   <a href="https://f-droid.org/packages/com.qralarm.app/"><img src="https://img.shields.io/badge/F--Droid-19756a?style=for-the-badge" alt="F-Droid"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-162334?style=for-the-badge" alt="Android 8.0+">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/GPL-v3-162334?style=for-the-badge" alt="GPL v3"></a>
@@ -19,23 +19,41 @@
   <a href="https://github.com/elementbrome/NoChoiceAlarm/issues">Signaler un bug</a>
 </p>
 
-## Une alarme, trois défis
+<p align="center"><strong>Hors ligne · Sans publicité · Sans traceurs</strong></p>
 
-Programme ton réveil à 7 h 30. Scanne le QR code près de la machine à café, résous un calcul, puis touche la couleur de l’encre. Dans l’exemple ci-dessous, la bonne réponse est **vert**.
+## 9 défis, jusqu’à 3 par réveil
+
+Choisis ton heure et tes jours de réveil. Sélectionne tes défis et fais-les glisser dans l’ordre souhaité ou laisse le hasard décider. Sans défi, un glissement suffit.
 
 <p align="center">
-  <img src="../docs/images/alarm.png" width="49%" alt="Réveil de 7 h 30 avec QR Code, Maths et Stroop">
-  <img src="../docs/images/stroop.png" width="49%" alt="Défi Stroop avec le mot RED écrit en vert">
+  <img src="images/create-fr.png" width="48%" alt="Création d’une alarme avec heure, jours et sonnerie">
+  <img src="images/order-fr.png" width="48%" alt="Grille des neuf défis de réveil">
 </p>
 
-*Aperçus de l’interface issus des tests Android de la version 1.8.3.*
+## À toi de jouer
 
-Par défaut, un glissement suffit. Choisis jusqu’à trois défis, puis fais-les glisser dans l’ordre souhaité ou active l’ordre aléatoire.
+**Stroop** · Quel bouton correspond à la couleur de l’encre ?&emsp; **Écriture miroir** · Quel mot lis-tu ?
+
+<p align="center">
+  <img src="images/ink-fr.png" width="48%" alt="Défi de couleurs Stroop">
+  <img src="images/mirror-fr.png" width="48%" alt="Mot en miroir et cases à remplir">
+</p>
+
+<details>
+<summary>Découvrir les deux réponses</summary>
+
+**Vert** · Le mot ROUGE est écrit en vert. Le mot en miroir est **OURS**.
+
+</details>
+
+<p align="center"><a href="https://f-droid.org/packages/com.qralarm.app/"><strong>Installer NoChoice Alarm sur F-Droid</strong></a> · <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest">Télécharger l’APK</a></p>
+
+## Trouve ta routine du matin
 
 | Pour te réveiller… | Essaie ces défis |
 | --- | --- |
 | En quittant le lit | Scanne un **QR code** ou cherche un endroit plus lumineux avec **Lumière**. |
-| En réfléchissant | Choisis tes opérations de **Maths**, joue au **Stroop** ou écris un mot à l’envers avec **Écriture miroir**. |
+| En réfléchissant | Choisis tes opérations de **Maths**, joue au **Stroop** ou déchiffre un mot avec **Écriture miroir**. |
 | En bougeant | Reproduis un **dessin** ou tourne ton téléphone dans le sens indiqué avec **Rotation**. |
 | En te concentrant | Rejoue une séquence de **Mémoire** ou essaie **Face Challenge** (expérimental). |
 

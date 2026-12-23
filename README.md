@@ -2,12 +2,12 @@
   <img src="docs/images/header.svg" width="100%" alt="NoChoice Alarm">
 </p>
 
-<h1 align="center">What gets you out of bed?</h1>
+<h1 align="center">Put the off switch in your kitchen.</h1>
 
-<p align="center">An offline Android alarm clock. Swipe to dismiss, or put the off switch in another room with a printed QR code.</p>
+<p align="center">Print a QR code and stick it by the coffee machine. Tomorrow, you’ll have to get up to scan it.<br>Or stay under the covers and solve a puzzle.</p>
 
 <p align="center">
-  <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest"><img alt="Download APK" src="https://img.shields.io/github/v/release/elementbrome/NoChoiceAlarm?style=for-the-badge&amp;label=APK&amp;color=63e6be&amp;labelColor=162334"></a>
+  <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest"><img alt="Download APK" src="https://img.shields.io/github/v/release/elementbrome/NoChoiceAlarm?style=for-the-badge&amp;label=Download%20APK&amp;color=63e6be&amp;labelColor=162334"></a>
   <a href="https://f-droid.org/packages/com.qralarm.app/"><img src="https://img.shields.io/badge/F--Droid-19756a?style=for-the-badge" alt="F-Droid"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-162334?style=for-the-badge" alt="Android 8.0+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPL-v3-162334?style=for-the-badge" alt="GPL v3"></a>
@@ -19,23 +19,41 @@
   <a href="https://github.com/elementbrome/NoChoiceAlarm/issues">Report a bug</a>
 </p>
 
-## One alarm, three challenges
+<p align="center"><strong>Works offline · No ads · No trackers</strong></p>
 
-Set a 7:30 alarm. Scan the QR code by the coffee machine, solve a sum, then tap the color of the ink. In the example below, **green** is the right answer.
+## 9 challenges. Choose up to 3 per alarm.
+
+Start with a time and the days you need. Pick your challenges, drag them into order or let the app shuffle them. Leave them all off for a simple swipe.
 
 <p align="center">
-  <img src="docs/images/alarm.png" width="49%" alt="7:30 alarm with QR Code, Math and Stroop">
-  <img src="docs/images/stroop.png" width="49%" alt="Stroop challenge with RED printed in green">
+  <img src="docs/images/create-en.png" width="48%" alt="New alarm with time, repeat days and sound">
+  <img src="docs/images/order-en.png" width="48%" alt="All nine wake-up challenges">
 </p>
 
-*Android interface previews from the 1.8.3 layout tests.*
+## Try two right now
 
-New alarms start with a simple swipe. Pick up to three challenges and drag them into order, or shuffle them each morning.
+**Stroop** · Which button matches the ink color?&emsp; **Mirror writing** · Can you read the word?
+
+<p align="center">
+  <img src="docs/images/ink-en.png" width="48%" alt="Stroop color challenge">
+  <img src="docs/images/mirror-en.png" width="48%" alt="Mirror word and empty letter boxes">
+</p>
+
+<details>
+<summary>Reveal both answers</summary>
+
+**Blue** · The word GREEN is printed in blue. The mirror word is **STAR**.
+
+</details>
+
+<p align="center"><a href="https://f-droid.org/packages/com.qralarm.app/"><strong>Get NoChoice Alarm on F-Droid</strong></a> · <a href="https://github.com/elementbrome/NoChoiceAlarm/releases/latest">Download the APK</a></p>
+
+## Find your wake-up routine
 
 | If you wake up best by… | Try |
 | --- | --- |
 | Getting out of bed | Scan a **QR code** or find a brighter spot with **Light**. |
-| Thinking | Set your own **Math** rules, play **Stroop** or type a **mirror word** backwards. |
+| Thinking | Set your own **Math** rules, play **Stroop** or read a **mirror word**. |
 | Moving | **Draw** a shape or **rotate** your phone to match the prompt. |
 | Paying attention | Repeat a **memory** sequence or try **Face Challenge** (experimental). |
 
