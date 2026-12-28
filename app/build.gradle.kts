@@ -2,7 +2,6 @@ plugins {
     id("com.android.application")
 }
 
-val betaAdmin = providers.gradleProperty("betaAdmin").orNull == "true"
 
 android {
 
@@ -13,9 +12,8 @@ android {
         applicationId = "com.qralarm.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "1.8.4-beta03"
-        buildConfigField("boolean","ADMIN_PREVIEW",(betaAdmin && versionName!!.contains("-beta")).toString())
+        versionCode = 40
+        versionName = "1.8.4"
     }
 
     buildFeatures { buildConfig = true }

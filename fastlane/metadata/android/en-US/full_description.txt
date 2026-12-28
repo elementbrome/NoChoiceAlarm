@@ -1,18 +1,10 @@
-Start your morning with a challenge or simply swipe to dismiss your alarm. Combine up to three challenges in one alarm.
+Taking a day off? Skip the next ring without changing your weekly schedule. Pause a whole category when you go on vacation.
 
-- Scan a QR code, solve a math problem, trace a shape, repeat a sequence or find a brighter spot
-- Set reminders from 1 to 60 minutes, repeat your challenges or swipe, and cancel from the notification
-- Track your streak and earn color palettes with one point per day without reminders
-- Choose a vibration pattern and check permissions in Settings
-- One shared QR code for all alarms, or an individual QR code per alarm
-- Save the QR code to your gallery or print it on an A4 page
-- Works on top of the lock screen without ever unlocking your phone
-- Built-in flash button in the scanner for scanning in the dark
-- Gradual volume, optional vibration, snooze and test mode
-- Duplicate alarms in one tap
-- Interface in English and French
+Swipe to dismiss, or combine up to three challenges. Scan a QR code in the kitchen, solve a sum or pick the color of the ink. Build your own sequence from nine challenges, including the experimental Face Challenge.
 
-Privacy:
-- No Internet permission: the app never sends any data
-- No ads, no trackers
-- All data stays on your phone
+• See the next alarm at a glance and undo a skip from its card.
+• Set a reminder for 1–60 minutes and confirm you’re awake before it rings.
+• Customize gradual volume, vibration patterns and lo-fi sounds.
+• Earn palettes, clock styles and ringtones by waking up without reminders.
+
+Works offline with no ads or trackers. Camera images are processed on your phone. Available in English and French.

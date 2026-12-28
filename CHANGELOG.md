@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.4](https://github.com/elementbrome/NoChoiceAlarm/releases/tag/v1.8.4) (versionCode 40)
+
+Ignore une seule sonnerie, annule ce choix ou mets une catégorie en pause.
+La prochaine alarme est visible en haut de la liste et les copies sont mises en évidence.
+Trois nouveaux morceaux lo-fi, dont Misty Mountain Sunrise au niveau 21.
+Les sons verrouillés sont classés par niveau. Face Challenge suit mieux les petites rotations.
+Le changement de palette ne doit plus interrompre la navigation.
+
 ## [1.8.3](https://github.com/elementbrome/NoChoiceAlarm/releases/tag/v1.8.3) (versionCode 36)
 
 Choisis la vérification avant les alarmes et rappels ou uniquement avant les rappels.

@@ -1,18 +1,10 @@
-Choisissez un réveil classique à arrêter par glissement ou combinez jusqu’à trois défis dans la même alarme.
+Un jour de congé ? Ignore la prochaine sonnerie sans changer ta semaine. Pour les vacances, mets toute une catégorie en pause.
 
-- Scannez un QR code, résolvez un calcul, tracez une forme, reproduisez une séquence ou trouvez un endroit éclairé
-- Réglez les rappels de 1 à 60 minutes, répétez les défis ou glissez pour arrêter le rappel, et annulez-le depuis la notification
-- Suivez votre série et débloquez des palettes en gagnant un point par jour sans rappel
-- Choisissez un rythme de vibration et consultez les autorisations dans les paramètres
-- QR code commun à toutes les alarmes ou QR individuel par alarme
-- Enregistrement du QR dans la galerie ou impression sur une page A4
-- Fonctionne au-dessus de l'écran verrouillé, sans jamais déverrouiller ton téléphone
-- Flash intégré au scanner pour scanner dans l'obscurité
-- Volume progressif, vibration optionnelle, rappel (snooze) et mode test
-- Duplication d'alarmes en un geste
-- Interface en français et en anglais
+Choisis un simple glissement ou enchaîne jusqu’à trois défis. Scanne un QR code dans la cuisine, résous un calcul ou retrouve la couleur de l’encre. Compose ta séquence parmi neuf défis, dont Face Challenge en version expérimentale.
 
-Respect de la vie privée :
-- Aucune permission Internet : l'application n'envoie aucune donnée
-- Aucune publicité, aucun traceur
-- Toutes les données restent sur ton téléphone
+• Consulte la prochaine alarme et annule une sonnerie ignorée depuis sa carte.
+• Programme un rappel de 1 à 60 minutes et confirme ton réveil avant qu’il sonne.
+• Personnalise le volume progressif, les vibrations et les sons lo-fi.
+• Gagne des palettes, des styles d’horloge et des sonneries en te levant sans rappel.
+
+Fonctionne hors ligne, sans publicité ni pisteurs. La caméra traite les images sur ton téléphone. Interface en français et en anglais.

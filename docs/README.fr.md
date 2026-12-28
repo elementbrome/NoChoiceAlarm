@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/header.svg" width="100%" alt="NoChoice Alarm">
+  <img src="../fastlane/metadata/android/fr-FR/images/featureGraphic.png" width="720" alt="NoChoice Alarm">
 </p>
 
 <h1 align="center">Et si le bouton « Arrêter » était dans ta cuisine ?</h1>
@@ -20,6 +20,12 @@
 </p>
 
 <p align="center"><strong>Hors ligne · Sans publicité · Sans traceurs</strong></p>
+
+## Un mardi de congé ? Garde le réveil du mercredi.
+
+Dans la **1.8.4**, touche l’interrupteur d’une alarme répétitive et choisis d’ignorer la prochaine sonnerie. Tu peux annuler depuis la carte. Pour les vacances, mets toute une catégorie en pause. À ton retour, seules les alarmes qui étaient actives reprennent.
+
+La prochaine alarme reste visible en haut de la liste. Pour un réveil en douceur, essaie **Warm Constellations** ou **Blinds and Headlights**. **Misty Mountain Sunrise** se débloque au niveau 21.
 
 ## Une alarme, jusqu’à trois défis
 

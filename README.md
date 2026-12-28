@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/header.svg" width="100%" alt="NoChoice Alarm">
+  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" width="720" alt="NoChoice Alarm">
 </p>
 
 <h1 align="center">Put the off switch in your kitchen.</h1>
@@ -20,6 +20,12 @@
 </p>
 
 <p align="center"><strong>Works offline · No ads · No trackers</strong></p>
+
+## Take Tuesday off. Keep Wednesday’s alarm.
+
+In **1.8.4**, tap a repeating alarm’s switch to skip just the next ring. Changed your mind? Tap **Undo** on the card. Heading on vacation? Pause a whole category and bring back only the alarms that were on.
+
+See what rings next at the top of the list. Try **Warm Constellations** or **Blinds and Headlights** for a quieter start, and unlock **Misty Mountain Sunrise** at level 21.
 
 ## One alarm, up to three challenges
 

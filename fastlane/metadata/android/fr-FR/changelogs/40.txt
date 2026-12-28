@@ -1,0 +1,1 @@
+Ignore une sonnerie, mets une catégorie en pause et consulte la prochaine alarme. Trois nouveaux sons lo-fi, dont un au niveau 21. Suivi des rotations amélioré pour Face Challenge et correction du changement de palette.
