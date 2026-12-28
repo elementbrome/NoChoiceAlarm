@@ -5,8 +5,9 @@ import android.media.FaceDetector;
 
 // Process a reduced, upright luminance image. Only the current camera session owns this data.
 final class Tracker {
+    static final float[] SKIP_FRAME=new float[1];
     private final int width,height,rotation,w,h;
-    private final int[] pixels;
+    private final int[] pixels,enhanced;
     private final Bitmap frame;
     private final FaceDetector detector;
     private final FaceDetector.Face[] faces=new FaceDetector.Face[2];
@@ -33,6 +34,9 @@ final class Tracker {
     private long seen,stableSince;
     private float lastRoll;
     private int darkFrames;
+    private float gain=1;
+    private float initialRoll;
+    private float previousX,previousY,previousDistance;
     private void resetBase(){frames=0;stableSince=0;lastRoll=0;}
 
     Tracker(int width,int height,int rotation){
@@ -40,10 +44,11 @@ final class Tracker {
         w=240;h=height*w/width;
         frame=Bitmap.createBitmap(w,h,Bitmap.Config.RGB_565);
         pixels=new int[w*h];
+        enhanced=new int[w*h];
         detector=new FaceDetector(w,h,2);
     }
     float[] analyze(byte[] input){
-        long luminance=0;
+        long luminance=0;int count=0;
         for(int j=0;j<h;j++)for(int i=0;i<w;i++){
             int x=i*width/w,y=j*height/h;
             int k=switch(rotation){
@@ -53,19 +58,36 @@ final class Tracker {
                 default->y*width+x;
             };
             int l=input[k]&255;
-            luminance+=l;
+            if(i>=w/4 && i<3*w/4 && j>=h/4 && j<3*h/4){
+                luminance+=l;
+                count++;
+            }
             pixels[j*w+i]=0xff000000|l*65793;
         }
-        darkFrames=luminance<34L*w*h?darkFrames+1:0;
-        if(darkFrames>=4){resetBase();return new float[0];}
-        frame.setPixels(pixels,0,w,0,0,w,h);
+        // Meter the guide area, not the dark background. Only brighten the
+        // detector bitmap, leaving the contrast measurements on raw luminance.
+        float mean=luminance/(float)Math.max(1,count);
+        darkFrames=mean<25?darkFrames+1:0;
+        float target=Math.min(2.4f,Math.max(1,95/Math.max(1,mean)));
+        gain+=.35f*(target-gain);
+        if(gain>1.05f){
+            for(int i=0;i<pixels.length;i++){
+                int v=Math.min(255,Math.round((pixels[i]&255)*gain));
+                enhanced[i]=0xff000000|v*65793;
+            }
+        }
+        frame.setPixels(gain>1.05f?enhanced:pixels,0,w,0,0,w,h);
         long now=android.os.SystemClock.elapsedRealtime();
         int n=detector.findFaces(frame,faces);
+        if(n==0 && darkFrames>=4){resetBase();return new float[0];}
         if(n==1){
             if(now-seen>650)resetBase();
             seen=now;
             faces[0].getMidPoint(mid);
             distance=faces[0].eyesDistance();
+            if(frames>0 && (Math.abs(distance-previousDistance)>.35f*previousDistance
+                    || Math.hypot(mid.x-previousX,mid.y-previousY)>.55f*previousDistance))resetBase();
+            previousX=mid.x;previousY=mid.y;previousDistance=distance;
             roll=faces[0].pose(FaceDetector.Face.EULER_Z);
             if(roll==0 && distance>12){
                 // Some platform detectors only report eye separation. Estimate the
@@ -81,13 +103,19 @@ final class Tracker {
                 roll=best>12?estimated:0;
             }
             roll=lastRoll=frames==0?roll:.62f*roll+.38f*lastRoll;
-        }else if(n>1 || now-seen>360 || frames<5){
-            if(n>1 || now-seen>360)resetBase();
+        }else{
+            // Don't infer a wink or mouth movement from stale coordinates.
+            // Ignore a short dropout without discarding the user's reference.
+            if(n==0 && frames>0 && now-seen<=250)return SKIP_FRAME;
+            resetBase();
             return null;
         }
         if(distance<1)return null;
         float ratio=distance*2.35f/w, cx=mid.x/w,cy=(mid.y+.35f*distance)/h;
-        if(Expression.position(ratio,cx,cy,true)!=0)return new float[]{ratio,cx,cy,1,1,0,0,0};
+        if(Expression.position(ratio,cx,cy,true)!=0){
+            resetBase();
+            return new float[]{ratio,cx,cy,1,1,0,0,0};
+        }
         // Camera buffers are unmirrored: the user's left eye is on the right.
         float left=contrast(.5f,0,.2f,.15f),right=contrast(-.5f,0,.2f,.15f);
         float mouth=contrast(0,1.08f,.32f,.25f);
@@ -98,21 +126,22 @@ final class Tracker {
         }
         float center=moment/Math.max(1,mass);
         float bandL=eyeBand(.5f),bandR=eyeBand(-.5f);
-        if(stableSince==0 || frames<5 || now-stableSince<340){
-            if(n!=1 || Math.abs(roll)>13 || Expression.position(ratio,cx,cy,false)!=0){
+        if(stableSince==0 || frames<3 || now-stableSince<240){
+            if(Expression.position(ratio,cx,cy,false)!=0){
                 resetBase();
-                return null;
+                return new float[]{ratio,cx,cy,1,1,0,0,0};
             }
             if(stableSince==0)stableSince=now;
             float rate=1f/(++frames);
+            initialRoll+=(roll-initialRoll)*rate;
             baseBandL+=(bandL-baseBandL)*rate;baseBandR+=(bandR-baseBandR)*rate;
             baseL+=(left-baseL)*rate;baseR+=(right-baseR)*rate;
             baseM+=(mouth-baseM)*rate;baseX+=(center-baseX)*rate;
-            return new float[]{ratio,cx,cy};
+            return new float[]{ratio,cx,cy,Math.min(1f,(now-stableSince)/240f)};
         }
         return new float[]{ratio,cx,cy,Expression.openness(bandL,baseBandL,left/Math.max(2,baseL)),
             Expression.openness(bandR,baseBandR,right/Math.max(2,baseR)),
-            -roll,baseX-center,(mouth-baseM)/Math.max(40,baseM*2)};
+            initialRoll-roll,baseX-center,(mouth-baseM)/Math.max(40,baseM*2)};
     }
     private float contrast(float x,float y,float rx,float ry){
         double rad=Math.toRadians(roll);

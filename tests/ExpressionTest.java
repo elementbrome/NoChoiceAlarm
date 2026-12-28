@@ -40,6 +40,34 @@ public class ExpressionTest {
                         t==0?-.11f:t==1?.11f:0,t==6?.1f:0);
             assert hit:t;
         }
+        // A tilted phone, uneven eye contrast and exposure shift used to
+        // prevent the neutral step from ever completing.
+        for(int t=0;t<7;t++){
+            Expression e=new Expression();
+            for(int i=0;i<15;i++){
+                assert !e.sample(t,i*80,.60f,.92f,13+i%2,.11f,.12f);
+            }
+            assert e.ready();
+            boolean hit=false;
+            for(int i=15;i<22 && !hit;i++){
+                hit=e.sample(t,i*80,t==4?.32f:.60f,t==5?.45f:.92f,
+                    13+(t==2?-16:t==3?16:0),.11f+(t==0?-.14f:t==1?.14f:0),
+                    .12f+(t==6?.12f:0));
+            }
+            assert hit:t;
+        }
+        Expression dim=new Expression();
+        for(int i=0;i<20;i++)assert !dim.sample(4,i*80,.12f,.9f,0,0,0);
+        assert dim.ready();
+        Expression noise=new Expression();
+        for(int i=0;i<12;i++)assert !noise.sample(2,i*80,1,1,i%2==0?-16:16,0,0);
+        assert !noise.ready();
+        for(int i=12;i<20;i++)assert !noise.sample(2,i*80,1,1,0,0,0);
+        assert noise.ready();
+        assert !noise.sample(2,1600,1,1,-14,0,0);
+        assert !noise.sample(2,1850,1,1,-14,0,0);
+        assert !noise.sample(2,2800,1,1,-14,0,0);
+        assert !noise.ready();
         System.out.println("PASS: neutral pose, seven actions and unique 2/3/5 sequences");
     }
 }

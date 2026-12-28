@@ -935,9 +935,11 @@ public class EditAlarmActivity extends Activity {
         else if (soundUri != null && !soundUri.isEmpty()) currentIndex = builtInCount + 1;
 
         final int[] selectedIndex = {currentIndex};
+        SoundRows rows=new SoundRows(this,choices);
         Ui.dialogBuilder(this)
                 .setTitle(R.string.alarm_sound_title)
-                .setSingleChoiceItems(new SoundRows(this,choices), currentIndex, (d, which) -> {
+                .setSingleChoiceItems(rows, rows.rowOf(currentIndex), (d, row) -> {
+                    int which=rows.choice(row);
                     if(which>0 && which<=builtInCount && !BuiltInSounds.available(this,which-1))return;
                     if (which == builtInCount + 1) {
                         stopVolumePreview();

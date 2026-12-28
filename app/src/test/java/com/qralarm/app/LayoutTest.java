@@ -307,17 +307,32 @@ public class LayoutTest {
         c=Robolectric.buildActivity(Activity.class).setup().get();
         SoundRows rows=new SoundRows(c,soundLabels());
         for(int i=10;i<=12;i++){
-            assertEquals(i!=10,rows.isEnabled(i+1));
+            assertEquals(i!=10,rows.isEnabled(rows.rowOf(i+1)));
             int resource=c.getResources().getIdentifier(BuiltInSounds.ALL[i].rawName,"raw",c.getPackageName());
             assertNotEquals(0,resource);
         }
         LinearLayout sounds=new LinearLayout(c);
         sounds.setOrientation(LinearLayout.VERTICAL);
-        for(int i=7;i<=13;i++)sounds.addView(rows.getView(i,null,new ListView(c)),-1,-2);
+        int lastLevel=0;
+        for(int i=0;i<rows.getCount();i++){
+            int id=rows.choice(i);
+            assertEquals(i,rows.rowOf(id));
+            assertEquals(soundLabels()[id],rows.getItem(i));
+            if(rows.isEnabled(i))assertEquals(0,lastLevel);
+            else {
+                int level=BuiltInSounds.gate(id-1);
+                assertTrue(level>lastLevel);
+                lastLevel=level;
+            }
+            if(id>=7 && id<=13)sounds.addView(rows.getView(i,null,new ListView(c)),-1,-2);
+        }
+        assertEquals(21,lastLevel);
         draw(sounds,264,"sounds184");
         WakeStats.prefs(c).edit().putInt("days",1250).apply();
         assertEquals(13,BuiltInSounds.availableCount(c));
-        assertTrue(rows.isEnabled(11));
+        SoundRows unlocked=new SoundRows(c,soundLabels());
+        assertTrue(unlocked.isEnabled(unlocked.rowOf(11)));
+        assertEquals(11,unlocked.rowOf(11));
     }
 
     private String[] soundLabels(){

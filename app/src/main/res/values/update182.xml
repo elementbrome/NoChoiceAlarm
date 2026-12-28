@@ -23,7 +23,7 @@
     <string name="send_log">Share report</string>
     <string name="wipe_log">Clear log</string>
     <string name="wipe_q">Clear all log entries?</string>
-    <string name="neutral_face">Look straight ahead</string>
+    <string name="neutral_face">Look at the camera and hold still</string>
     <string name="wake_section">Wake-up</string>
     <string name="during_h">During challenges</string>
     <string name="all_checks">Alarms and reminders</string>
@@ -31,5 +31,5 @@
     <string name="only_help">Confirm 30 seconds before a reminder. The main alarm always rings first.</string>
     <string name="experimental">Experimental</string>
     <string name="face_calibrate">Experimental · Detection depends on lighting and camera quality. Switch to Stroop if needed. No images are saved.</string>
-    <string name="face_dim">Look straight ahead with both eyes open</string>
+    <string name="face_dim">Add a little light to your face</string>
 </resources>

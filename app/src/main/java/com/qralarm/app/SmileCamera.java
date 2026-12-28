@@ -148,7 +148,8 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
                         float[] result=current.analyze(grey);
                         host.runOnUiThread(()->{
                             if(camera!=source||tracker!=current)return;
-                            busy=false;evaluate(result);
+                            busy=false;
+                            if(result!=Tracker.SKIP_FRAME)evaluate(result);
                         });
                     }catch(RuntimeException | LinkageError e){
                         host.runOnUiThread(()->{if(camera==source)fail();});
@@ -178,9 +179,15 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
         if(!text.contentEquals(prompt.getText())) prompt.setText(text);
     }
     private void evaluate(float[] v){
-        if(v!=null && v.length<4){
+        if(v!=null && v.length==4){
+            check.reset();
+            guide.show(true,v[3]*.45f);
+            prompt.setText(R.string.neutral_face);
+            return;
+        }
+        if(v!=null && v.length==0){
             check.reset();guide.show(false,0);
-            prompt.setText(v.length==0?R.string.face_dim:R.string.face_calibrate);
+            prompt.setText(R.string.face_dim);
             return;
         }
         int pos=v==null?3:Expression.position(v[0],v[1],v[2],check.ready());
@@ -189,9 +196,11 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
             prompt.setText(pos==1?R.string.closer:pos==2?R.string.further:R.string.face_ready);
             return;
         }
-        if(check.ready())showTask();else prompt.setText(R.string.neutral_face);
         boolean hit=check.sample(tasks[step],android.os.SystemClock.elapsedRealtime(),v[3],v[4],v[5],v[6],v[7]);
-        guide.show(true,hit?1:check.progress());
+        if(!hit){
+            if(check.ready())showTask();else prompt.setText(R.string.neutral_face);
+        }
+        guide.show(true,hit?1:check.ready()?check.progress():(step==0?.45f+.55f*check.progress():check.progress()));
         if(hit) {
             celebrating=true;
             bar.setProgress((step+1)*1000/tasks.length,true);

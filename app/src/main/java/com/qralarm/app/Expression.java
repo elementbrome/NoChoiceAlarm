@@ -24,12 +24,22 @@ final class Expression {
         if(band<=0 || base<1.6f)return contrast;
         return Math.min(contrast,.82f*band/base+.18f*contrast);
     }
-    private long since=-1,last=-1;
+    private long since=-1,last=-1,lastMatch=-1;
+    private float originRoll,originYaw,originMouth,originLeft,originRight;
+    private int samples,matchedFrames;
+    private void anchor(float left,float right,float roll,float yaw,float mouth){
+        float weight=1f/++samples;
+        originLeft+=(left-originLeft)*weight;
+        originRight+=(right-originRight)*weight;
+        originRoll+=(roll-originRoll)*weight;
+        originYaw+=(yaw-originYaw)*weight;
+        originMouth+=(mouth-originMouth)*weight;
+    }
     private float progress;
     private boolean ready;
     float progress(){return progress;}
     boolean ready(){return ready;}
-    void reset(){since=last=-1;progress=0;ready=false;}
+    void reset(){since=last=lastMatch=-1;samples=matchedFrames=0;progress=0;ready=false;}
     static int position(float width,float x,float y,boolean moving){
         if(width<.28f)return 1;
         if(width>.97f)return 2;
@@ -38,23 +48,47 @@ final class Expression {
     boolean sample(int task,long now,float left,float right,float roll,float yaw,float mouth){
         if(last>=0&&now-last>700)reset();
         last=now;
-        boolean centered=Math.abs(roll)<10&&Math.abs(yaw)<.085f;
-        boolean neutral=centered&&left>.72f&&right>.72f&&mouth<.08f;
-        boolean matches=!ready?neutral:switch(task){
-            case TURN_L->yaw<-.105f && Math.abs(roll)<15;
-            case TURN_R->yaw>.105f && Math.abs(roll)<15;
+        // The camera has already located one centered face. Capture its resting
+        // pose, including natural asymmetry and changes in exposure between tasks.
+        if(!ready){
+            if(samples==0 || Math.abs(roll-originRoll)>8 || Math.abs(yaw-originYaw)>.075f){
+                samples=0;
+                since=now;
+            }
+            anchor(left,right,roll,yaw,mouth);
+            progress=Math.min(1,(now-since)/260f);
+            if(samples>=3 && progress>=1){
+                ready=true;
+                since=-1;
+                progress=0;
+            }
+            return false;
+        }
+        roll-=originRoll;
+        yaw-=originYaw;
+        mouth-=originMouth;
+        left=originLeft<.25f?1:left/originLeft;
+        right=originRight<.25f?1:right/originRight;
+        boolean matches=switch(task){
+            case TURN_L->yaw<-.09f && Math.abs(roll)<15;
+            case TURN_R->yaw>.09f && Math.abs(roll)<15;
             case TILT_L->roll< -11;
             case TILT_R->roll>11;
             case LEFT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && left<.84f && right>.80f && right-left>.16f;
             case RIGHT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && right<.84f && left>.80f && left-right>.16f;
-            default->centered && mouth>.095f;
+            default->Math.abs(roll)<14 && Math.abs(yaw)<.12f && mouth>.078f;
         };
-        if(!matches){since=-1;progress=0;return false;}
-        if(since<0)since=now;
+        if(!matches){
+            if(now-lastMatch>115){since=-1;progress=0;}
+            return false;
+        }
+        if(lastMatch>=0 && now-lastMatch>420)since=-1;
+        lastMatch=now;
+        if(since<0){since=now;matchedFrames=0;}
+        matchedFrames++;
         float hold=task==LEFT||task==RIGHT?140f:210f;
-        progress=Math.min(1,(now-since)/(ready?hold:280f));
-        if(progress<1)return false;
-        if(!ready){ready=true;since=-1;progress=0;return false;}
+        progress=Math.min(1,(now-since)/hold);
+        if(progress<1 || matchedFrames<3)return false;
         reset();return true;
     }
 }

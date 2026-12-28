@@ -5,9 +5,25 @@ import android.view.*;
 import android.widget.*;
 
 final class SoundRows extends ArrayAdapter<String> {
-    SoundRows(Context c,String[] values){super(c,android.R.layout.simple_list_item_single_choice,values);}
+    // Positions change with progression. Keep catalog IDs stable for saved alarms.
+    private final java.util.List<Integer> order=new java.util.ArrayList<>();
+    SoundRows(Context c,String[] values){
+        super(c,android.R.layout.simple_list_item_single_choice,values);
+        order.add(0);
+        java.util.List<Integer> locked=new java.util.ArrayList<>();
+        for(int id=1;id<values.length-1;id++){
+            (BuiltInSounds.available(c,id-1)?order:locked).add(id);
+        }
+        order.add(values.length-1);
+        locked.sort(java.util.Comparator.comparingInt(id->BuiltInSounds.gate(id-1)));
+        order.addAll(locked);
+    }
+    int choice(int row){return order.get(row);}
+    int rowOf(int id){return order.indexOf(id);}
+    @Override public String getItem(int row){return super.getItem(choice(row));}
     @Override public boolean areAllItemsEnabled(){return false;}
     @Override public boolean isEnabled(int pos){
+        pos=choice(pos);
         return pos==0 || pos==getCount()-1 || BuiltInSounds.available(getContext(),pos-1);
     }
     @Override public View getView(int pos,View recycled,ViewGroup parent){
@@ -15,6 +31,7 @@ final class SoundRows extends ArrayAdapter<String> {
         CheckedTextView row=(CheckedTextView)super.getView(pos,recycled,parent);
         boolean open=isEnabled(pos);
         String title=getItem(pos);
+        pos=choice(pos);
         String detail=pos>=7 && pos<getCount()-1?"Lo-Fi edition":"";
         if(!open)detail+="   ·   🔒 "+c.getString(R.string.stats_level,BuiltInSounds.gate(pos-1));
         android.text.SpannableString label=new android.text.SpannableString(title+(detail.isEmpty()?"":"\n"+detail));
