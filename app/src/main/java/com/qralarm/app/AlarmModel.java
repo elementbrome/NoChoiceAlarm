@@ -73,6 +73,8 @@ public class AlarmModel {
         if (!snoozeSameMode) wakeModeMask = 0;
     }
     public boolean enabled = true;
+    long skipDay = -1; // local epoch day: follows the alarm across time zones
+    boolean pausedByGroup;
 
     public int wakeModeMask = 0;
     public String mathDifficulty = MATH_EASY;
@@ -100,6 +102,8 @@ public class AlarmModel {
         o.put("snoozeSameMode", snoozeSameMode);
         o.put("vibrationPattern", vibrationPattern);
         o.put("enabled", enabled);
+        o.put("skipDay",skipDay);
+        o.put("pausedByGroup",pausedByGroup);
         o.put("wakeModeMask", wakeModeMask);
         o.put("mathDifficulty", mathDifficulty == null ? MATH_EASY : mathDifficulty);
         for (int i=0;i<levels.length;i++) o.put("level_" + (ROTATION << i), levels[i]);
@@ -116,10 +120,10 @@ public class AlarmModel {
     public static AlarmModel fromJson(JSONObject o) {
         AlarmModel a = new AlarmModel();
         a.id = o.optLong("id", System.currentTimeMillis());
-        a.hour = o.optInt("hour", 7);
-        a.minute = o.optInt("minute", 0);
+        a.hour = clamp(o.optInt("hour", 7),0,23);
+        a.minute = clamp(o.optInt("minute", 0),0,59);
         a.label = o.optString("label", "");
-        a.repeatMask = o.optInt("repeatMask", 0);
+        a.repeatMask = o.optInt("repeatMask", 0) & 127;
         a.soundUri = o.optString("soundUri", "");
         a.soundUri=a.soundUri.replace("/raw/alarm_breakers","/raw/bells_before_sunrise_lofi")
                 .replace("/raw/alarm_ratchet","/raw/bells_before_sunrise_lofi");
@@ -128,6 +132,8 @@ public class AlarmModel {
         a.snoozeSameMode = o.optBoolean("snoozeSameMode", true);
         a.vibrationPattern = clamp(o.optInt("vibrationPattern", 0), 0, 3);
         a.enabled = o.optBoolean("enabled", true);
+        a.skipDay=o.optLong("skipDay",-1);
+        a.pausedByGroup=o.optBoolean("pausedByGroup",false);
         a.wakeModeMask = o.optInt("wakeModeMask", MODE_QR) & ALL_MODES;
         a.mathDifficulty = o.optString("mathDifficulty", MATH_EASY);
         for (int i=0;i<a.levels.length;i++) a.levels[i] = clamp(o.optInt("level_" + (ROTATION << i), 0), 0, 2);

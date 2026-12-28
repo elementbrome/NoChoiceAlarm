@@ -50,6 +50,23 @@ public final class AlarmStore {
         write(c, list);
     }
 
+    static synchronized void toggleGroup(Context c, java.util.Set<Long> ids, boolean on) {
+        List<AlarmModel> all=all(c);
+        boolean restore=false;
+        for(AlarmModel a:all) if(ids.contains(a.id) && a.pausedByGroup) restore=true;
+        List<AlarmModel> changed=new ArrayList<>();
+        for(AlarmModel a:all){
+            if(!ids.contains(a.id)) continue;
+            if(!on) AlarmScheduler.cancelSnooze(c,a.id);
+            if(on==a.enabled || (on && restore && !a.pausedByGroup)) continue;
+            a.pausedByGroup=!on;
+            a.enabled=on;
+            changed.add(a);
+        }
+        write(c,all);
+        for(AlarmModel a:changed) AlarmScheduler.schedule(c,a);
+    }
+
     private static void write(Context c, List<AlarmModel> list) {
         JSONArray arr = new JSONArray();
         for (AlarmModel a : list) {

@@ -31,28 +31,28 @@ final class Expression {
     boolean ready(){return ready;}
     void reset(){since=last=-1;progress=0;ready=false;}
     static int position(float width,float x,float y,boolean moving){
-        if(width<.32f)return 1;
-        if(width>.91f)return 2;
-        return Math.abs(x-.5f)>(moving?.26f:.16f)||Math.abs(y-.5f)>.22f?3:0;
+        if(width<.28f)return 1;
+        if(width>.97f)return 2;
+        return Math.abs(x-.5f)>(moving?.28f:.20f)||Math.abs(y-.5f)>.25f?3:0;
     }
     boolean sample(int task,long now,float left,float right,float roll,float yaw,float mouth){
         if(last>=0&&now-last>700)reset();
         last=now;
-        boolean centered=Math.abs(roll)<9&&Math.abs(yaw)<.09f;
+        boolean centered=Math.abs(roll)<10&&Math.abs(yaw)<.085f;
         boolean neutral=centered&&left>.72f&&right>.72f&&mouth<.08f;
         boolean matches=!ready?neutral:switch(task){
-            case TURN_L->yaw<-.13f && Math.abs(roll)<15;
-            case TURN_R->yaw>.13f && Math.abs(roll)<15;
-            case TILT_L->roll< -13;
-            case TILT_R->roll>13;
-            case LEFT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && left<.79f && right>.79f && right-left>.21f;
-            case RIGHT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && right<.79f && left>.79f && left-right>.21f;
-            default->centered && mouth>.11f;
+            case TURN_L->yaw<-.105f && Math.abs(roll)<15;
+            case TURN_R->yaw>.105f && Math.abs(roll)<15;
+            case TILT_L->roll< -11;
+            case TILT_R->roll>11;
+            case LEFT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && left<.84f && right>.80f && right-left>.16f;
+            case RIGHT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && right<.84f && left>.80f && left-right>.16f;
+            default->centered && mouth>.095f;
         };
         if(!matches){since=-1;progress=0;return false;}
         if(since<0)since=now;
-        float hold=task==LEFT||task==RIGHT?165f:240f;
-        progress=Math.min(1,(now-since)/(ready?hold:350f));
+        float hold=task==LEFT||task==RIGHT?140f:210f;
+        progress=Math.min(1,(now-since)/(ready?hold:280f));
         if(progress<1)return false;
         if(!ready){ready=true;since=-1;progress=0;return false;}
         reset();return true;

@@ -56,7 +56,7 @@ final class Tracker {
             luminance+=l;
             pixels[j*w+i]=0xff000000|l*65793;
         }
-        darkFrames=luminance<43L*w*h?darkFrames+1:0;
+        darkFrames=luminance<34L*w*h?darkFrames+1:0;
         if(darkFrames>=4){resetBase();return new float[0];}
         frame.setPixels(pixels,0,w,0,0,w,h);
         long now=android.os.SystemClock.elapsedRealtime();
@@ -98,8 +98,8 @@ final class Tracker {
         }
         float center=moment/Math.max(1,mass);
         float bandL=eyeBand(.5f),bandR=eyeBand(-.5f);
-        if(stableSince==0 || frames<5 || now-stableSince<450){
-            if(n!=1 || Math.abs(roll)>10 || Expression.position(ratio,cx,cy,false)!=0){
+        if(stableSince==0 || frames<5 || now-stableSince<340){
+            if(n!=1 || Math.abs(roll)>13 || Expression.position(ratio,cx,cy,false)!=0){
                 resetBase();
                 return null;
             }

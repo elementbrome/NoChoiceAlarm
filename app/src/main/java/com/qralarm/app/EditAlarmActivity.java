@@ -921,7 +921,7 @@ public class EditAlarmActivity extends Activity {
 
     private void chooseSound() {
         stopVolumePreview();
-        int builtInCount = BuiltInSounds.availableCount(this);
+        int builtInCount = BuiltInSounds.ALL.length;
         String[] choices = new String[builtInCount + 2];
         choices[0] = getString(R.string.default_phone_alarm);
         for (int i = 0; i < builtInCount; i++) {
@@ -937,7 +937,8 @@ public class EditAlarmActivity extends Activity {
         final int[] selectedIndex = {currentIndex};
         Ui.dialogBuilder(this)
                 .setTitle(R.string.alarm_sound_title)
-                .setSingleChoiceItems(choices, currentIndex, (d, which) -> {
+                .setSingleChoiceItems(new SoundRows(this,choices), currentIndex, (d, which) -> {
+                    if(which>0 && which<=builtInCount && !BuiltInSounds.available(this,which-1))return;
                     if (which == builtInCount + 1) {
                         stopVolumePreview();
                         d.dismiss();
@@ -1243,6 +1244,10 @@ public class EditAlarmActivity extends Activity {
         }
         collectForm(true);
         AlarmModel previous = AlarmStore.get(this, alarm.id);
+        alarm.pausedByGroup=false;
+        if(previous==null || previous.hour!=alarm.hour || previous.minute!=alarm.minute
+                || previous.repeatMask!=alarm.repeatMask) alarm.skipDay=-1;
+        else alarm.skipDay=previous.skipDay;
         if (previous != null && (previous.snoozeMinutes != alarm.snoozeMinutes || previous.checkSeconds!=alarm.checkSeconds))
             AlarmScheduler.cancelSnooze(this, alarm.id);
         AlarmStore.save(this,alarm);

@@ -8,12 +8,12 @@ import android.widget.*;
 
 final class Unlocks {
     static final String[] KEYS={null,"effects","banner",null,"palette","clock"};
-    static final int[][] LEVELS={{},{0,2,8,14},{0,4,12,19},{0,5,11,16},
+    static final int[][] LEVELS={{},{0,2,8,14},{0,4,12,19},{0,5,11,16,21},
             WakeRules.PALETTE_LEVEL,WakeRules.CLOCK_LEVEL};
     private static final int[][] BONUS={{},{-1,5,6,1},{-1,7,8,3},{-1,0,4,2}};
     static int selected(Context c,int type) {
         if(KEYS[type]==null) return 0;
-        int id=WakeStats.prefs(c).getInt(KEYS[type],0);
+        int id=WakeStats.prefs(c).getInt(WakeStats.key(c,KEYS[type]),0);
         return id>0 && id<LEVELS[type].length && LEVELS[type][id]<=WakeRules.level(WakeStats.visibleDays(c))?id:0;
     }
     static String name(Context c,int type,int id) {
@@ -24,8 +24,7 @@ final class Unlocks {
     }
     static void toggle(Context c,int type,int id) {
         if(KEYS[type]==null || LEVELS[type][id]>WakeRules.level(WakeStats.visibleDays(c))) return;
-        WakeStats.prefs(c).edit().putInt(KEYS[type],selected(c,type)==id?0:id).apply();
-        if(type==4)PaletteIcon.sync(c);
+        WakeStats.prefs(c).edit().putInt(WakeStats.key(c,KEYS[type]),selected(c,type)==id?0:id).apply();
     }
     static void animate(View v,int type) {
         int id=selected(v.getContext(),type);

@@ -1,0 +1,14 @@
+<resources>
+    <string name="misty184">Misty Mountain Sunrise</string>
+    <string name="warm184">Warm Constellations</string>
+    <string name="blinds184">Blinds and Headlights</string>
+    <string name="skip_undo184">Sonnerie ignorée · %1$s   ↶ Annuler</string>
+    <string name="skip_title184">Alarme récurrente</string>
+    <string name="skip_once184">Ignorer cette sonnerie</string>
+    <string name="skip_all184">Désactiver complètement</string>
+    <string name="edit_copy184">Modifier</string>
+    <string name="next_reminder184">Rappel · %1$s</string>
+    <string name="upcoming184">Prochaine alarme · %1$s</string>
+    <string name="days184">%1$d j</string>
+    <string name="in184">dans %1$s</string>
+</resources>

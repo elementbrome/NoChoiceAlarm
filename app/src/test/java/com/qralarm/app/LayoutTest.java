@@ -39,9 +39,9 @@ public class LayoutTest {
         WakeStats.prefs(c).edit().putInt("days",0).apply();
         Unlocks.toggle(c,3,1);
         assertEquals(0,Unlocks.selected(c,3));
-        assertEquals(7,BuiltInSounds.availableCount(c));
+        assertEquals(9,BuiltInSounds.availableCount(c));
         WakeStats.prefs(c).edit().putInt("days",1000).apply();
-        assertEquals(10,BuiltInSounds.availableCount(c));
+        assertEquals(12,BuiltInSounds.availableCount(c));
         for(int type:new int[]{1,2,4,5}) {
             Unlocks.toggle(c,type,1);
             assertEquals(1,Unlocks.selected(c,type));
@@ -70,9 +70,9 @@ public class LayoutTest {
             }
             draw(options,260,"picker-"+t);
         }
-        for(int level=0;level<=20;level++) {
+        for(int level=0;level<=WakeRules.MAX_LEVEL;level++) {
             WakeStats.prefs(c).edit().putInt("days",WakeRules.GOALS[level]).apply();
-            assertEquals(7+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0),BuiltInSounds.availableCount(c));
+            assertEquals(9+(level>=5?1:0)+(level>=11?1:0)+(level>=16?1:0)+(level>=21?1:0),BuiltInSounds.availableCount(c));
             assertNotNull(WakeStats.prize(c,level));
         }
     }
@@ -208,6 +208,141 @@ public class LayoutTest {
         assertEquals(1,WakeStats.achievements(prefs)[16]);
         prefs.edit().putInt("title",16).apply();
         assertEquals(16,WakeStats.title(c));
+    }
+
+    @Test public void scheduleAcrossZonesAndDst(){
+        java.util.TimeZone original=java.util.TimeZone.getDefault();
+        try{
+            for(String name:new String[]{"Europe/Zurich","America/New_York","Asia/Kathmandu"}){
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(name));
+                java.time.ZoneId zone=java.time.ZoneId.systemDefault();
+                for(String date:new String[]{"2027-03-07","2027-03-21","2027-10-24","2027-10-31"}){
+                    java.time.LocalDate today=java.time.LocalDate.parse(date);
+                    long after=today.atTime(10,0).atZone(zone).toInstant().toEpochMilli();
+                    AlarmModel a=new AlarmModel();
+                    a.hour=2;a.minute=30;a.repeatMask=64;
+                    long first=AlarmScheduler.nextTrigger(a,after);
+                    assertEquals(today.plusDays(7).toEpochDay(),AlarmScheduler.day(first));
+                    a.skipDay=AlarmScheduler.day(first);
+                    assertEquals(first,AlarmScheduler.skippedAt(a,after));
+                    assertEquals(today.plusDays(14).toEpochDay(),AlarmScheduler.day(AlarmScheduler.nextTrigger(a,after)));
+                    assertEquals(0,AlarmScheduler.skippedAt(a,first));
+                    a.skipDay=-1;
+                    assertEquals(first,AlarmScheduler.nextTrigger(a,after));
+                }
+            }
+        }finally{java.util.TimeZone.setDefault(original);}
+    }
+
+    @Test public void skipGroupAndRestore() throws Exception{
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        AlarmModel old=AlarmModel.fromJson(new org.json.JSONObject("{\"id\":41,\"enabled\":false}"));
+        assertFalse(old.pausedByGroup);
+        assertEquals(-1,old.skipDay);
+        AlarmStore.save(c,old);
+        AlarmModel a=new AlarmModel();
+        a.id=42;a.repeatMask=127;a.hour=8;a.snoozeMinutes=5;
+        Checks.change(c,true);
+        long first=AlarmScheduler.nextTrigger(a,System.currentTimeMillis());
+        a.skipDay=AlarmScheduler.day(first);
+        AlarmStore.save(c,a);
+        AlarmScheduler.schedule(c,a);
+        AlarmScheduler.scheduleSnooze(c,a);
+        long actual=Checks.regular(c,a.id);
+        assertTrue(actual>first);
+        assertTrue(AlarmScheduler.due(c,a.id)>0);
+        AlarmScheduler.rescheduleAll(c);
+        assertEquals(actual,Checks.regular(c,a.id));
+        new AlarmReceiver().receiveAt(c,new android.content.Intent().putExtra(AlarmScheduler.EXTRA_ALARM_ID,a.id)
+                .putExtra(AlarmScheduler.DUE,first),first);
+        assertEquals(actual,Checks.regular(c,a.id));
+        java.util.Set<Long> group=new java.util.HashSet<>(Arrays.asList(41L,42L));
+        AlarmStore.toggleGroup(c,group,false);
+        assertEquals(0,Checks.regular(c,42));
+        assertEquals(0,AlarmScheduler.due(c,42));
+        assertTrue(AlarmStore.get(c,42).pausedByGroup);
+        AlarmStore.toggleGroup(c,group,true);
+        assertEquals(actual,Checks.regular(c,42));
+        assertFalse(AlarmStore.get(c,41).enabled);
+        assertTrue(AlarmStore.get(c,42).enabled);
+        assertEquals(0,WakeStats.visibleDays(c));
+        AlarmListAdapter adapter=new AlarmListAdapter(c,null);
+        BatteryGuard.prefs(c).edit().putBoolean("grouping",true).apply();
+        adapter.setItems(AlarmStore.all(c));
+        assertEquals(2,adapter.getCount());
+        draw(adapter.getView(0,null,new ListView(c)),280,"group184");
+        draw(adapter.getView(1,null,new ListView(c)),280,"skip184");
+        a.skipDay=-1;
+        AlarmStore.save(c,a);
+        AlarmScheduler.schedule(c,a);
+        assertEquals(first,Checks.regular(c,42));
+    }
+
+    @Test public void duplicateIsVisibleAfterRestart(){
+        MainActivity home=Robolectric.buildActivity(MainActivity.class).setup().get();
+        AlarmModel a=new AlarmModel();
+        a.id=71;a.hour=7;a.repeatMask=127;
+        a.skipDay=AlarmScheduler.day(AlarmScheduler.nextTrigger(a,System.currentTimeMillis()));
+        AlarmStore.save(home,a);
+        AlarmModel b=new AlarmModel();
+        b.id=72;
+        AlarmStore.save(home,b);
+        home.duplicateAlarm(a);
+        AlarmListAdapter adapter=new AlarmListAdapter(home,null);
+        adapter.setItems(AlarmStore.all(home));
+        assertEquals(3,adapter.getCount());
+        AlarmModel copy=adapter.getItem(2);
+        assertNotEquals(a.id,copy.id);
+        assertFalse(copy.enabled);
+        assertEquals(-1,copy.skipDay);
+        assertEquals(127,copy.repeatMask);
+        copy.enabled=true;
+        AlarmStore.save(home,copy);
+        assertTrue(AlarmStore.get(home,copy.id).enabled);
+        AlarmStore.delete(home,copy.id);
+        assertEquals(2,AlarmStore.all(home).size());
+    }
+
+    @Test public void lofiCatalog() throws Exception{
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        SoundRows rows=new SoundRows(c,soundLabels());
+        for(int i=10;i<=12;i++){
+            assertEquals(i!=10,rows.isEnabled(i+1));
+            int resource=c.getResources().getIdentifier(BuiltInSounds.ALL[i].rawName,"raw",c.getPackageName());
+            assertNotEquals(0,resource);
+        }
+        LinearLayout sounds=new LinearLayout(c);
+        sounds.setOrientation(LinearLayout.VERTICAL);
+        for(int i=7;i<=13;i++)sounds.addView(rows.getView(i,null,new ListView(c)),-1,-2);
+        draw(sounds,264,"sounds184");
+        WakeStats.prefs(c).edit().putInt("days",1250).apply();
+        assertEquals(13,BuiltInSounds.availableCount(c));
+        assertTrue(rows.isEnabled(11));
+    }
+
+    private String[] soundLabels(){
+        String[] labels=new String[BuiltInSounds.ALL.length+2];
+        for(int i=0;i<BuiltInSounds.ALL.length;i++)labels[i+1]=c.getString(BuiltInSounds.ALL[i].nameResId);
+        return labels;
+    }
+
+    @Test public void adminIsolation(){
+        c=Robolectric.buildActivity(Activity.class).setup().get();
+        android.content.SharedPreferences prefs=WakeStats.prefs(c);
+        prefs.edit().putInt("days",5).putInt("palette",1).putBoolean("admin184",true).apply();
+        assertEquals(BuildConfig.ADMIN_PREVIEW,WakeStats.preview(c));
+        if(BuildConfig.ADMIN_PREVIEW){
+            assertEquals(WakeRules.MAX_LEVEL,WakeRules.level(WakeStats.visibleDays(c)));
+            Unlocks.toggle(c,4,12);
+            Unlocks.toggle(c,2,3);
+            assertEquals(12,WakeStats.palette(c));
+            assertEquals(3,Unlocks.selected(c,2));
+            WakeStats.verified(c);
+        }
+        prefs.edit().putBoolean("admin184",false).apply();
+        assertEquals(5,WakeStats.visibleDays(c));
+        assertEquals(1,WakeStats.palette(c));
+        assertEquals(0,Unlocks.selected(c,2));
     }
 
     @Test public void earlyCheck(){

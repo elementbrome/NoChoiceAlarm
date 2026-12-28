@@ -30,11 +30,22 @@ public final class BuiltInSounds {
             new Entry("paper_lantern_rain_lofi", R.string.lofi1),
             new Entry("moon_through_bamboo_lofi", R.string.lofi2),
             new Entry("embers_after_midnight_lofi", R.string.lofi3),
+            new Entry("misty_mountain_sunrise_lofi", R.string.misty184),
+            new Entry("warm_constellations_lofi", R.string.warm184),
+            new Entry("blinds_and_headlights_lofi", R.string.blinds184),
     };
+
+    static int gate(int index){
+        int slot=index-6;
+        return slot>=0 && slot<Unlocks.LEVELS[3].length ? Unlocks.LEVELS[3][slot] : 0;
+    }
+    static boolean available(Context c,int index){
+        return gate(index)<=WakeRules.level(WakeStats.visibleDays(c));
+    }
 
     static int availableCount(Context c) {
         int level=WakeRules.level(WakeStats.visibleDays(c));
-        int count=6;
+        int count=ALL.length-Unlocks.LEVELS[3].length;
         for(int gate:Unlocks.LEVELS[3]) if(level>=gate) count++;
         return count;
     }

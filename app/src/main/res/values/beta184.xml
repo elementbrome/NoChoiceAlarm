@@ -1,0 +1,14 @@
+<resources>
+    <string name="misty184">Misty Mountain Sunrise</string>
+    <string name="warm184">Warm Constellations</string>
+    <string name="blinds184">Blinds and Headlights</string>
+    <string name="skip_undo184">Skipped · %1$s   ↶ Undo</string>
+    <string name="skip_title184">Repeating alarm</string>
+    <string name="skip_once184">Skip this occurrence</string>
+    <string name="skip_all184">Turn off completely</string>
+    <string name="edit_copy184">Edit</string>
+    <string name="next_reminder184">Reminder · %1$s</string>
+    <string name="upcoming184">Next alarm · %1$s</string>
+    <string name="days184">%1$d d</string>
+    <string name="in184">in %1$s</string>
+</resources>

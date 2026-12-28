@@ -26,14 +26,15 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final int REQ_PERMS = 300;
     private AlarmListAdapter adapter;
-    private TextView permissionWarning;
+    private TextView permissionWarning,upcoming;
+    private LinearLayout copyNotice;
+    private ListView list;
     private int currentPalette, currentTitle, currentTap;
     private boolean currentDarkTheme;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         currentPalette = WakeStats.palette(this);
-        PaletteIcon.sync(this);
         currentDarkTheme = Ui.isDark(this);
         buildUi();
     }
@@ -103,6 +104,10 @@ public class MainActivity extends Activity {
         header.addView(settingsBtn,sp);
 
         content.addView(header, new LinearLayout.LayoutParams(-1, -2));
+        upcoming=Ui.text(this,"",14,Ui.activeRepeatText(this),true);
+        upcoming.setPadding(Ui.dp(this,22),0,Ui.dp(this,16),Ui.dp(this,14));
+        upcoming.setVisibility(View.GONE);
+        content.addView(upcoming,-1,-2);
         View separator = new View(this);
         separator.setBackgroundColor(Ui.stroke(this));
         content.addView(separator, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1)));
@@ -119,7 +124,7 @@ public class MainActivity extends Activity {
         warnP.leftMargin=Ui.dp(this,16); warnP.rightMargin=Ui.dp(this,16); warnP.topMargin=Ui.dp(this,14);
         content.addView(permissionWarning,warnP);
 
-        ListView list = new ListView(this);
+        list = new ListView(this);
         list.setDivider(null);
         list.setSelector(android.R.color.transparent);
         list.setClipToPadding(true);
@@ -128,18 +133,25 @@ public class MainActivity extends Activity {
 
         adapter = new AlarmListAdapter(this,new AlarmListAdapter.Listener() {
             @Override public void onToggle(AlarmModel alarm, boolean enabled) {
-                alarm.enabled=enabled;
-                if(enabled) adapter.activated(alarm.id);
-                AlarmStore.save(MainActivity.this,alarm);
-                if (enabled) {
-                    AlarmScheduler.schedule(MainActivity.this,alarm);
-                    Toast.makeText(MainActivity.this,AlarmScheduler.timeUntilText(MainActivity.this,alarm),Toast.LENGTH_LONG).show();
-                } else {
-                    AlarmScheduler.cancelRegular(MainActivity.this,alarm.id);
-                    AlarmScheduler.cancelSnooze(MainActivity.this,alarm.id);
-                }
+                AlarmModel current=AlarmStore.get(MainActivity.this,alarm.id);
+                if(current==null || current.enabled==enabled){ refresh(); return; }
+                if(!enabled && current.repeatMask!=0)
+                    askSkip(current);
+                else setEnabled(current,enabled);
+            }
+
+            @Override public void onGroup(java.util.Set<Long> ids,boolean enabled){
+                AlarmStore.toggleGroup(MainActivity.this,ids,enabled);
                 refresh();
             }
+
+            @Override public void undoSkip(AlarmModel alarm){
+                AlarmModel current=AlarmStore.get(MainActivity.this,alarm.id);
+                if(current!=null && current.enabled && current.skipDay==alarm.skipDay)
+                    skip(current,-1);
+                else refresh();
+            }
+            @Override public void onReminderChanged(){updateUpcoming();}
 
             @Override public void onDuplicate(AlarmModel alarm) {
                 duplicateAlarm(alarm);
@@ -172,6 +184,15 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(Ui.dp(this,60),Ui.dp(this,60),Gravity.BOTTOM|Gravity.END);
         fp.rightMargin=Ui.dp(this,22); fp.bottomMargin=Ui.dp(this,24);
         root.addView(fab,fp);
+        copyNotice=new LinearLayout(this);
+        copyNotice.setGravity(Gravity.CENTER_VERTICAL);
+        copyNotice.setPadding(Ui.dp(this,14),Ui.dp(this,4),Ui.dp(this,8),Ui.dp(this,4));
+        copyNotice.setBackground(Ui.outlined(Ui.surface2(this),Ui.stroke(this),18,this));
+        copyNotice.setElevation(Ui.dp(this,6));
+        copyNotice.setVisibility(View.GONE);
+        FrameLayout.LayoutParams np=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
+        np.setMargins(Ui.dp(this,16),0,Ui.dp(this,94),Ui.dp(this,20));
+        root.addView(copyNotice,np);
         setContentView(root);
         Ui.applySystemBarInsets(root,0,0,0,0);
         root.post(() -> Ui.hideStatusBar(this));
@@ -184,6 +205,8 @@ public class MainActivity extends Activity {
             return;
         }
         if(currentTap!=0) animatedTitle.postDelayed(tick,5000);
+        upcoming.removeCallbacks(updateClock);
+        upcoming.postDelayed(updateClock,60000-System.currentTimeMillis()%60000);
         recoverActiveAlarm();
         refresh();
         updatePermissionWarning();
@@ -198,6 +221,7 @@ public class MainActivity extends Activity {
         }
     };
     @Override protected void onPause(){
+        upcoming.removeCallbacks(updateClock);
         if(animatedTitle!=null) animatedTitle.removeCallbacks(tick);
         super.onPause();
     }
@@ -238,7 +262,133 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (adapter != null) adapter.setItems(AlarmStore.all(this));
+        updateUpcoming();
         AlarmStatusNotifier.update(this);
+    }
+
+    private final Runnable updateClock=new Runnable(){
+        public void run(){
+            adapter.setItems(AlarmStore.all(MainActivity.this));
+            updateUpcoming();
+            upcoming.postDelayed(this,60000-System.currentTimeMillis()%60000);
+        }
+    };
+
+    private void updateUpcoming(){
+        long now=System.currentTimeMillis(), next=Long.MAX_VALUE;
+        boolean reminder=false;
+        for(int i=0;i<adapter.getCount();i++){
+            AlarmModel a=adapter.getItem(i);
+            long regular=Checks.regular(this,a.id);
+            if(a.enabled && regular>now && regular<next){next=regular;reminder=false;}
+            long due=AlarmScheduler.due(this,a.id);
+            if(due>now && due<next){next=due;reminder=true;}
+        }
+        upcoming.setVisibility(next==Long.MAX_VALUE?View.GONE:View.VISIBLE);
+        if(next==Long.MAX_VALUE)return;
+        long minutes=(next-now+59999)/60000;
+        long days=minutes/1440,hours=minutes/60%24;
+        String remaining=(days>0?getString(R.string.days184,(int)days)+" ":"")
+                +(hours>0?hours+" h ":"")+(minutes%60>0?minutes%60+" min":"");
+        String text=getString(reminder?R.string.next_reminder184:R.string.upcoming184,ClockFormat.at(this,next));
+        android.text.SpannableString subtitle=new android.text.SpannableString(text+"   ·   "+getString(R.string.in184,remaining.trim()));
+        subtitle.setSpan(new android.text.style.ForegroundColorSpan(Ui.muted(this)),text.length(),subtitle.length(),33);
+        upcoming.setText(subtitle);
+    }
+
+    private void setEnabled(AlarmModel alarm,boolean enabled){
+        alarm.enabled=enabled;
+        alarm.pausedByGroup=false;
+        alarm.skipDay=-1;
+        AlarmStore.save(this,alarm);
+        AlarmScheduler.schedule(this,alarm);
+        if(enabled){
+            adapter.activated(alarm.id);
+            Toast.makeText(this,AlarmScheduler.timeUntilText(this,alarm),Toast.LENGTH_LONG).show();
+        }else AlarmScheduler.cancelSnooze(this,alarm.id);
+        refresh();
+    }
+
+    private void skip(AlarmModel alarm,long day){
+        alarm.skipDay=day;
+        AlarmStore.save(this,alarm);
+        AlarmScheduler.schedule(this,alarm);
+        refresh();
+    }
+
+    private void askSkip(AlarmModel alarm){
+        long now=System.currentTimeMillis();
+        long scheduled=Checks.regular(this,alarm.id);
+        long target=scheduled>now?scheduled:AlarmScheduler.nextTrigger(alarm,now);
+        LinearLayout body=new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad=Ui.dp(this,20);
+        body.setPadding(pad,pad,pad,0);
+        TextView date=Ui.text(this,AlarmScheduler.stamp(this,target),17,Ui.text(this),true);
+        date.setGravity(Gravity.CENTER);
+        body.addView(date,-1,-2);
+        TextView once=choice(body,R.string.skip_once184,true);
+        TextView off=choice(body,R.string.skip_all184,false);
+        if(AlarmScheduler.skippedAt(alarm,now)!=0)once.setVisibility(View.GONE);
+        AlertDialog dialog=Ui.dialogBuilder(this).setTitle(R.string.skip_title184).setView(body)
+                .setNegativeButton(R.string.cancel,null).show();
+        once.setOnClickListener(v->{
+            dialog.dismiss();
+            AlarmModel fresh=AlarmStore.get(this,alarm.id);
+            if(fresh!=null && fresh.enabled && fresh.repeatMask!=0 && target>System.currentTimeMillis()
+                    && Checks.regular(this,alarm.id)==scheduled)skip(fresh,AlarmScheduler.day(target));
+            else refresh();
+        });
+        off.setOnClickListener(v->{
+            dialog.dismiss();
+            AlarmModel fresh=AlarmStore.get(this,alarm.id);
+            if(fresh!=null)setEnabled(fresh,false);
+        });
+    }
+
+    private TextView choice(LinearLayout body,int res,boolean primary){
+        TextView action=Ui.text(this,getString(res),16,primary?Ui.activeRepeatText(this):Ui.text(this),true);
+        action.setGravity(Gravity.CENTER);
+        int p=Ui.dp(this,12);
+        action.setPadding(p,p,p,p);
+        action.setMinHeight(Ui.dp(this,52));
+        action.setBackground(primary?Ui.outlined(Ui.surfaceActive(this),Ui.accent(this),16,this)
+                :Ui.rounded(Ui.surface2(this),16,this));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+        lp.topMargin=p;
+        body.addView(action,lp);
+        return action;
+    }
+
+    private final Runnable hideCopy=()->copyNotice.setVisibility(View.GONE);
+    private void showCopy(long id){
+        int index=adapter.positionOf(id);
+        if(index<0)return;
+        list.setSelectionFromTop(index,Ui.dp(this,8));
+        list.post(()->{
+            int at=adapter.positionOf(id);
+            View row=list.getChildAt(at-list.getFirstVisiblePosition());
+            if(row==null || !android.animation.ValueAnimator.areAnimatorsEnabled())return;
+            android.graphics.drawable.GradientDrawable glow=Ui.outlined(Color.TRANSPARENT,Ui.accent(this),20,this);
+            View card=((android.view.ViewGroup)row).getChildAt(((android.view.ViewGroup)row).getChildCount()-1);
+            card.setForeground(glow);
+            android.animation.ObjectAnimator.ofInt(glow,"alpha",0,255,255,0).setDuration(1550).start();
+        });
+        copyNotice.removeCallbacks(hideCopy);
+        copyNotice.removeAllViews();
+        copyNotice.addView(Ui.text(this,getString(R.string.alarm_duplicated_disabled),13,Ui.text(this),false),
+                new LinearLayout.LayoutParams(0,-2,1));
+        TextView edit=Ui.text(this,getString(R.string.edit_copy184),14,Ui.activeRepeatText(this),true);
+        edit.setGravity(Gravity.CENTER);
+        edit.setMinHeight(Ui.dp(this,48));
+        edit.setMinWidth(Ui.dp(this,68));
+        edit.setOnClickListener(v->{
+            hideCopy.run();
+            if(AlarmStore.get(this,id)!=null)openEdit(id);
+        });
+        copyNotice.addView(edit);
+        copyNotice.setVisibility(View.VISIBLE);
+        copyNotice.postDelayed(hideCopy,6000);
     }
 
     private void openEdit(long id) {
@@ -253,7 +403,7 @@ public class MainActivity extends Activity {
     }
 
 
-    private void duplicateAlarm(AlarmModel source) {
+    void duplicateAlarm(AlarmModel source) {
         if (!WakeRules.validModes(source.wakeModeMask)) {
             Toast.makeText(this, R.string.challenge_limit, Toast.LENGTH_LONG).show();
             return;
@@ -268,6 +418,8 @@ public class MainActivity extends Activity {
         while (AlarmStore.get(this,newId) != null) newId++;
         copy.id = newId;
         copy.enabled = false;
+        copy.skipDay=-1;
+        copy.pausedByGroup=false;
 
         // A copied alarm that uses an individual QR must remain truly individual.
         if (!copy.useGlobalQr) copy.customQrToken = QrUtils.newToken();
@@ -275,7 +427,7 @@ public class MainActivity extends Activity {
         BatteryGuard.prefs(this).edit().putString("group_"+copy.id,GlobalOptions.group(this,source.id)).apply();
         AlarmStore.save(this,copy);
         refresh();
-        Toast.makeText(this,R.string.alarm_duplicated_disabled,Toast.LENGTH_SHORT).show();
+        showCopy(copy.id);
     }
 
     private void confirmDelete(AlarmModel a) {

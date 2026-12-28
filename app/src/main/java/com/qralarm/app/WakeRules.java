@@ -19,10 +19,10 @@ final class WakeRules {
     }
 
     // Stable IDs keep earned palettes and clock styles across upgrades.
-    static final int[] GOALS={0,5,10,20,30,45,60,75,100,125,150,175,200,250,300,365,450,500,600,750,1000};
+    static final int[] GOALS={0,5,10,20,30,45,60,75,100,125,150,175,200,250,300,365,450,500,600,750,1000,1250};
     static final int[] PALETTE_LEVEL={0,1,2,4,7,8,11,13,15,18,20,10,17};
     static final int[] CLOCK_LEVEL={0,3,6,9,12,0,0,0,0,0};
-    static final int[] BONUS_LEVEL={5,14,16,19,11,2,8,4,12};
+    static final int[] BONUS_LEVEL={5,14,16,19,11,2,8,4,12,21};
     // Retain original title IDs so existing users keep their selections.
     static final int[] ACTIVE_TITLES={0,1,2,3,4,5,6,7,8,9,16};
     static boolean activeTitle(int id){return java.util.Arrays.binarySearch(ACTIVE_TITLES,id)>=0;}

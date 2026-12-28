@@ -80,7 +80,7 @@ public final class WakeRulesTest {
         assert !WakeRules.earnsPoint(false, false, 5, 1, 0);
         assert !WakeRules.earnsPoint(false, false, 0, 1, 2);
         int points = 0, last = 0;
-        for (int day = 1; day <= 1001; day++) {
+        for (int day = 1; day <= 1251; day++) {
             for (int alarm = 0; alarm < 5; alarm++) {
                 if (WakeRules.earnsPoint(false, false, 0, day, last)) {
                     last = day;
@@ -90,7 +90,7 @@ public final class WakeRulesTest {
             assert points == day;
             int level=WakeRules.level(points);
             assert day>=WakeRules.GOALS[level];
-            assert level==20 || day<WakeRules.GOALS[level+1];
+            assert level==WakeRules.MAX_LEVEL || day<WakeRules.GOALS[level+1];
             for (int id = 0; id < WakeRules.PALETTE_LEVEL.length; id++) {
                 assert WakeRules.available(id, points) == (level >= WakeRules.PALETTE_LEVEL[id]);
             }
@@ -103,6 +103,6 @@ public final class WakeRulesTest {
         assert WakeRules.weekMask(1, 6) == 64;
         assert WakeRules.weekMask(127, 7) == 0;
         assert WakeRules.weekMask(3, 2) == 12;
-        System.out.println("PASS: 4608 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and 20 rewards and five-failure threshold");
+        System.out.println("PASS: 4608 challenge toggles, durations, light sensor timing, 3000 memory sequences, weekly history and 21 rewards and five-failure threshold");
     }
 }

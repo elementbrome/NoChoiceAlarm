@@ -19,6 +19,9 @@ public class AlarmListAdapter extends BaseAdapter {
         void onToggle(AlarmModel alarm, boolean enabled);
         void onDuplicate(AlarmModel alarm);
         void onDelete(AlarmModel alarm);
+        default void onGroup(java.util.Set<Long> ids,boolean enabled){}
+        default void undoSkip(AlarmModel alarm){}
+        default void onReminderChanged(){}
     }
 
     private final Context context;
@@ -41,6 +44,10 @@ public class AlarmListAdapter extends BaseAdapter {
         notifyDataSetChanged();
     }
 
+    int positionOf(long id){
+        for(int i=0;i<items.size();i++)if(items.get(i).id==id)return i;
+        return -1;
+    }
     private long activatedId=-1;
     void activated(long id) {
         if(Unlocks.selected(context,1)!=0) activatedId=id;
@@ -156,7 +163,10 @@ public class AlarmListAdapter extends BaseAdapter {
         sw.setChecked(a.enabled);
         sw.setShowText(false);
         sw.setFocusable(false);
-        sw.setOnCheckedChangeListener((b,checked)->listener.onToggle(a,checked));
+        sw.setOnCheckedChangeListener((v,target)->{
+            if(!target && a.repeatMask!=0)sw.setChecked(true);
+            listener.onToggle(a,target);
+        });
         top.addView(sw,new LinearLayout.LayoutParams(-2,-2));
 
         card.addView(top,new LinearLayout.LayoutParams(-1,-2));
@@ -192,6 +202,20 @@ public class AlarmListAdapter extends BaseAdapter {
         chipsP.topMargin=Ui.dp(context,14);
         card.addView(chips,chipsP);
 
+        long skipped=AlarmScheduler.skippedAt(a,System.currentTimeMillis());
+        if(skipped!=0){
+            TextView undo=Ui.text(context,context.getString(R.string.skip_undo184,
+                    AlarmScheduler.stamp(context,skipped)),14,Ui.activeRepeatText(context),true);
+            undo.setBackground(Ui.rounded(Ui.surface2(context),12,context));
+            undo.setPadding(Ui.dp(context,10),Ui.dp(context,6),Ui.dp(context,10),Ui.dp(context,6));
+            undo.setGravity(Gravity.CENTER);
+            undo.setMinHeight(Ui.dp(context,48));
+            undo.setFocusable(false);
+            undo.setOnClickListener(v->listener.undoSkip(a));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+            lp.topMargin=Ui.dp(context,10);
+            card.addView(undo,lp);
+        }
         long due = AlarmScheduler.due(context, a.id);
         if (due > 0) {
             long start=WakeRules.checkStart(due,a.checkSeconds);
@@ -204,6 +228,7 @@ public class AlarmListAdapter extends BaseAdapter {
             cancel.setOnClickListener(v -> {
                 if (AlarmScheduler.due(context, a.id) == due && System.currentTimeMillis()<due) AlarmScheduler.cancelSnooze(context, a.id);
                 notifyDataSetChanged();
+                listener.onReminderChanged();
             });
             card.addView(cancel, new LinearLayout.LayoutParams(-1, -2));
         }
@@ -222,7 +247,30 @@ public class AlarmListAdapter extends BaseAdapter {
                     heading.setOnClickListener(v->new GlobalOptions(host,null).rename(name,()->setItems(AlarmStore.all(context))));
                     heading.setFocusable(false);
                 }
-                wrapper.addView(heading,-1,-2);
+                LinearLayout section=new LinearLayout(context);
+                section.setGravity(Gravity.CENTER_VERTICAL);
+                section.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+                java.util.Set<Long> ids=new java.util.HashSet<>();
+                int activeCount=0;
+                for(int k=position;k<items.size() && group(getItem(k)).equals(name);k++){
+                    AlarmModel member=getItem(k);
+                    ids.add(member.id);
+                    if(member.enabled)activeCount++;
+                }
+                TextView count=Ui.text(context,activeCount+" / "+ids.size(),13,
+                        activeCount>0?Ui.activeRepeatText(context):Ui.muted(context),true);
+                count.setPadding(Ui.dp(context,6),0,Ui.dp(context,8),0);
+                section.addView(count);
+                Switch all=new Switch(context);
+                Ui.tintSwitch(all);
+                all.setShowText(false);
+                all.setChecked(activeCount>0);
+                all.setMinHeight(Ui.dp(context,48));
+                all.setFocusable(false);
+                all.setContentDescription(label+" · "+count.getText());
+                all.setOnCheckedChangeListener((v,on)->listener.onGroup(ids,on));
+                section.addView(all);
+                wrapper.addView(section,-1,-2);
             }
             TextView move=Ui.text(context,context.getString(R.string.move_group)+"  ›",14,Ui.activeRepeatText(context),true);
             move.setContentDescription(context.getString(R.string.assign_group)+" · "+label);

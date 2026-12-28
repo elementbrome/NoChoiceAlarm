@@ -17,6 +17,24 @@ public final class Journal extends Application {
     @Override public void onCreate(){
         super.onCreate();
         Checks.migrate(this);
+        // Some launchers close the current task when its entry alias changes.
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks(){
+            int visible;
+            final Handler main=new Handler(Looper.getMainLooper());
+            final Runnable sync=()->{
+                if(visible==0 && AlarmService.getActiveAlarmId(Journal.this)<0)
+                    PaletteIcon.sync(Journal.this);
+            };
+            public void onActivityStarted(Activity a){visible++;main.removeCallbacks(sync);}
+            public void onActivityStopped(Activity a){
+                if(--visible==0 && !a.isChangingConfigurations())main.postDelayed(sync,800);
+            }
+            public void onActivityCreated(Activity a,Bundle b){}
+            public void onActivityDestroyed(Activity a){}
+            public void onActivityPaused(Activity a){}
+            public void onActivityResumed(Activity a){}
+            public void onActivitySaveInstanceState(Activity a,Bundle b){}
+        });
         Thread.UncaughtExceptionHandler prior=Thread.getDefaultUncaughtExceptionHandler();
         if(prior!=null)Thread.setDefaultUncaughtExceptionHandler((thread,error)->{
             try{

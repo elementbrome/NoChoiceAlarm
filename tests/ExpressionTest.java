@@ -28,6 +28,18 @@ public class ExpressionTest {
             }
             assert !e.ready();
         }
+        assert Expression.position(.30f,.68f,.5f,false)==0;
+        assert Expression.position(.22f,.5f,.5f,false)==1;
+        for(int t=0;t<7;t++){
+            Expression weak=new Expression();
+            for(int i=0;i<=6;i++)assert !weak.sample(t,i*100,1,1,0,0,0);
+            assert weak.ready();
+            boolean hit=false;
+            for(int i=7;i<12 && !hit;i++)
+                hit=weak.sample(t,i*100,t==4?.82f:1,t==5?.82f:1,t==2?-12:t==3?12:0,
+                        t==0?-.11f:t==1?.11f:0,t==6?.1f:0);
+            assert hit:t;
+        }
         System.out.println("PASS: neutral pose, seven actions and unique 2/3/5 sequences");
     }
 }

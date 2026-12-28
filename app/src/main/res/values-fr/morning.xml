@@ -86,6 +86,7 @@
         <item>Activation · Pluie d’étoiles</item>
         <item>Titre · Vague</item>
         <item>Titre · Aurore</item>
+        <item>♪ Misty Mountain Sunrise</item>
     </string-array>
     <string-array name="states">
         <item>Sans données</item>
@@ -154,4 +155,6 @@
         <item>3 gestes</item>
         <item>5 gestes</item>
     </string-array>
+    <string name="admin_on">ADMIN · Aperçu, scores en pause</string>
+    <string name="admin_off">Ta progression réelle est rétablie</string>
 </resources>
