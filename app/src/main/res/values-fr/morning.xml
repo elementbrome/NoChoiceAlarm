@@ -56,8 +56,8 @@
         <item>Bord inférieur vers le haut</item>
     </string-array>
     <string-array name="expressions">
-        <item>Tourne la tête à gauche</item>
-        <item>Tourne la tête à droite</item>
+        <item>Tourne un peu la tête à gauche</item>
+        <item>Tourne un peu la tête à droite</item>
         <item>Penche la tête à gauche</item>
         <item>Penche la tête à droite</item>
         <item>Ferme l’œil gauche</item>

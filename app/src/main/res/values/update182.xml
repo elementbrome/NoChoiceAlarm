@@ -23,7 +23,7 @@
     <string name="send_log">Share report</string>
     <string name="wipe_log">Clear log</string>
     <string name="wipe_q">Clear all log entries?</string>
-    <string name="neutral_face">Look at the camera and hold still</string>
+    <string name="neutral_face">Face the screen and hold still</string>
     <string name="wake_section">Wake-up</string>
     <string name="during_h">During challenges</string>
     <string name="all_checks">Alarms and reminders</string>

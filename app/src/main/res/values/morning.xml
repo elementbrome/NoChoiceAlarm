@@ -56,8 +56,8 @@
         <item>Bottom edge up</item>
     </string-array>
     <string-array name="expressions">
-        <item>Turn your head left</item>
-        <item>Turn your head right</item>
+        <item>Turn your head slightly left</item>
+        <item>Turn your head slightly right</item>
         <item>Tilt your head left</item>
         <item>Tilt your head right</item>
         <item>Wink your left eye</item>

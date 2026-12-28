@@ -23,7 +23,7 @@
     <string name="send_log">Partager le rapport</string>
     <string name="wipe_log">Effacer le journal</string>
     <string name="wipe_q">Effacer toutes les entrées du journal ?</string>
-    <string name="neutral_face">Regarde la caméra et reste immobile</string>
+    <string name="neutral_face">Garde la tête droite et lis l’écran</string>
     <string name="wake_section">Réveil</string>
     <string name="during_h">Pendant les défis</string>
     <string name="all_checks">Alarmes et rappels</string>

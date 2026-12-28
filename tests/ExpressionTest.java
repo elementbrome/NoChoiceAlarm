@@ -21,7 +21,7 @@ public class ExpressionTest {
             Expression e=new Expression();
             for(int i=0;i<6;i++)assert !e.sample(t,i*100,1,1,0,0,0);
             assert e.ready();
-            int end=t==4||t==5?8:9;
+            int end=t==4||t==5||t<2?8:9;
             for(int i=6;i<=end;i++){
                 boolean ok=e.sample(t,i*100,t==4?0:1,t==5?0:1,t==2?-18:t==3?18:0,t==0?-.2f:t==1?.2f:0,t==6?.3f:0);
                 assert ok==(i==end);
@@ -55,6 +55,18 @@ public class ExpressionTest {
                     .12f+(t==6?.12f:0));
             }
             assert hit:t;
+        }
+        for(int task:new int[]{Expression.TURN_L,Expression.TURN_R}){
+            float sign=task==Expression.TURN_R?1:-1;
+            Expression turn=new Expression();
+            for(int i=0;i<8;i++)assert !turn.sample(task,i*80,.4f,.8f,0,0,0);
+            // A false mouth signal must not override an opposite cheek motion.
+            for(int i=8;i<14;i++)assert !turn.sample(task,i*80,.2f,.4f,0,.11f*sign,0,-.08f*sign);
+            assert turn.ready();
+            // Lose frontal landmarks, then recover via fresh patch matches.
+            assert !turn.sample(task,1800,.4f,.2f,0,Float.NaN,0,.08f*sign);
+            assert !turn.sample(task,1880,.2f,.4f,0,Float.NaN,0,.06f*sign);
+            assert turn.sample(task,1960,.2f,.4f,0,Float.NaN,0,.06f*sign);
         }
         Expression dim=new Expression();
         for(int i=0;i<20;i++)assert !dim.sample(4,i*80,.12f,.9f,0,0,0);

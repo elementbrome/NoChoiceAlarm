@@ -46,12 +46,17 @@ final class Expression {
         return Math.abs(x-.5f)>(moving?.28f:.20f)||Math.abs(y-.5f)>.25f?3:0;
     }
     boolean sample(int task,long now,float left,float right,float roll,float yaw,float mouth){
-        if(last>=0&&now-last>700)reset();
+        return sample(task,now,left,right,roll,yaw,mouth,Float.NaN);
+    }
+    boolean sample(int task,long now,float left,float right,float roll,float yaw,float mouth,float turn){
+        boolean turning=task==TURN_L || task==TURN_R;
+        if(last>=0&&now-last>(turning?1100:700))reset();
         last=now;
         // The camera has already located one centered face. Capture its resting
         // pose, including natural asymmetry and changes in exposure between tasks.
         if(!ready){
-            if(samples==0 || Math.abs(roll-originRoll)>8 || Math.abs(yaw-originYaw)>.075f){
+            if(Float.isNaN(yaw))return false;
+            if(samples==0 || Math.abs(roll-originRoll)>10 || (!turning && Math.abs(yaw-originYaw)>.075f)){
                 samples=0;
                 since=now;
             }
@@ -69,9 +74,14 @@ final class Expression {
         mouth-=originMouth;
         left=originLeft<.25f?1:left/originLeft;
         right=originRight<.25f?1:right/originRight;
+        if(lastMatch>=0 && now-lastMatch>420){since=-1;matchedFrames=0;}
+        float direction=task==TURN_R?1:-1;
+        float motion=turn*direction;
+        float threshold=matchedFrames>0?.045f:.065f;
+        boolean rotated=motion>=threshold || ((Float.isNaN(motion)||motion>-.025f)
+                && direction*yaw>(matchedFrames>0?.052f:.078f));
         boolean matches=switch(task){
-            case TURN_L->yaw<-.09f && Math.abs(roll)<15;
-            case TURN_R->yaw>.09f && Math.abs(roll)<15;
+            case TURN_L,TURN_R->rotated && Math.abs(roll)<21;
             case TILT_L->roll< -11;
             case TILT_R->roll>11;
             case LEFT->Math.abs(roll)<13 && Math.abs(yaw)<.13f && left<.84f && right>.80f && right-left>.16f;
@@ -79,14 +89,13 @@ final class Expression {
             default->Math.abs(roll)<14 && Math.abs(yaw)<.12f && mouth>.078f;
         };
         if(!matches){
-            if(now-lastMatch>115){since=-1;progress=0;}
+            if(now-lastMatch>115){since=-1;matchedFrames=0;progress=0;}
             return false;
         }
-        if(lastMatch>=0 && now-lastMatch>420)since=-1;
         lastMatch=now;
         if(since<0){since=now;matchedFrames=0;}
         matchedFrames++;
-        float hold=task==LEFT||task==RIGHT?140f:210f;
+        float hold=task==LEFT||task==RIGHT?140f:turning?150f:210f;
         progress=Math.min(1,(now-since)/hold);
         if(progress<1 || matchedFrames<3)return false;
         reset();return true;

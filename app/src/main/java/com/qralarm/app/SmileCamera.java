@@ -143,9 +143,11 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
                 if(source!=camera||busy||celebrating||data==null)return;
                 busy=true;
                 byte[] grey=java.util.Arrays.copyOf(data,size.width*size.height);
+                boolean turn=tasks[step]==Expression.TURN_L || tasks[step]==Expression.TURN_R;
+                boolean ready=check.ready();
                 worker.execute(()->{
                     try{
-                        float[] result=current.analyze(grey);
+                        float[] result=current.analyze(grey,turn&&!ready,turn&&ready);
                         host.runOnUiThread(()->{
                             if(camera!=source||tracker!=current)return;
                             busy=false;
@@ -196,7 +198,7 @@ final class SmileCamera implements TextureView.SurfaceTextureListener {
             prompt.setText(pos==1?R.string.closer:pos==2?R.string.further:R.string.face_ready);
             return;
         }
-        boolean hit=check.sample(tasks[step],android.os.SystemClock.elapsedRealtime(),v[3],v[4],v[5],v[6],v[7]);
+        boolean hit=check.sample(tasks[step],android.os.SystemClock.elapsedRealtime(),v[3],v[4],v[5],v[6],v[7],v.length>8?v[8]:Float.NaN);
         if(!hit){
             if(check.ready())showTask();else prompt.setText(R.string.neutral_face);
         }

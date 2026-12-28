@@ -37,7 +37,8 @@ final class Tracker {
     private float gain=1;
     private float initialRoll;
     private float previousX,previousY,previousDistance;
-    private void resetBase(){frames=0;stableSince=0;lastRoll=0;}
+    private final HeadTurn turn=new HeadTurn();
+    private void resetBase(){turn.clear();frames=0;stableSince=0;lastRoll=0;}
 
     Tracker(int width,int height,int rotation){
         this.width=width;this.height=height;this.rotation=rotation;
@@ -47,7 +48,7 @@ final class Tracker {
         enhanced=new int[w*h];
         detector=new FaceDetector(w,h,2);
     }
-    float[] analyze(byte[] input){
+    float[] analyze(byte[] input,boolean prepareTurn,boolean turning){
         long luminance=0;int count=0;
         for(int j=0;j<h;j++)for(int i=0;i<w;i++){
             int x=i*width/w,y=j*height/h;
@@ -79,13 +80,20 @@ final class Tracker {
         frame.setPixels(gain>1.05f?enhanced:pixels,0,w,0,0,w,h);
         long now=android.os.SystemClock.elapsedRealtime();
         int n=detector.findFaces(frame,faces);
+        float motion=turning?turn.measure(pixels,w):Float.NaN;
+        if(n==0 && turning && frames>=3 && now-seen<=850){
+            if(Float.isNaN(motion))return SKIP_FRAME;
+            // Only fresh patch matches may advance a turn during detector loss.
+            return new float[]{distance*2.35f/w,mid.x/w,(mid.y+.35f*distance)/h,
+                    1,1,initialRoll-roll,Float.NaN,0,motion};
+        }
         if(n==0 && darkFrames>=4){resetBase();return new float[0];}
         if(n==1){
-            if(now-seen>650)resetBase();
+            if(now-seen>(turning?950:650))resetBase();
             seen=now;
             faces[0].getMidPoint(mid);
             distance=faces[0].eyesDistance();
-            if(frames>0 && (Math.abs(distance-previousDistance)>.35f*previousDistance
+            if(frames>0 && (Math.abs(distance-previousDistance)>(turning?.48f:.35f)*previousDistance
                     || Math.hypot(mid.x-previousX,mid.y-previousY)>.55f*previousDistance))resetBase();
             previousX=mid.x;previousY=mid.y;previousDistance=distance;
             roll=faces[0].pose(FaceDetector.Face.EULER_Z);
@@ -110,7 +118,7 @@ final class Tracker {
             resetBase();
             return null;
         }
-        if(distance<1)return null;
+        if(distance<1){resetBase();return null;}
         float ratio=distance*2.35f/w, cx=mid.x/w,cy=(mid.y+.35f*distance)/h;
         if(Expression.position(ratio,cx,cy,true)!=0){
             resetBase();
@@ -139,9 +147,10 @@ final class Tracker {
             baseM+=(mouth-baseM)*rate;baseX+=(center-baseX)*rate;
             return new float[]{ratio,cx,cy,Math.min(1f,(now-stableSince)/240f)};
         }
+        if(prepareTurn)turn.capture(pixels,w,mid.x,mid.y,distance);
         return new float[]{ratio,cx,cy,Expression.openness(bandL,baseBandL,left/Math.max(2,baseL)),
             Expression.openness(bandR,baseBandR,right/Math.max(2,baseR)),
-            initialRoll-roll,baseX-center,(mouth-baseM)/Math.max(40,baseM*2)};
+            initialRoll-roll,baseX-center,(mouth-baseM)/Math.max(40,baseM*2),motion};
     }
     private float contrast(float x,float y,float rx,float ry){
         double rad=Math.toRadians(roll);
